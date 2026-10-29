@@ -13,41 +13,87 @@ func (g *Game) forestDarkhorseTavern(ch *string) {
 	gamesPlayed := 0
 
 	menu := func() {
-		g.lrdfile("CLOAK")
+		if g.rip {
+			g.lrdrip("CLOAK")
+			g.foreground(2)
+			g.sln("  A blazing fire warms your heart")
+			g.sln("  as well as your body in this fragrant")
+			g.sln("  roadhouse.  Many a weary traveler")
+			g.sln("  has had the fortune to find this cozy")
+			g.sln("  hostel, to escape the harsh reality")
+			g.sln("  of the dense forest for a few moments.")
+			g.sln("  You notice someone has etched ")
+			g.sln("  something in the table you are sitting")
+			g.sln("  at.")
+
+		} else {
+			g.lrdfile("CLOAK")
+		}
 	}
 
 	menu()
 	for {
-		g.sln("")
-		g.lln("  `0DarkCloak Tavern `2(C,E,T,V,D,G,W,R) (? for menu)")
+		if !g.rip {
+			g.sln("")
+			g.lln("  `0DarkCloak Tavern `2(C,E,T,V,D,G,W,R) (? for menu)")
+		}
 		g.sln("")
 		g.lw("  `2Your command? : ")
 		dch = strings.ToUpper(g.getkey())
 		if strings.Contains("\rQ", dch) {
 			dch = "R"
 		}
-		g.sln(dch)
+		if !g.rip {
+			g.sln(dch)
+		}
 		switch dch {
 		case "D":
 			g.showLog()
+			if g.rip {
+				menu()
+			}
 		case "Y":
 			g.showStats()
+			if g.rip {
+				menu()
+			}
 		case "G":
+			if g.rip {
+				g.lrdrip("GAMBLE")
+			}
 			g.forestDarkhorseGamble(&gamesPlayed)
+			if g.rip {
+				menu()
+			}
 		case "T":
 			g.forestDarkhorseChance(ch)
+			if g.rip {
+				menu()
+			}
 		case "W":
 			g.forestDarkhorseOldMan()
+			if g.rip {
+				menu()
+			}
 		case "C":
 			g.converse(true)
+			if g.rip {
+				menu()
+			}
 		case "?":
 			menu()
 		case "E":
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			g.forestDarkhorseRankLays(g.gamedir("temp" + itoa(g.player.Record)))
 			g.displayFile(g.gamedir("temp"+itoa(g.player.Record)), true, true)
 			g.sln("")
 			fileRemove(g.gamedir("temp" + itoa(g.player.Record)))
 			g.moreNomail()
+			if g.rip {
+				menu()
+			}
 		}
 		if dch == "R" {
 			break
@@ -103,6 +149,9 @@ func (g *Game) forestDarkhorseGamble(gamesPlayed *int) {
 			g.sln("  (You wonder if it had anything to do with your making a joke out")
 			g.sln("  of the word honor)")
 			g.sln("")
+			if g.rip {
+				g.getkey()
+			}
 		}
 		return
 	}
@@ -290,6 +339,9 @@ func (g *Game) forestDarkhorseGamble(gamesPlayed *int) {
 		g.player.Gold -= bet
 	}
 	g.sln("")
+	if g.rip {
+		g.getkey()
+	}
 }
 
 // forestDarkhorseChance is darkhorse_tavern()'s chance().
@@ -307,7 +359,11 @@ func (g *Game) forestDarkhorseChance(ch *string) {
 	classStrs := []string{"Nobody", "`0Warrior", "`#Mystical Skills User`0", "`9Thief`0"}
 
 	cmenu := func() {
-		g.lrdfile("CHANCE")
+		if g.rip {
+			g.lrdrip("CHANCE")
+		} else {
+			g.lrdfile("CHANCE")
+		}
 	}
 
 	cmenu()
@@ -321,12 +377,18 @@ func (g *Game) forestDarkhorseChance(ch *string) {
 		g.sln(ich)
 		g.sln("")
 		if ich == "L" {
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			g.lln("  `0\"I know many things about many people.  Who is your enemy?\"`2")
 			pl = g.findPlayer()
 			if pl == -1 {
 				g.lln("")
 				g.lln("  `0\"I don't know anyone with a name even close to that.\"`2")
 				g.sln("")
+				if g.rip {
+					g.getkey()
+				}
 				cmenu()
 			} else if pl == int64(g.player.Record) {
 				if g.player.Sex == "M" {
@@ -339,6 +401,10 @@ func (g *Game) forestDarkhorseChance(ch *string) {
 				g.lln("  `0\"Yes..I know " + him + ".  " + he + " is a favorite customer of mine!\"")
 				g.lln("  `2Chance laughs heartily.")
 				g.lln("")
+				if g.rip {
+					g.getkey()
+					cmenu()
+				}
 			} else {
 				op = g.playerGet(pl)
 				prof = classStrs[op.Clss]
@@ -363,6 +429,10 @@ func (g *Game) forestDarkhorseChance(ch *string) {
 					if ich != "Y" {
 						g.lln("  `0\"No problem!  I know how it is these days.\"")
 						g.sln("")
+						if g.rip {
+							g.getkey()
+							cmenu()
+						}
 					} else {
 						g.player.Gem -= 2
 						g.lln("  `0\"Alright.  Come with me.\"")
@@ -428,6 +498,10 @@ func (g *Game) forestDarkhorseChance(ch *string) {
 						}
 						g.sln("")
 						g.moreNomail()
+						if g.rip {
+							g.getkey()
+							cmenu()
+						}
 					}
 				}
 			}
@@ -435,10 +509,14 @@ func (g *Game) forestDarkhorseChance(ch *string) {
 			cmenu()
 		} else if ich == "C" || ich == "S" {
 			// DIFF: The 'S' key was not in here, but it was in the menu.
-			g.lln("  `0\"Tired of what you do?  I know how it is.  To figure out what you")
-			g.lln("  REALLY want to do in your life, think about your childhood.\"`2 ")
-			g.sln("")
-			g.lln("  `0\"Remember.  You NEVER forget what you learn in ANY profession.\"`2")
+			if g.rip {
+				g.lrdrip("MEMORY")
+			} else {
+				g.lln("  `0\"Tired of what you do?  I know how it is.  To figure out what you")
+				g.lln("  REALLY want to do in your life, think about your childhood.\"`2 ")
+				g.sln("")
+				g.lln("  `0\"Remember.  You NEVER forget what you learn in ANY profession.\"`2")
+			}
 			g.player.Clss = g.chooseProfession(true)
 			g.sln("")
 			cmenu()
@@ -483,7 +561,11 @@ func (g *Game) forestDarkhorseOldMan() {
 	var op *Player
 	var l string
 
-	g.lrdfile("OLDMAN")
+	if g.rip {
+		g.lrdrip("OLDMAN")
+	} else {
+		g.lrdfile("OLDMAN")
+	}
 	for {
 		g.sln("")
 		g.lw(" `2 Your command? (`0? `2for menu)  [`0R`2] : ")
@@ -495,18 +577,33 @@ func (g *Game) forestDarkhorseOldMan() {
 		g.sln("")
 		switch ich {
 		case "?":
-			g.lrdfile("OLDMAN")
+			if g.rip {
+				g.lrdrip("OLDMAN")
+			} else {
+				g.lrdfile("OLDMAN")
+			}
 		case "V":
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			g.lln("  `0\"Who would you like to know more about?\"`2")
 			pl = g.findPlayer()
 			if pl == -1 {
 				g.sln("")
 				g.lln("  `0\"I don't know anyone with a name even close to that.\"`2")
 				g.sln("")
+				if g.rip {
+					g.getkey()
+					g.lrdrip("OLDMAN")
+				}
 			} else if pl == int64(g.player.Record) {
 				g.lln("  `0\"Why, Id hope you know what you've said about yourself..\"`2,")
 				g.sln("  the old man cackles.")
 				g.lln("")
+				if g.rip {
+					g.getkey()
+					g.lrdrip("OLDMAN")
+				}
 			} else {
 				op = g.playerGet(pl)
 				him = pick(op.Sex == "M", "him", "her")
