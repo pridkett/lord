@@ -45,6 +45,9 @@ func (g *Game) attackPlayer(op *Player, inn bool) {
 		g.onlineBattle(op)
 		return
 	}
+	if g.rip {
+		g.lrdrip("BATTLE")
+	}
 	mail := " \n  `%YOU HAVE BEEN ATTACKED!\n`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-`2\n  `0" + player.Name + "`2 has attacked you!"
 	player.PvPFights--
 	g.sln("")
@@ -75,6 +78,10 @@ func (g *Game) attackPlayer(op *Player, inn bool) {
 		g.rfmutex(g.gamedir("battle" + itoa(op.Record) + ".rec"))
 		g.deadScreen(op)
 		g.badSay(op, "`.  `0"+op.Name+" `2has killed `5"+player.Name+" `2in self defence!")
+		if g.rip {
+			g.lrdrip("EXIT")
+			g.getkey()
+		}
 		g.sln("")
 		return
 	}
@@ -175,6 +182,9 @@ func (g *Game) attackPlayer(op *Player, inn bool) {
 	}
 
 	player.LightShield = false
+	if g.rip { // TODO: This is supposed to be conditional on death_inn...?
+		g.lrdrip("WAR")
+	}
 }
 
 // attackInInn is attack_in_inn(): the bartender's "kill someone in the
@@ -184,6 +194,9 @@ func (g *Game) attackInInn() {
 	done := false
 	temp := g.gamedir("temp" + itoa(player.Record))
 
+	if g.rip {
+		g.lrdrip("WARINN")
+	}
 	g.generateRankings(temp, true, true, true)
 	g.sclrscr()
 	g.displayFile(temp, true, true)
@@ -194,10 +207,12 @@ func (g *Game) attackInInn() {
 		g.foreground(5)
 		g.sln("  \"What next, kid?\"")
 		g.sln("")
-		g.foreground(2)
-		g.lln("  `2(`5L`2)ist Warriors in the Inn")
-		g.lln("  `2(`5S`2)laughter Warriors in the Inn")
-		g.lln("  `2(`5R`2)eturn to Bar")
+		if !g.rip {
+			g.foreground(2)
+			g.lln("  `2(`5L`2)ist Warriors in the Inn")
+			g.lln("  `2(`5S`2)laughter Warriors in the Inn")
+			g.lln("  `2(`5R`2)eturn to Bar")
+		}
 		g.commandPrompt()
 		ch := strings.ToUpper(g.getkey())
 		g.sln(ch)
@@ -243,6 +258,9 @@ func (g *Game) attackInInn() {
 				g.sln("  A child could beat that wimp!  Attack someone else!")
 				break
 			}
+			if g.rip {
+				g.lrdrip("W5")
+			}
 			if op.Sex == "M" {
 				g.lln("  You enter " + op.Name + "`2s room...He is sleeping.")
 				g.lln("  You notice he has a dangerous looking " + op.Weapon + " `2by his bed..")
@@ -260,6 +278,9 @@ func (g *Game) attackInInn() {
 			}
 			g.sln(ch)
 			if ch == "N" {
+				if g.rip {
+					g.lrdrip("WARINN")
+				}
 				break
 			}
 			g.sln("")
@@ -294,19 +315,27 @@ func (g *Game) slaughterOthers() {
 
 	g.sclrscr()
 	if !player.Expert {
-		g.lrdfile("WAR")
+		if g.rip {
+			g.lrdrip("WAR")
+		} else {
+			g.lrdfile("WAR")
+		}
 	}
 	for {
-		g.sln("")
-		g.foreground(5)
-		g.sln("  Slaughter Other Players")
-		g.foreground(2)
-		g.sln("")
-		g.sln("  (S,L,E,W,R)  (? for menu)")
+		if !g.rip {
+			g.sln("")
+			g.foreground(5)
+			g.sln("  Slaughter Other Players")
+			g.foreground(2)
+			g.sln("")
+			g.sln("  (S,L,E,W,R)  (? for menu)")
+		}
 		g.checkMail()
 		g.commandPrompt()
 		ch := strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "L":
 			g.generateRankings(temp, false, true, false)
@@ -315,7 +344,11 @@ func (g *Game) slaughterOthers() {
 		case "R", "Q", "\r":
 			return
 		case "?":
-			g.lrdfile("WAR")
+			if g.rip {
+				g.lrdrip("WAR")
+			} else {
+				g.lrdfile("WAR")
+			}
 		case "V":
 			g.showStats()
 		case "S":
@@ -360,6 +393,10 @@ func (g *Game) slaughterOthers() {
 				} else {
 					g.rfmutex(outName)
 					player.Put()
+					if g.rip {
+						g.lrdrip("W5")
+						g.lw("`1`2")
+					}
 					g.lw("  `2You hunt around for `0" + enemy.Name + "`2...")
 					if enemy.Sex == "M" {
 						g.sln("YOU FIND HIM!")
@@ -378,6 +415,11 @@ func (g *Game) slaughterOthers() {
 					g.sln(ch)
 					g.foreground(2)
 					if ch == "Y" {
+						// DIFF: lord.js plays this scene unconditionally,
+						// sending RIP codes to ANSI terminals too.
+						if g.rip {
+							g.lrdrip("BATTLE")
+						}
 						g.attackPlayer(enemy, false)
 					}
 					if player.Dead {

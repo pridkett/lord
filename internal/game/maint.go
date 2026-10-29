@@ -77,7 +77,11 @@ func (g *Game) tournamentOver() {
 	g.sln("")
 	g.sln("  Now taking you back to the BBS..")
 	g.sln("")
-	g.lln("  `2<`0MORE`2>")
+	if g.rip {
+		g.lw("<CLICK>")
+	} else {
+		g.lln("  `2<`0MORE`2>")
+	}
 	g.getkey()
 	g.state.WonBy = rec
 	g.state.LatestHero = name

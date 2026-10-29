@@ -29,6 +29,9 @@ func (g *Game) warriorsOnNow(inhello bool) {
 			g.mailTo(int64(op.Record), "`0  "+g.player.Name+" `2has entered the realm.")
 		}
 	}
+	if g.rip {
+		g.moreNomail()
+	}
 }
 
 // showLog is show_log(): today's (and yesterday's) happenings.
@@ -46,6 +49,9 @@ func (g *Game) showLog() {
 	}
 
 	for {
+		if g.rip {
+			g.lrdrip("W2")
+		}
 		g.sclrscr()
 		g.sln("")
 		g.sln("")
@@ -53,12 +59,18 @@ func (g *Game) showLog() {
 		for {
 			g.sln("")
 			g.foreground(2)
-			g.lw("`2  (`5C`2)ontinue   (`5T`2)odays happenings again  (`5Y`2)esterdays `0[`5C`0] : ")
+			if g.rip {
+				g.lw("  Make a choice : ")
+			} else {
+				g.lw("`2  (`5C`2)ontinue   (`5T`2)odays happenings again  (`5Y`2)esterdays `0[`5C`0] : ")
+			}
 			ch = strings.ToUpper(g.getkey())
 			if !strings.Contains("TY", ch) {
 				ch = "C"
 			}
-			g.sw(ch)
+			if !g.rip {
+				g.sw(ch)
+			}
 			if ch == "T" {
 				break
 			}
@@ -91,6 +103,9 @@ func (g *Game) showStats() {
 
 	g.sclrscr()
 	g.sln("")
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.lln("`%  " + p.Name + "`2's Stats...")
 	g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 	g.lln("  `2Experience   : `0" + prettyInt(p.Exp))
@@ -197,6 +212,9 @@ func (g *Game) hello() {
 		}
 	}
 
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.sln("")
 	// NOTE: Likely wrap checks... not needed.
 	if p.Bank < 0 {
@@ -469,6 +487,9 @@ func (g *Game) loadPlayer(create bool) {
 	if found == nil {
 		if create {
 			g.sclrscr()
+			if g.rip {
+				g.lrdrip("W5")
+			}
 			g.sln("")
 			g.sln("")
 			g.foreground(15)
@@ -546,11 +567,13 @@ func (g *Game) introMenu() string {
 	var ch string
 
 	for {
-		g.sln("")
-		g.lln("                         `2(`0E`2)nter the realm of the Dragon")
-		g.lln("                         `2(`0I`2)nstructions")
-		g.lln("                         `2(`0L`2)ist Warriors")
-		g.lln("                         `2(`0Q`2)uit back to BBS")
+		if !g.rip {
+			g.sln("")
+			g.lln("                         `2(`0E`2)nter the realm of the Dragon")
+			g.lln("                         `2(`0I`2)nstructions")
+			g.lln("                         `2(`0L`2)ist Warriors")
+			g.lln("                         `2(`0Q`2)uit back to BBS")
+		}
 		for {
 			g.sln("")
 			g.lw("                         `2Your choice, warrior? [`0E`2]: `%")
@@ -588,11 +611,18 @@ func (g *Game) introMenu() string {
 		case "Q":
 			g.quitMsg()
 		case "S":
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			g.lln("`c  `2You have pressed the `0S`2 key.  `0S`2 is for story.")
 			g.sln("")
 			g.moreNomail()
 			g.lrdfile("STORY", true)
 			g.moreNomail()
+			if g.rip {
+				g.sln("")
+				g.lrdrip("LOGON")
+			}
 			g.sln("")
 		case "L":
 			if !fileExists(g.gamedir("player.bin")) {
@@ -603,13 +633,24 @@ func (g *Game) introMenu() string {
 				tf := g.gamedir("tempn" + itoa(g.Ctx.Node))
 				g.generateRankings(tf, true, true, false)
 				g.sclrscr()
+				if g.rip {
+					g.lrdrip("W1")
+				}
 				g.displayFile(tf, true, true)
 				fileRemove(tf)
+				if g.rip {
+					g.sln("")
+					g.getkey()
+					g.lrdrip("LOGON")
+				}
 				g.sln("")
 				g.sln("")
 			}
 		case "I":
 			g.instructions()
+			if g.rip {
+				g.lrdrip("LOGON")
+			}
 		}
 		if strings.Contains("E\rQ", ch) {
 			break
@@ -664,6 +705,8 @@ func (g *Game) checkGameover() {
 // start is start(): the door's entry point after cmdline().
 func (g *Game) start() {
 	g.buildTxtIndex()
+	g.buildRipIndex()
+	g.detectRip()
 
 	// Should this allow a global file?
 	if hf := g.gamedir("hello.lrd"); fileExists(hf) {
@@ -672,44 +715,58 @@ func (g *Game) start() {
 
 	g.sclrscr()
 
-	switch g.random(10) {
-	case 0:
-		g.lrdfile("INTRO1")
-	case 1:
-		g.lrdfile("DRAG")
-	case 2:
-		g.lrdfile("INTRO2")
-	case 3:
-		g.lrdfile("DRAGON3")
-	case 4:
-		g.lrdfile("SM-LORD")
-	case 5:
-		g.lrdfile("LORD")
-	case 6:
-		g.lrdfile("FOOT")
-	case 7:
-		g.lrdfile("DEMON")
-	case 8:
-		g.lrdfile("LONGINTRO")
-	case 9:
-		g.lrdfile("ACCESSD")
+	if g.rip {
+		g.lrdrip("INTRO")
+	} else {
+		switch g.random(10) {
+		case 0:
+			g.lrdfile("INTRO1")
+		case 1:
+			g.lrdfile("DRAG")
+		case 2:
+			g.lrdfile("INTRO2")
+		case 3:
+			g.lrdfile("DRAGON3")
+		case 4:
+			g.lrdfile("SM-LORD")
+		case 5:
+			g.lrdfile("LORD")
+		case 6:
+			g.lrdfile("FOOT")
+		case 7:
+			g.lrdfile("DEMON")
+		case 8:
+			g.lrdfile("LONGINTRO")
+		case 9:
+			g.lrdfile("ACCESSD")
+		}
 	}
 	g.getkey()
 	g.sclrscr()
-	g.sln("")
-	g.sln("")
-	g.lln(center("`0L`2egend `0O`2f The `0R`2ed `0D`2ragon"))
-	g.sln("")
+	if g.rip {
+		g.lrdrip("LOGON")
+	} else {
+		g.sln("")
+		g.sln("")
+		g.lln(center("`0L`2egend `0O`2f The `0R`2ed `0D`2ragon"))
+		g.sln("")
+	}
 	g.getState(false)
 	g.sweepOffline()
-	g.lln(center("`2The current game has been running `0" + itoa(g.state.Days) + "`2 days."))
-	g.lln(center("`2Players are deleted after `0" + itoa(g.Settings.DeleteDays) + "`2 days of inactivity."))
-	g.showAlone()
+	if !g.rip {
+		g.lln(center("`2The current game has been running `0" + itoa(g.state.Days) + "`2 days."))
+		g.lln(center("`2Players are deleted after `0" + itoa(g.Settings.DeleteDays) + "`2 days of inactivity."))
+		g.showAlone()
+	}
 
 	if g.introMenu() == "Q" {
 		if g.player != nil {
 			g.player.OnNow = false
 			g.player.Put()
+		}
+		if g.rip {
+			g.lrdrip("EXIT")
+			g.getkey()
 		}
 		g.exit(0)
 	}
@@ -718,6 +775,9 @@ func (g *Game) start() {
 	g.loadPlayer(true)
 	g.holdOnline()
 	// TODO: LOCKOUT.DAT support
+	if g.player != nil && g.rip {
+		g.player.Expert = false
+	}
 
 	// js.on_exit(...): the exit handler saves the player as offline.
 	g.onExitArmed = true

@@ -32,27 +32,41 @@ func (g *Game) talkWithBartender() {
 
 	menu := func() {
 		if p.Level > 11 {
-			g.lrdfile(pick(p.Sex == "M", "BT1", "BT1F"))
+			if g.rip {
+				g.lrdrip(pick(p.Sex == "M", "BT1", "BT1F"))
+			} else {
+				g.lrdfile(pick(p.Sex == "M", "BT1", "BT1F"))
+			}
 		}
 		if p.Level < 12 {
-			g.lrdfile(pick(p.Sex == "M", "BT", "BTF"))
+			if g.rip {
+				g.lrdrip(pick(p.Sex == "M", "BT", "BTF"))
+			} else {
+				g.lrdfile(pick(p.Sex == "M", "BT", "BTF"))
+			}
 		}
 	}
 
-	g.sln("")
-	g.sln("")
-	g.foreground(2)
-	g.sln("  You find the bartender and ask if he will talk")
-	g.sln("  privately with you.")
-	g.sln("")
-
-	if p.Level == 1 {
-		g.foreground(5)
-		g.sln("  \"I don't recall ever hearing the name")
-		g.lln("  `0" + p.Name + "`5 before!  Get outta my face!\"")
-		g.foreground(2)
-		g.sln("")
+	if g.rip && p.Level == 1 {
+		g.lrdrip("BARMAD")
 		return
+	}
+	if !g.rip {
+		g.sln("")
+		g.sln("")
+		g.foreground(2)
+		g.sln("  You find the bartender and ask if he will talk")
+		g.sln("  privately with you.")
+		g.sln("")
+
+		if p.Level == 1 {
+			g.foreground(5)
+			g.sln("  \"I don't recall ever hearing the name")
+			g.lln("  `0" + p.Name + "`5 before!  Get outta my face!\"")
+			g.foreground(2)
+			g.sln("")
+			return
+		}
 	}
 
 	menu()
@@ -93,7 +107,7 @@ func (g *Game) talkWithBartender() {
 				g.sln("  Har har har!\"")
 			}
 		case "G":
-			g.talkWithBartenderGems()
+			g.talkWithBartenderGems(menu)
 		case "C":
 			g.sln("")
 			g.foreground(5)
@@ -121,6 +135,9 @@ func (g *Game) talkWithBartender() {
 				g.sln("")
 				g.sln("  \"Hey!  You stupid fool! You don't have that much gold!\"")
 				g.sln("")
+				if g.rip {
+					menu()
+				}
 				break
 			}
 			p.Gold -= 500 * p.Level
@@ -225,8 +242,9 @@ func (g *Game) talkWithBartender() {
 }
 
 // talkWithBartenderGems is the 'G' (gems for elixirs) case of
-// talk_with_bartender().
-func (g *Game) talkWithBartenderGems() {
+// talk_with_bartender().  menu is talk_with_bartender()'s menu(), which the
+// RIP path redraws after the drink.
+func (g *Game) talkWithBartenderGems(menu func()) {
 	p := g.player
 	g.sln("")
 	g.foreground(5)
@@ -268,6 +286,10 @@ func (g *Game) talkWithBartenderGems() {
 	}
 	p.Gem -= i * 2
 	g.foreground(2)
+	if g.rip {
+		// DIFF: lord.js asks for "ELIXER"; the scene is ELIXIR.
+		g.lrdrip("ELIXIR")
+	}
 	g.sln("")
 	switch i {
 	case 1:
@@ -280,8 +302,12 @@ func (g *Game) talkWithBartenderGems() {
 		ch = "keg 'o brew"
 	}
 	g.foreground(2)
-	g.sln("  The bartender retrieves a " + ch + " from the back room.")
-	g.sln("  Before you drink it, what do you wish for?")
+	if !g.rip {
+		g.sln("  The bartender retrieves a " + ch + " from the back room.")
+		g.sln("  Before you drink it, what do you wish for?")
+	} else {
+		g.sln("  The bartender retrieves a steaming tankard. ")
+	}
 	g.sln("")
 	g.lln("  `2(`0H`2)it Points")
 	g.lln("  `2(`%S`2)trength")
@@ -307,6 +333,10 @@ func (g *Game) talkWithBartenderGems() {
 		g.sln("  YOU DRINK THE BREW AND FEEL STRONGER!")
 		g.sln("")
 		g.addStr(i)
+	}
+	if g.rip {
+		g.getkey()
+		menu()
 	}
 }
 
@@ -343,10 +373,15 @@ func (g *Game) converse(darkhorse bool) {
 	p := g.player
 	fname := g.gamedir(pick(darkhorse, "darkbar.lrd", "bar.lrd"))
 
+	if g.rip {
+		g.lrdrip("BARTALK")
+	}
 	g.initBar(darkhorse)
 	g.sclrscr()
-	g.lln("  `%Conversation at the Bar`#")
-	g.lln("`l")
+	if !g.rip {
+		g.lln("  `%Conversation at the Bar`#")
+		g.lln("`l")
+	}
 	g.fmutex(fname)
 	lines, ok := readLines(fname)
 	if !ok {
@@ -357,13 +392,19 @@ func (g *Game) converse(darkhorse bool) {
 		g.lln(l)
 	}
 	g.rfmutex(fname)
-	g.sln("")
-	g.lw("  `2(`5C`2)ontinue  (`5A`2)dd to Conversation `0[`5C`0] : ")
+	if !g.rip {
+		g.sln("")
+		g.lw("  `2(`5C`2)ontinue  (`5A`2)dd to Conversation `0[`5C`0] : ")
+	}
 	ch := strings.ToUpper(g.getkey())
 	if ch != "A" {
 		ch = "C"
 	}
-	g.sln(ch)
+	if g.rip {
+		g.sln("")
+	} else {
+		g.sln(ch)
+	}
 	if ch == "A" {
 		g.sln("")
 		g.foreground(2)

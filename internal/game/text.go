@@ -349,6 +349,10 @@ func (g *Game) getkeyw() string {
 				g.displayFile(g.Settings.NoTime, false, true)
 			} else {
 				g.sln("(*** GOD STRIKES YOU UNCONSCIOUS (OUT OF BBS TIME!) ***)")
+				if g.rip {
+					g.lrdrip("EXIT")
+					g.getkey()
+				}
 			}
 			if g.player != nil {
 				g.player.OnNow = false
@@ -363,6 +367,10 @@ func (g *Game) getkeyw() string {
 			g.sln("  you have obviously fallen asleep.  Please come back sometime when")
 			g.sln("  you feel like actually playing.")
 			g.sln("")
+			if g.rip {
+				g.lrdrip("EXIT")
+				g.getkey()
+			}
 			if g.player != nil {
 				g.player.OnNow = false
 				g.player.Put()
@@ -440,7 +448,11 @@ func (g *Game) consoleGetstr(o GetStrOpts) string {
 func (g *Game) moreNomail() {
 	oa := g.con.Attr
 	g.curlinenum = 1
-	g.lw("  `2<`0MORE`2>")
+	if g.rip {
+		g.lw("<CLICK>")
+	} else {
+		g.lw("  `2<`0MORE`2>")
+	}
 	g.getkey()
 	if !g.Settings.UseFancyMore {
 		g.sln("")
@@ -458,7 +470,11 @@ func (g *Game) more() {
 	g.curlinenum = 1
 	g.player.Put()
 	g.checkMail()
-	g.lw("  `2<`0MORE`2>")
+	if g.rip {
+		g.lw("<CLICK>")
+	} else {
+		g.lw("  `2<`0MORE`2>")
+	}
 	g.getkey()
 	if !g.Settings.UseFancyMore {
 		g.sln("")

@@ -15,7 +15,11 @@ func (g *Game) turgons() {
 
 	menu := func() {
 		g.sclrscr()
-		g.lrdfile("TURGON")
+		if g.rip {
+			g.lrdrip("TURGON")
+		} else {
+			g.lrdfile("TURGON")
+		}
 	}
 
 	prompt := func() bool {
@@ -37,7 +41,9 @@ func (g *Game) turgons() {
 			g.more()
 			return true
 		}
-		g.lln("`2  (Q,A,V,R)  (`0? for menu`2)")
+		if !g.rip {
+			g.lln("`2  (Q,A,V,R)  (`0? for menu`2)")
+		}
 		return false
 	}
 
@@ -49,23 +55,37 @@ func (g *Game) turgons() {
 
 		g.commandPrompt()
 		ch = strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "Q":
 			g.turgonsAsk(trainer)
+			if g.rip {
+				menu()
+			}
 		case "R", "\r":
 		case "A":
 			g.turgonsAttackMaster(trainer)
+			if g.rip {
+				menu()
+			}
 		case "?":
 			menu()
 		// DIFF (lord.js): Removed space which just skipped prompt.
 		case "V":
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			tf := g.gamedir("temp" + itoa(p.Record))
 			g.turgonsRankKing(tf)
 			g.showLordFile(tf, false, false)
 			fileRemove(tf)
 			g.sln("")
 			g.moreNomail()
+			if g.rip {
+				menu()
+			}
 			g.foreground(2)
 		}
 		if strings.Contains("R\r", ch) {
@@ -81,6 +101,9 @@ func (g *Game) turgonsAsk(trainer *Player) {
 	p := g.player
 	mc := g.morechk
 
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.sclrscr()
 	g.sln("")
 	g.lln("  `%Questioning Your Master`2")
@@ -157,49 +180,98 @@ func (g *Game) turgonsRankKing(fname string) {
 func (g *Game) turgonsAttackMaster(trainer *Player) {
 	p := g.player
 
-	g.sclrscr()
+	if g.rip {
+		g.lrdrip("TURGON2")
+	} else {
+		g.sclrscr()
+	}
 	g.sln("")
 	g.sln("")
 	g.lln("  `%Fighting Your Master")
 	g.foreground(2)
-	g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	if g.rip {
+		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	} else {
+		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	}
 	g.foreground(10)
 	if p.SeenMaster {
 		son := pick(p.Sex == "M", "son", "daughter")
-		g.sln("  \"I would like to battle again, but it is too late my " + son + ".\"")
-		g.lln("  `2" + trainer.Name + " tells you.  You figure you will try again")
+		if g.rip {
+			g.sln("  \"I would like to battle again, but it")
+			g.sln("  is too late my " + son + ".\"")
+			g.lln("  `2" + trainer.Name + " tells")
+			g.sln("  you.  You figure you will try again")
+		} else {
+			g.sln("  \"I would like to battle again, but it is too late my " + son + ".\"")
+			g.lln("  `2" + trainer.Name + " tells you.  You figure you will try again")
+		}
 		g.sln("  tomorrow.")
 		g.sln("")
 		g.moreNomail()
 		return
 	}
 	if p.Exp < trainer.Need {
-		g.sln("  You are escorted down the hallway and into the battle arena.")
+		if g.rip {
+			g.sln("  You are escorted down the hallway and ")
+			g.sln("  into the battle arena.")
+		} else {
+			g.sln("  You are escorted down the hallway and into the battle arena.")
+		}
 		g.sln("")
 		g.foreground(10)
 		g.sln("  THE BATTLE BEGINS!")
 		g.sln("")
 		g.moreNomail()
-		g.lln("  `2You raise your `0" + p.Weapon + " `2to strike!  You wonder why everyone")
+		if g.rip {
+			g.lln("  `2You raise your `0" + p.Weapon + " `2to")
+			g.sln("  strike!  You wonder why everyone")
+		} else {
+			g.lln("  `2You raise your `0" + p.Weapon + " `2to strike!  You wonder why everyone")
+		}
 		g.sln("  is looking at you with grins on their faces...")
 		g.sln("")
 		g.moreNomail()
 		g.sln("  Your weapon is gone!  You are holding air!")
 		g.sln("")
 		g.moreNomail()
-		g.sln("  Your Master is holding it!  The entire crowd is laughing at you!")
+		if g.rip {
+			g.sln("  Your Master is holding it!  The entire")
+			g.sln("  crowd is laughing at you!")
+		} else {
+			g.sln("  Your Master is holding it!  The entire crowd is laughing at you!")
+		}
 		g.sln("")
-		g.sln("  You meekly accept the fact that you are not ready for your testing.")
+		if g.rip {
+			g.sln("  You meekly accept the fact that you")
+			g.sln("  are not ready for your testing.")
+		} else {
+			g.sln("  You meekly accept the fact that you are not ready for your testing.")
+		}
 		g.sln("")
 		g.moreNomail()
 		p.SeenMaster = true
 		return
 	}
-	g.lln("`2  You enter the fighting arena, ready with your `0" + p.Weapon + "`2.")
+	if g.rip {
+		g.lln("`2  You enter the fighting arena, ready with")
+		g.lln("  your `0" + p.Weapon + "`2.")
+	} else {
+		g.lln("`2  You enter the fighting arena, ready with your `0" + p.Weapon + "`2.")
+	}
 	g.sln("")
-	g.sln("  When your name is called, you move to the proper position and take a")
+	if g.rip {
+		g.sln("  When your name is called, you move")
+		g.sln("  to the proper position and take a")
+	} else {
+		g.sln("  When your name is called, you move to the proper position and take a")
+	}
 	g.sln("  fighting stance against your master.")
 	p.SeenMaster = true
+	if g.rip {
+		g.sln("")
+		g.getkey()
+	}
 	g.sln("")
 	g.sln("")
 	g.lln("  `2**`%MASTER FIGHT`2**")

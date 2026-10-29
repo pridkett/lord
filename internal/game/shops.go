@@ -16,16 +16,25 @@ func (g *Game) kingArthurs() {
 
 	menu := func() {
 		if !p.Expert {
-			g.lrdfile("ARTHUR")
+			if g.rip {
+				g.lrdrip("BUYWEP")
+			} else {
+				g.lrdfile("ARTHUR")
+			}
 		}
 	}
 
 	prompt := func() {
-		g.sln("")
-		g.lln("  `2Current weapon: `0" + p.Weapon)
-		g.lln("  `5King Arthur's Weapons `8(B,S,Y,R)  (? for menu)")
+		if !g.rip {
+			g.sln("")
+			g.lln("  `2Current weapon: `0" + p.Weapon)
+			g.lln("  `5King Arthur's Weapons `8(B,S,Y,R)  (? for menu)")
+		}
 	}
 
+	if g.rip {
+		g.lrdrip("ARTHUR")
+	}
 	g.sclrscr()
 	menu()
 
@@ -33,24 +42,43 @@ func (g *Game) kingArthurs() {
 		prompt()
 		g.commandPrompt()
 		ch = strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "L":
-			g.sclrscr()
-			g.lrdfile("BUYWEP")
+			if g.rip {
+				g.lrdrip("ARTHUR3")
+			} else {
+				g.sclrscr()
+				g.lrdfile("BUYWEP")
+			}
 			g.kingArthursDisplayWeapons()
 		case "Y":
 			g.showStats()
 			menu()
 		case "S":
+			if g.rip {
+				g.lrdrip("ARTHUR3")
+			}
 			g.kingArthursSellWeapon()
+			if g.rip {
+				g.lrdrip("BUYWEP")
+			}
 		case "B":
+			if g.rip {
+				g.lrdrip("ARTHUR3")
+			}
 			g.kingArthursBuyWeapon()
+			if g.rip {
+				g.lrdrip("BUYWEP")
+			}
 		case "R", "Q", "\r":
 			over = true
 		// DIFF (lord.js): ' ' would cycle, but not call prompt()...
 		case "?":
 			if p.Expert {
+				// lord.js shows ARTHUR whether or not rip is set.
 				g.lrdfile("ARTHUR")
 			}
 			menu()
@@ -86,7 +114,11 @@ func (g *Game) kingArthursSellWeapon() {
 
 	g.lln("`c  `%King Arthurs Weapons")
 	g.foreground(2)
-	g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	if g.rip {
+		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-")
+	} else {
+		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	}
 	g.sln("")
 	if p.WeaponNum == 0 {
 		g.lln("  `2\"`0What the...?!!`2\" the stout man shouts. `2\"`0You don't have")
@@ -113,7 +145,9 @@ func (g *Game) kingArthursSellWeapon() {
 	if ich != "Y" {
 		ich = "N"
 	}
-	g.sln(ich)
+	if !g.rip {
+		g.sln(ich)
+	}
 	if ich != "Y" {
 		g.sln("")
 		g.lln("  `2\"`0You don't want to sell?!  Fine!  I don't want your stinken' weapon!`2\"")
@@ -163,7 +197,9 @@ func (g *Game) kingArthursBuyWeapon() {
 	g.sclrscr()
 	if !p.Expert {
 		g.sclrscr()
-		g.lrdfile("BUYWEP")
+		if !g.rip {
+			g.lrdfile("BUYWEP")
+		}
 		g.kingArthursDisplayWeapons()
 	}
 	g.sln("")
@@ -184,7 +220,11 @@ func (g *Game) kingArthursBuyWeapon() {
 		g.foreground(15)
 		g.sln("  King Arthurs Weapons")
 		g.foreground(2)
-		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		if g.rip {
+			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-")
+		} else {
+			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		}
 		g.sln("")
 		g.lln("  `2\"`0Hmmm I will sell you my FAVORITE `%" + neww.Name + "`0 for `%" + prettyInt(neww.Price) + " `0gold!`2\"")
 		g.sln("")
@@ -197,7 +237,9 @@ func (g *Game) kingArthursBuyWeapon() {
 		if ich != "Y" {
 			ich = "N"
 		}
-		g.sln(ich)
+		if !g.rip {
+			g.sln(ich)
+		}
 		if ich == "N" {
 			g.sln("")
 			g.lln("  `2\"`0Fine..You will come back...`2\" the man grunts.")
@@ -254,36 +296,70 @@ func (g *Game) abdulsArmour() {
 
 	menu := func() {
 		g.sclrscr()
-		if !p.Expert {
-			g.lrdfile("ABDUL")
+		if g.rip {
+			g.lrdrip("BUYARM")
+		} else {
+			if !p.Expert {
+				g.lrdfile("ABDUL")
+			}
 		}
 	}
 
+	if g.rip {
+		g.lrdrip("ABDUL")
+	}
 	menu()
 
 	for {
-		g.sln("")
-		g.lln("  `2Current armour: `0" + p.Arm)
-		g.lln("  `5Abduls Armour `8(B,S,Y,R)  (? for menu)")
+		if !g.rip {
+			g.sln("")
+			g.lln("  `2Current armour: `0" + p.Arm)
+			g.lln("  `5Abduls Armour `8(B,S,Y,R)  (? for menu)")
+		}
 		g.commandPrompt()
 		ch = strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "L":
 			g.sclrscr()
-			g.lrdfile("BUYARM")
+			if g.rip {
+				g.lrdrip("BUYARM")
+			} else {
+				g.lrdfile("BUYARM")
+			}
 			g.abdulsArmourDisplayArmour()
 		case "V", "Y":
 			g.showStats()
+			if g.rip {
+				menu()
+			}
 		case "S":
+			if g.rip {
+				g.lrdrip("ABDUL3")
+			}
 			g.abdulsArmourSellArmour()
+			if g.rip {
+				menu()
+			}
 		case "B":
+			if g.rip {
+				g.lrdrip("ABDUL3")
+			}
 			g.abdulsArmourBuyArmour()
+			if g.rip {
+				menu()
+			}
 		case "R", "Q", "\r":
 			over = true
 		case "?":
 			if p.Expert {
-				g.lrdfile("ABDUL")
+				if g.rip {
+					g.lrdrip("ABDUL")
+				} else {
+					g.lrdfile("ABDUL")
+				}
 			}
 			menu()
 		}
@@ -333,8 +409,10 @@ func (g *Game) abdulsArmourBuyArmour() {
 	p := g.player
 
 	if !p.Expert {
-		g.sclrscr()
-		g.lrdfile("BUYARM")
+		if !g.rip {
+			g.sclrscr()
+			g.lrdfile("BUYARM")
+		}
 		g.background(0)
 		g.abdulsArmourDisplayArmour()
 	}
@@ -356,7 +434,11 @@ func (g *Game) abdulsArmourBuyArmour() {
 		g.foreground(15)
 		g.sln("  Abduls Armour Shop")
 		g.foreground(2)
-		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		if g.rip {
+			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		} else {
+			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		}
 		g.sln("")
 		g.lln("  \"`0Hmmm I will sell you a nice `%" + newa.Name + "`0 for `%" + prettyInt(newa.Price) + "`0.")
 		g.lln("   Agreed, friend?`2\"")
@@ -371,7 +453,9 @@ func (g *Game) abdulsArmourBuyArmour() {
 		if ich != "Y" {
 			ich = "N"
 		}
-		g.sln(ich)
+		if !g.rip {
+			g.sln(ich)
+		}
 		g.sln("")
 		switch {
 		case ich == "N":
@@ -411,7 +495,11 @@ func (g *Game) abdulsArmourSellArmour() {
 	g.foreground(15)
 	g.sln("  Abduls Armour Shop")
 	g.foreground(2)
-	g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	if g.rip {
+		g.sln("-=-=-=-=-=-=-=-=-=-=-=-")
+	} else {
+		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	}
 	g.sln("")
 	if p.ArmNum == 0 {
 		g.lln("  `2\"`0You silly kidder!!`2\" Paula laughs, \"`0You don't have")
@@ -440,10 +528,18 @@ func (g *Game) abdulsArmourSellArmour() {
 	if ich != "Y" {
 		ich = "N"
 	}
-	g.sln(ich)
+	if !g.rip {
+		g.sln(ich)
+	}
 	if ich == "N" {
 		g.sln("")
 		g.lln("  `2\"`0Thats ok.  Your armour probably has sentimental value to you.`2\"")
+		if g.rip {
+			g.getkey()
+		}
+		if g.rip {
+			g.lrdrip("BUYARM")
+		}
 		return
 	}
 	g.sln("")

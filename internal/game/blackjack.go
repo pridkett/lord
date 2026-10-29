@@ -181,7 +181,11 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 
 	wizmore := func() {
 		gotoxy(4, 19)
-		g.lw("`2<`0MORE`2>")
+		if g.rip {
+			g.lw("<CLICK>")
+		} else {
+			g.lw("`2<`0MORE`2>")
+		}
 		g.getkey()
 		for wi := 0; wi < 6; wi++ {
 			g.sw("\b")

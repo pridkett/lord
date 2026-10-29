@@ -133,6 +133,9 @@ func (g *Game) showLooks(op *Player) {
 
 // deadScreen is dead_screen().
 func (g *Game) deadScreen(op *Player) {
+	if g.rip {
+		g.lrdrip("DEAD")
+	}
 	g.sln("")
 	g.lln("  `4You have been killed by " + op.Name + "`2.")
 	g.sln("")

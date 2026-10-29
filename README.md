@@ -79,9 +79,11 @@ See `docs/RENEGADE_INTEGRATION.md` for wiring it into the Renegade demo.
 
 ## Differences from lord.js
 
-* **Not ported:** RIPscrip graphics and the SyncTERM icon cache, the remote
-  game server (`lordsrv.js`), and in-game modules (IGMs are JavaScript
-  add-ons).  "Other Places" shows no add-ons.
+* **RIPscrip:** scenes and icons work with terminals that implement
+  SyncTERM's icon cache (see `docs/RIP.md`); lord.js's YMODEM fallback is
+  Synchronet-only and not ported.
+* **Not ported:** the remote game server (`lordsrv.js`) and in-game modules
+  (IGMs are JavaScript add-ons).  "Other Places" shows no add-ons.
 * **Disconnects:** Renegade kills a door when the caller drops, so lord.js's
   exit handler can't run.  Sessions hold OS locks that the kernel releases
   when the process dies; the next session clears the stale "online" flag and

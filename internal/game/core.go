@@ -149,7 +149,11 @@ func (g *Game) tournamentCheck() {
 		g.foreground(10)
 		g.sln("  Congratulations! You have won the tournament!")
 		g.sln("")
-		g.lln("  `2<`0MORE`2>")
+		if g.rip {
+			g.lw("<CLICK>")
+		} else {
+			g.lln("  `2<`0MORE`2>")
+		}
 		g.getkey()
 		p.OnNow = false
 		p.Put()
@@ -163,7 +167,11 @@ func (g *Game) tournamentCheck() {
 		g.lln("  You have completed the tournament, but " + op.Name)
 		g.lln("  got there first.")
 		g.sln("")
-		g.lln("  `2<`0MORE`2>")
+		if g.rip {
+			g.lw("<CLICK>")
+		} else {
+			g.lln("  `2<`0MORE`2>")
+		}
 		g.getkey()
 		p.OnNow = false
 		p.Put()
@@ -174,6 +182,9 @@ func (g *Game) tournamentCheck() {
 // quitMsg is quit_msg().
 func (g *Game) quitMsg() {
 	g.sclrscr()
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.sln("")
 	switch g.random(5) {
 	case 0:
@@ -192,11 +203,19 @@ func (g *Game) quitMsg() {
 		g.lln("`2  Your very soul aches as you wake up from your favorite dream.")
 		return
 	}
+	// BUG (lord.js): unreachable; random(5) is always one of the cases.
 	g.sln("")
+	if g.rip {
+		g.lrdrip("EXIT")
+		g.getkey()
+	}
 }
 
 // instructions is instructions().
 func (g *Game) instructions() {
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.lrdfile("HINTS", true)
 	g.moreNomail()
 	g.sln("")
@@ -277,6 +296,9 @@ func (g *Game) chooseProfession(dhTavern bool) int64 {
 		g.foreground(10)
 		g.sln("")
 		g.sln("")
+		if dhTavern && g.rip {
+			g.lrdrip("W1")
+		}
 		switch ch {
 		case "K":
 			g.sln("  Now that you've grown up, you have decided to study the ways of the")

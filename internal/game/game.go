@@ -6,9 +6,9 @@
 // name of the original (forest() is (*Game).forest, check_mail() is
 // (*Game).checkMail).  ref/synchronet holds the source that was ported.
 //
-// Left out on purpose: RIPscrip graphics and the SyncTERM icon cache (the
-// `rip` flag is always false), the remote game server (lordsrv.js / psock),
-// and JavaScript in-game modules (IGMs), which can't run in Go.
+// Left out on purpose: the remote game server (lordsrv.js / psock), the
+// YMODEM icon upload (Synchronet only), and JavaScript in-game modules
+// (IGMs), which can't run in Go.
 package game
 
 import (
@@ -62,9 +62,14 @@ type Game struct {
 	online       *os.File // liveness lock (see liveness.go)
 	mutexes      map[string]*os.File
 
-	// rip is always false: RIPscrip is not supported.  It's kept so the
-	// translated code reads like the original.
-	rip bool
+	// RIPscrip (see rip.go).
+	rip           bool
+	ripCapable    bool // the terminal answered the RIP query
+	lastrip       string
+	riplines      []string
+	ripindex      map[string]int // @#NAME -> index of the line after it
+	synctermCache *bool          // nil until probed
+	synctermFiles map[string]string
 }
 
 // exitSignal unwinds the stack for lord.js's exit(code).
@@ -80,6 +85,7 @@ func New(dir string, sess *door.Session) *Game {
 		Settings:   DefaultSettings(),
 		Tournament: TournamentSettings{},
 		txtindex:   map[string]int{},
+		ripindex:   map[string]int{},
 		curlinenum: 1,
 		curcolnum:  1,
 		morechk:    true,
@@ -484,9 +490,6 @@ func (g *Game) lrdfile(fname string, more ...bool) {
 	g.morechk = mc
 	g.curlinenum = 1
 }
-
-// lrdrip is lrdrip(): RIP screens are not supported.
-func (g *Game) lrdrip(string, ...bool) {}
 
 // itoa formats an int (record numbers in file names).
 func itoa[T ~int | ~int64](n T) string { return strconv.FormatInt(int64(n), 10) }

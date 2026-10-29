@@ -9,6 +9,7 @@ func (g *Game) mailCheck() bool {
 // MESSENGER").
 func (g *Game) checkMail() {
 	mf := g.gamedir("mail" + itoa(g.player.Record) + ".lrd")
+	lr := g.lastrip
 	g.fmutex(mf + ".tmp")
 	fileRemove(mf + ".tmp")
 	g.fmutex(mf)
@@ -18,12 +19,25 @@ func (g *Game) checkMail() {
 	if fileExists(mf) {
 		fileRename(mf, mf+".tmp")
 		g.rfmutex(mf)
+		if g.rip {
+			if lr != "W1" && lr != "W5" && lr != "W3" && lr != "W4" {
+				g.lrdrip("W4")
+			}
+		}
 		g.foreground(15)
 		g.sln("  ** YOU ARE STOPPED BY A MESSENGER WITH THE FOLLOWING NEWS: **")
 		g.sln("")
+		if g.rip {
+			g.getkey()
+		}
 		g.showLordFile(mf+".tmp", true, true)
 		fileRemove(mf + ".tmp")
 		g.sln("")
+		if g.rip {
+			if lr != "W1" && lr != "W5" && lr != "W3" && lr != "W4" {
+				g.lrdrip(lr)
+			}
+		}
 	} else {
 		g.rfmutex(mf)
 	}

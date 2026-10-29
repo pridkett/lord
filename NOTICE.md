@@ -9,7 +9,8 @@ distributed under the GNU General Public License, so this port is a
 derivative work under the GNU GPL as well.
 
 `internal/assets/data` holds Synchronet's LORD text files (`lordtxt.lrd`,
-looks and sayings tables, `lord.ini`) unchanged; `ref/synchronet` holds the
+looks and sayings tables, `lord.ini`), the RIPscrip scenes (`lordrip.lrd`)
+and icons (`rip/*.ICN`) unchanged; `ref/synchronet` holds the
 JavaScript that was ported, for reference.
 
 *Legend of the Red Dragon* was created by Seth Able Robinson (Robinson
