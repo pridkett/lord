@@ -483,9 +483,13 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 			dtotal = handTotal(dealerHands[0], false)
 			if dtotal > 21 {
 				if len(playerHands) > 1 {
-					// BUG (lord.js): a dealer bust wins both split hands,
-					// even one that busted.  Kept.
-					return "WW"
+					// DIFF: lord.js returns "WW", so a busted split hand
+					// won too.
+					r := ""
+					for _, h := range playerHands[:2] {
+						r += pick(handTotal(h, false) > 21, "D", "W")
+					}
+					return r
 				}
 				return "DBUST"
 			}
@@ -517,12 +521,11 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 			r += "W"
 		}
 		ptotal = handTotal(playerHands[1], false)
-		// BUG (lord.js): unlike the first hand, a busted second hand
-		// isn't checked here, so it wins against a lower dealer total.
-		// Kept.
+		// DIFF: lord.js doesn't check for a busted second hand, so it won
+		// against a lower dealer total.
 		if dtotal == ptotal {
 			r += "P"
-		} else if dtotal > ptotal {
+		} else if dtotal > ptotal || ptotal > 21 {
 			r += "D"
 		} else {
 			r += "W"

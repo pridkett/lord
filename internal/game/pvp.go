@@ -456,9 +456,10 @@ func (g *Game) slaughterOthers() {
 				g.lln("")
 				g.more()
 			} else {
-				// BUG (lord.js): compares with state.lastesthero (a typo, always
-				// undefined), so the dragon slayer's greeting never shows.
-				if false {
+				// DIFF: lord.js compares with state.lastesthero (a typo,
+				// always undefined), so the dragon slayer's greeting never
+				// showed.
+				if g.player.Name == g.state.LatestHero {
 					g.lln("  `2The crowd parts in awe, as you approach the dirt patch.  You smile, maybe")
 					g.sln("  slaying that Dragon did more for your reputation than you know.")
 					g.sln("")

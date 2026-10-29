@@ -356,8 +356,8 @@ func (g *Game) sleepMail(to int64) {
 	//       quoted in the NEXT message.
 	if ch == "S" {
 		p.Laid++
-		// BUG (lord.js): the `E amount goes through pretty_int(), so the
-		// receiver's parseInt() stops at the first comma.  Kept.
+		// DIFF: lord.js writes the `E amount with pretty_int(), and the
+		// receiver's parseInt() stops at the first comma.
 		g.mailTo(to, "`%  ** Romantic Mail Return From "+p.Name+"`% **\n"+
 			romanticRule+
 			"`0  "+he+" agrees to sleep with you!\n"+
@@ -366,7 +366,7 @@ func (g *Game) sleepMail(to int64) {
 			"  from each other.  (but you had fun!)\n"+
 			"\n"+
 			"`2  You receive `%"+prettyInt(50*op.Level)+" `2experience points!\n"+
-			"`E"+prettyInt(50*op.Level)+"\n"+
+			"`E"+itoa(50*op.Level)+"\n"+
 			"`{\n"+
 			"```|")
 		g.logLine("`%  " + p.Name + " `2got laid by `0" + op.Name + "`2!")
@@ -518,8 +518,9 @@ func (g *Game) marryMail(to int64) {
 			g.lln("  `%THE ENTIRE CROWD ROARS ITS APPROVAL!")
 			g.sln("")
 		} else {
-			// BUG (lord.js): player.married_to stays set to the proposer,
-			// who is married to someone else.  Kept.
+			// DIFF: lord.js leaves player.married_to set to the proposer,
+			// who is married to someone else.
+			p.MarriedTo = -1
 			mop.UnLock()
 			bae := g.playerGet(mop.MarriedTo)
 			g.lln("`0  " + mop.Name + " laughs in your face!")

@@ -88,8 +88,20 @@ See `docs/RENEGADE_INTEGRATION.md` for wiring it into the Renegade demo.
   exit handler can't run.  Sessions hold OS locks that the kernel releases
   when the process dies; the next session clears the stale "online" flag and
   any lock files the dead session left behind.
-* A few lord.js bugs that crash or break play are fixed (blackjack dealing
-  the dealer's cards to the player, the duel ending after the first strike,
-  `[Tournament]` settings being ignored, `MaxTransferAmount`); the rest are
-  kept and marked `// BUG (lord.js)` in the code.  `grep -rn 'DIFF:'
-  internal/` lists every deliberate change.
+* lord.js bugs are fixed where it's clear what was meant, mostly typos in
+  property names that silently switched features off:
+  * crashes and data errors: blackjack dealing the dealer's cards to the
+    player, online duels ending after the first strike, a 15-second hang
+    and crash when the day's first log entry runs maintenance, marriage
+    records left pointing at someone else's spouse, romantic-mail
+    experience cut off at its first thousands comma;
+  * features that never worked: `[Tournament]` settings, tournaments won
+    on player kills, the resurrection-days limit, a thief's skill point
+    from mail, Violet's kiss experience, the Old Man remembering you, the
+    horse blessing skipping horse owners, the dragon slayer's greeting,
+    the beheading judgement, two Olivia events, Chance taking only one
+    command on a second visit;
+  * rules: busted blackjack split hands no longer win.
+
+  Harmless quirks are kept and marked `// BUG (lord.js)`.  `grep -rn
+  'DIFF:' internal/` lists every deliberate change.
