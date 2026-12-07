@@ -28,6 +28,7 @@ import (
 
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/lord/internal/assets"
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // Version is lord.js's `ver`.
@@ -50,8 +51,9 @@ type Game struct {
 	player    *Player
 	state     *State
 
-	txt      []string       // lordtxt.lrd
-	txtindex map[string]int // @#NAME -> index of the line after it
+	customText bool           // operator-supplied text menus use their original layout
+	txt        []string       // lordtxt.lrd
+	txtindex   map[string]int // @#NAME -> index of the line after it
 
 	whichCastle  int64
 	curlinenum   int
@@ -63,6 +65,7 @@ type Game struct {
 	mutexes      map[string]*os.File
 
 	// RIPscrip (see rip.go).
+	kitty         *rip.Renderer
 	rip           bool
 	ripCapable    bool // the terminal answered the RIP query
 	lastrip       string
@@ -119,6 +122,9 @@ func (g *Game) Run() (code int, err error) {
 		} else {
 			code = 1
 			err = fmt.Errorf("%v\n%s", r, debug.Stack())
+		}
+		if g.kitty != nil && g.con.textTop > 0 {
+			g.closeKitty()
 		}
 		g.onExit()
 	}()
@@ -457,6 +463,7 @@ func (g *Game) putState() {
 
 // buildTxtIndex is build_txt_index().
 func (g *Game) buildTxtIndex() {
+	g.customText = g.gameOrExec("lordtxt.lrd") != ""
 	lines, err := g.assetLines("lordtxt.lrd")
 	if err != nil {
 		g.sln("Unable to open lordtxt.lrd!")

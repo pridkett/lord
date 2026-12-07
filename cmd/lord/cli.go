@@ -22,22 +22,23 @@ type options struct {
 func newApp(o *options) *cli.App {
 	fs := flag.NewFlagSet("lord", flag.ContinueOnError)
 	fs.StringVar(&o.dir, "dir", "", "world `dir`: player.bin, state.bin, lord.ini, logs, mail\n(default $LORD_DIR, else the current directory)")
+	fs.StringVar(&o.prefix, "P", "", "legacy game data prefix")
+	fs.StringVar(&o.menu, "M", "", "legacy menu directory")
 	door.AddFlags(fs)
 	return &cli.App{
 		Name:    "lord",
 		Title:   "Legend of the Red Dragon " + game.Version + " — Go port of Synchronet's LORD",
 		Version: game.Version,
-		Description: `Run with no command, lord plays one door session for the caller Renegade
-names in RENEGADE_CONTEXT, or a local session from a shell.  Several
-callers may play the same world at once.  The other commands are the
-sysop's, run from a shell.`,
+		Description: `Run with no command to play one session using Renegade's version 1 door
+launch context or a local shell account. Several callers can play in
+the same world. Sysops can manage the world from a shell.`,
 		Flags:   fs,
-		Short:   map[string]string{"d": "dir", "a": "alias", "m": "minutes"},
+		Short:   map[string]string{"d": "dir", "a": "alias", "m": "minutes", "p": "P"},
 		Default: "play",
 		Commands: []*cli.Command{
 			{Name: "play", Summary: "Play a door session",
-				Help: `Plays one session.  Under Renegade the caller comes from RENEGADE_CONTEXT;
-from a shell it is a local session for --alias (default Sysop) with
+				Help: `Renegade supplies the caller in its version 1 door launch context.
+From a shell, play a local session for --alias (default Sysop) with
 --minutes of time (default 60).  A player is tied to the BBS account
 (board and user number), not the alias; the warrior's name is chosen in
 the game.`},
@@ -63,7 +64,7 @@ data prefix) and -M DIR (menu directory).  +IGM and -IGM are accepted
 but in-game modules (JavaScript add-ons) are not supported.`,
 		Passthrough: func(arg string) bool {
 			switch strings.ToUpper(arg) {
-			case "+IGM", "-IGM", "-P", "-M":
+			case "+IGM", "-IGM":
 				return true
 			}
 			return false
@@ -74,32 +75,12 @@ but in-game modules (JavaScript add-ons) are not supported.`,
 // parseArgs parses the command line.  ok is false when the program should
 // exit with code (after help, --version or a usage error).
 func parseArgs(args []string) (o options, code int, ok bool) {
-	// -P and -M take a value; pull them out before the flag parser sees
-	// the value as a command word.
-	var rest []string
-	for i := 0; i < len(args); i++ {
-		switch strings.ToUpper(args[i]) {
-		case "-P", "-M", "+IGM", "-IGM":
-			if i+1 < len(args) {
-				switch strings.ToUpper(args[i]) {
-				case "-P":
-					o.prefix = args[i+1]
-				case "-M":
-					o.menu = args[i+1]
-				default:
-					o.igm = true
-				}
-				i++
-				continue
-			}
-		}
-		rest = append(rest, args[i])
-	}
 	app := newApp(&o)
-	res, err := app.Parse(rest)
+	res, err := app.Parse(args)
 	if err != nil {
 		return o, cli.ExitCode(err), false
 	}
+	o.igm = len(res.Passthrough) > 0
 	o.cmd = res.Command.Name
 	if o.dir == "" {
 		o.dir = os.Getenv("LORD_DIR")

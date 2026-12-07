@@ -2,7 +2,7 @@
 // Legend of the Red Dragon, as a Renegade door.
 //
 // Renegade runs it on a PTY with the world as working directory and the
-// caller in RENEGADE_CONTEXT (see common/door).  Without it, a local session
+// caller in RENEGADE_CONTEXT_JSON (see common/door).  Without it, a local session
 // is described by --alias and --minutes.
 package main
 

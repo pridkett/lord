@@ -10,7 +10,32 @@ The game side is `internal/game/rip.go` (a translation of lord.js's
 `lrdrip()`); `rip_test.go` has a fake terminal that implements the terminal
 side and is a good reference.
 
-## 1. Detection (every login)
+## Kitty graphics
+
+The version 1 launch context carries `kitty_graphics`. The effective
+`RENEGADE_KITTY_GRAPHICS` environment setting takes precedence. A Kitty
+launch on an interactive screen of at least 20 columns and 12 rows uses
+the built-in renderer. A pipe, a smaller screen or `DOOR_UI=classic` uses
+the text path for that launch.
+
+The renderer in `internal/rip` replays the graphics commands used by
+`lordrip.lrd` on a 640×350 indexed framebuffer. It reads the original
+four-plane ICNs on first use, caches decoded icons for the caller and
+composites layers in scene order. This preserves palette changes, image
+clipboard operations and scenes that update an earlier image. World and
+menu directory overrides use the existing game asset lookup.
+
+LORD transfers each scene as a chunked PNG with an image ID scoped to
+the door. The text window sits below the image. The fixed-coordinate
+shop lists and blackjack table use the full terminal. Button labels
+use a scaled bitmap font. Tab opens the scene's actions, including
+nested RIP choice lists, using the shared lightbar. The raster itself
+is a picture. Raw RIP, terminal file operations and SyncTERM cache
+requests are confined to the native RIP path. See the [RIPscrip 1.54
+reference](https://files.mpoli.fi/pub/unpacked/software/programm/pascal/ddplus71.zip/_riplink.zip/ripscrip.doc)
+and the [Kitty graphics protocol](https://sw.kovidgoyal.net/kitty/graphics-protocol/).
+
+## 1. Native RIP detection
 
 The door sends:
 

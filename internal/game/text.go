@@ -4,6 +4,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/pridkett/doorgames-common/door"
 )
 
 // ---- output ---------------------------------------------------------------
@@ -31,7 +33,7 @@ func (g *Game) sln(str string) {
 	g.sw("\r\n")
 	g.curlinenum++
 	if g.morechk {
-		if g.curlinenum > g.con.Rows-1 {
+		if g.curlinenum > max(2, g.con.Rows-1) {
 			g.moreNomail()
 			g.curlinenum = 1
 		}
@@ -337,21 +339,21 @@ func (g *Game) quoteFile() string {
 
 // ---- input ------------------------------------------------------------------
 
-// getkeyw waits for a key, enforcing the BBS time limit (less 30 seconds)
+// inputEvent waits for a decoded key, enforcing the BBS time limit (less 30 seconds)
 // and a five-minute idle limit.
-func (g *Game) getkeyw() string {
+func (g *Game) inputEvent() door.Key {
 	timeout := g.time() + 60*5
 	for {
 		now := g.time()
 		tl := g.secondsRemaining() - 30
 		if tl < 1 {
+			g.morechk = false
 			if g.Settings.NoTime != "" {
 				g.displayFile(g.Settings.NoTime, false, true)
 			} else {
 				g.sln("(*** GOD STRIKES YOU UNCONSCIOUS (OUT OF BBS TIME!) ***)")
 				if g.rip {
 					g.lrdrip("EXIT")
-					g.getkey()
 				}
 			}
 			if g.player != nil {
@@ -361,6 +363,7 @@ func (g *Game) getkeyw() string {
 			g.exit(0)
 		}
 		if now >= timeout {
+			g.morechk = false
 			g.sln("")
 			g.sln("")
 			g.sln("  Ack!  Apperently you didn't find this door very exciting, because")
@@ -369,7 +372,6 @@ func (g *Game) getkeyw() string {
 			g.sln("")
 			if g.rip {
 				g.lrdrip("EXIT")
-				g.getkey()
 			}
 			if g.player != nil {
 				g.player.OnNow = false
@@ -378,10 +380,11 @@ func (g *Game) getkeyw() string {
 			g.exit(0)
 		}
 		if g.con.WaitKey(1000) {
-			break
+			if k, ok := g.con.nextEvent(); ok {
+				return k
+			}
 		}
 	}
-	return g.con.GetKey()
 }
 
 // secondsRemaining is the caller's remaining time in seconds
@@ -394,7 +397,12 @@ func (g *Game) secondsRemaining() int64 {
 func (g *Game) getkey() string {
 	g.curlinenum = 1
 	for {
-		ch := g.getkeyw()
+		k := g.inputEvent()
+		if g.kitty != nil && len(g.kitty.Actions) > 0 && (k == door.KeyTab || k == door.KeyUp || k == door.KeyDown) {
+			g.chooseSceneAction()
+			continue
+		}
+		ch := keyName(k)
 		if len(ch) != 1 {
 			continue
 		}
@@ -448,7 +456,9 @@ func (g *Game) consoleGetstr(o GetStrOpts) string {
 func (g *Game) moreNomail() {
 	oa := g.con.Attr
 	g.curlinenum = 1
-	if g.rip {
+	if g.kitty != nil {
+		g.lw("<Enter>")
+	} else if g.rip {
 		g.lw("<CLICK>")
 	} else {
 		g.lw("  `2<`0MORE`2>")
@@ -470,7 +480,9 @@ func (g *Game) more() {
 	g.curlinenum = 1
 	g.player.Put()
 	g.checkMail()
-	if g.rip {
+	if g.kitty != nil {
+		g.lw("<Enter>")
+	} else if g.rip {
 		g.lw("<CLICK>")
 	} else {
 		g.lw("  `2<`0MORE`2>")

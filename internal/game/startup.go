@@ -567,24 +567,30 @@ func (g *Game) introMenu() string {
 	var ch string
 
 	for {
-		if !g.rip {
+		if !g.rip && !g.lightbars() {
 			g.sln("")
 			g.lln("                         `2(`0E`2)nter the realm of the Dragon")
 			g.lln("                         `2(`0I`2)nstructions")
 			g.lln("                         `2(`0L`2)ist Warriors")
 			g.lln("                         `2(`0Q`2)uit back to BBS")
 		}
-		for {
-			g.sln("")
-			g.lw("                         `2Your choice, warrior? [`0E`2]: `%")
-			ch = strings.ToUpper(g.getkey())
-			if !strings.Contains("SE\rILQ1234567890", ch) {
+		if g.lightbars() {
+			menu := introChoices
+			menu.Info = []string{"Day " + itoa(g.state.Days) + " in the realm", "Inactive warriors leave after " + itoa(g.Settings.DeleteDays) + " days."}
+			ch = g.menuKey(menu, "Q")
+		} else {
+			for {
 				g.sln("")
-				g.sln("")
-				g.lln(center("`2Try entering a valid option, it might actually do something."))
-				continue
+				g.lw("                         `2Your choice, warrior? [`0E`2]: `%")
+				ch = strings.ToUpper(g.getkey())
+				if !strings.Contains("SE\rILQ1234567890", ch) {
+					g.sln("")
+					g.sln("")
+					g.lln(center("`2Try entering a valid option, it might actually do something."))
+					continue
+				}
+				break
 			}
-			break
 		}
 		g.sln(ch)
 		switch ch {
@@ -638,6 +644,9 @@ func (g *Game) introMenu() string {
 				}
 				g.displayFile(tf, true, true)
 				fileRemove(tf)
+				if g.lightbars() {
+					g.moreNomail()
+				}
 				if g.rip {
 					g.sln("")
 					g.getkey()
@@ -651,6 +660,9 @@ func (g *Game) introMenu() string {
 			if g.rip {
 				g.lrdrip("LOGON")
 			}
+		}
+		if g.lightbars() && len(ch) == 1 && ch[0] >= '0' && ch[0] <= '9' {
+			g.moreNomail()
 		}
 		if strings.Contains("E\rQ", ch) {
 			break

@@ -3,6 +3,8 @@ package game
 import (
 	"runtime"
 	"strings"
+
+	"github.com/pridkett/doorgames-common/screen"
 )
 
 // conjugalityList is conjugality_list(): who is married to whom.
@@ -189,6 +191,9 @@ func (g *Game) mainGoodbye() {
 
 // mainDoQuit is main()'s do_quit().
 func (g *Game) mainDoQuit() bool {
+	if g.lightbars() {
+		return g.menuKey(screen.Menu{Title: "Quit to the fields?", Dialog: true, Theme: screen.Amber, Items: []screen.Item{{Key: 'Y', Label: "Yes"}, {Key: 'N', Label: "No"}}}, "N") == "Y"
+	}
 	g.sln("")
 	g.sln("")
 	if g.rip {
@@ -236,7 +241,7 @@ func (g *Game) mainMenu() {
 	if !p.Expert {
 		if g.rip {
 			g.lrdrip("MAIN")
-		} else {
+		} else if !g.lightbars() {
 			g.lrdfile("MAIN")
 		}
 	}
@@ -270,8 +275,15 @@ func (g *Game) main() {
 		g.checkRip("MAIN")
 		g.foreground(5)
 		g.checkMail()
-		g.mainPrompt()
-		ch = strings.ToUpper(g.getkey())
+		if g.lightbars() && !g.player.Expert {
+			menu := townChoices
+			menu.Subtitle = dispStr(g.player.Name)
+			menu.Footer = "HP " + prettyInt(g.player.HP) + "/" + prettyInt(g.player.HPMax) + "   Gold " + prettyInt(g.player.Gold) + "   Forest fights " + prettyInt(g.player.ForestFights)
+			ch = g.menuKey(menu, "Q")
+		} else {
+			g.mainPrompt()
+			ch = strings.ToUpper(g.getkey())
+		}
 		if !g.rip {
 			g.sln(ch)
 		}

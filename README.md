@@ -41,7 +41,8 @@ lord [flags] [command]
   play (default)  init  reset
 
   -d, --dir DIR        world directory ($LORD_DIR, else .)
-      --context FILE   Renegade launch context ($RENEGADE_CONTEXT)
+      --context FILE   read a Renegade door launch context v1 file
+      --context-json JSON   supply the same caller snapshot inline
   -a, --alias NAME     local caller name ($DOOR_ALIAS, default Sysop)
   -m, --minutes N      local time limit ($DOOR_MINUTES, default 60)
       --version
@@ -67,8 +68,11 @@ days, fights per day, deeds to win, bank transfers, clean mode, tournaments.
 }
 ```
 
-* No adapter or drop file: the game reads `RENEGADE_CONTEXT` and plays on the
-  PTY, writing CP437.
+* Renegade supplies the **door launch context v1** in `RENEGADE_CONTEXT_JSON`.
+  LORD also accepts the legacy `RENEGADE_CONTEXT` file and local sessions.
+  The shared door library reads the caller, account, node, security, time
+  remaining and terminal dimensions. Inline JSON takes precedence over the
+  file. An explicit `--context FILE` selects that file.
 * A warrior belongs to the BBS account (`board_id:player_id`), not the alias;
   the warrior's name is chosen in the game.
 * LORD is multi-player: several callers share the world at once (record
@@ -76,6 +80,25 @@ days, fights per day, deeds to win, bank transfers, clean mode, tournaments.
   online duels between two callers.
 
 See `docs/RENEGADE_INTEGRATION.md` for wiring it into the Renegade demo.
+
+## Terminal menus and graphics
+
+On an interactive ANSI terminal the entrance and Town Square use the same
+lightbar menus as BRE and SRE. Use arrows, Enter, a mouse or a letter
+shortcut. Set `DOOR_UI=classic` to use the scrolling menus.
+
+When Renegade enables Kitty graphics, LORD renders the original RIP scenes
+as you enter each location. Type a shortcut directly, or press Tab for a
+lightbar of the scene's actions. To try a shell session on a terminal
+with Kitty graphics support:
+
+```sh
+lord --dir /path/to/world play --context-json '{"version":1,"board_id":"demo","player_id":7,"alias":"Raven","node":1,"seconds_left":1800,"kitty_graphics":true}'
+```
+
+Renegade's `RENEGADE_KITTY_GRAPHICS=1` or `0` overrides the JSON setting.
+The door uses the host's decision and skips the SyncTERM probe on a Kitty
+launch. Native RIP clients can still use their original scenes and cache.
 
 ## Differences from lord.js
 

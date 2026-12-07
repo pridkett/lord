@@ -19,6 +19,10 @@ var (
 
 // blackjack is blackjack(): the dwarf's game of chance.
 func (g *Game) blackjack() {
+	// This screen places text at fixed rows across the full terminal.
+	if g.con.textTop > 0 {
+		g.closeKitty()
+	}
 	startgold := g.player.Gold
 	var ch string
 

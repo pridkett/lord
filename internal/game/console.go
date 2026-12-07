@@ -2,11 +2,11 @@ package game
 
 import (
 	"errors"
-	"fmt"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/pridkett/doorgames-common/door"
 )
 
@@ -19,7 +19,8 @@ type Console struct {
 	sent    int // attribute last sent to the terminal (-1: unknown)
 	Rows    int
 	Cols    int
-	pending []string
+	textTop int // number of terminal rows reserved for Kitty art and controls
+	pending []door.Key
 	hangup  bool
 }
 
@@ -70,27 +71,35 @@ func (c *Console) Raw(s string) { c.sess.Print(s) }
 // Clear clears the screen in the current attribute and homes the cursor.
 func (c *Console) Clear() {
 	c.syncAttr()
-	c.sess.Print("\x1b[2J\x1b[H")
+	if c.textTop > 0 {
+		c.GotoXY(0, 0)
+		c.Raw(ansi.EraseScreenBelow)
+		return
+	}
+	c.Raw(ansi.EraseEntireScreen + ansi.CursorHomePosition)
 }
 
 // ClearEOL clears to the end of the line.
 func (c *Console) ClearEOL() {
 	c.syncAttr()
-	c.sess.Print("\x1b[K")
+	c.Raw(ansi.EraseLineRight)
 }
 
 // GotoXY moves the cursor to 0-based column x, row y.
 func (c *Console) GotoXY(x, y int) {
-	c.sess.Print(fmt.Sprintf("\x1b[%d;%dH", y+1, x+1))
+	if c.textTop > 0 {
+		y = min(y, c.Rows-1)
+	}
+	c.Raw(ansi.CursorPosition(x+1, y+1+c.textTop))
 }
 
 // MoveX moves the cursor n columns right (left when negative).
 func (c *Console) MoveX(n int) {
 	switch {
 	case n > 0:
-		c.sess.Print(fmt.Sprintf("\x1b[%dC", n))
+		c.Raw(ansi.CursorForward(n))
 	case n < 0:
-		c.sess.Print(fmt.Sprintf("\x1b[%dD", -n))
+		c.Raw(ansi.CursorBackward(-n))
 	}
 }
 
@@ -145,15 +154,14 @@ func (c *Console) WaitKey(ms int) bool {
 	k, ok, err := c.sess.KeyWithin(d)
 	if err != nil {
 		if errors.Is(err, door.ErrTimeUp) {
-			// lord.js checks the time itself (getkeyw); report a key so
-			// it notices, and let GetKey return nothing.
-			return false
+			// getstr and terminal detection also wait here, outside inputEvent.
+			panic(exitSignal{0})
 		}
 		c.hangup = true
 		return true
 	}
 	if ok {
-		c.pending = append(c.pending, keyName(k))
+		c.pending = append(c.pending, k)
 	}
 	return ok
 }
@@ -161,19 +169,26 @@ func (c *Console) WaitKey(ms int) bool {
 // GetKey returns a waiting key, or "" when none is waiting
 // (dk.console.getkey returning undefined).
 func (c *Console) GetKey() string {
+	if k, ok := c.nextEvent(); ok {
+		return keyName(k)
+	}
+	return ""
+}
+
+func (c *Console) nextEvent() (door.Key, bool) {
 	if len(c.pending) == 0 && !c.WaitKey(0) {
-		return ""
+		return 0, false
 	}
 	if len(c.pending) > 0 {
 		k := c.pending[0]
 		c.pending = c.pending[1:]
-		return k
+		return k, true
 	}
 	if c.hangup {
 		// dorkit's connection-closed handling ends the script.
 		panic(exitSignal{0})
 	}
-	return ""
+	return 0, false
 }
 
 // GetStrOpts are dorkit's getstr options that lord.js uses.

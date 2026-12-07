@@ -9,6 +9,9 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/pridkett/doorgames-common/screen"
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // RIPscrip support: the scenes in lordrip.lrd, terminal detection, and the
@@ -57,6 +60,17 @@ func (g *Game) lrdrip(fname string, update ...bool) {
 	}
 	if len(update) == 0 || update[0] {
 		g.lastrip = fname
+	}
+	if g.kitty != nil {
+		// Overlay sections may depend on the previous framebuffer.
+		end := idx
+		for end < len(g.riplines) && !strings.HasPrefix(g.riplines[end], "@#") {
+			end++
+		}
+		g.kitty.Draw(g.riplines[idx:end])
+		g.showKitty(fname)
+		g.curlinenum = 1
+		return
 	}
 	mc := g.morechk
 	g.morechk = false
@@ -290,6 +304,13 @@ var ripVersion = regexp.MustCompile(`RIPSCRIP[0-9]{6}`)
 // request makes any terminal answer, so a non-RIP one ends the wait at
 // once.
 func (g *Game) detectRip() {
+	if g.Ctx.KittyGraphics {
+		if profile := g.sess.ScreenProfile(); screen.Available(g.sess) && profile.Rows >= 12 {
+			g.kitty = rip.New(g.iconBytes)
+			g.rip = true
+		}
+		return
+	}
 	g.con.Print("\x1b[!\x1b[6n")
 	if !strings.Contains(g.readStr(10000, ripVersion), "RIPSCRIP") {
 		return

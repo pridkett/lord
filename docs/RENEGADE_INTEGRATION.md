@@ -35,7 +35,9 @@ What a Renegade agent needs to add `lord-native` next to `bre-native` and
    `examples/play/menu.json` and the default games menu.
 5. **Private image**: the binary is built from a private repository, so it
    belongs only in the private `play-native` image, like bre/sre.
-6. **RIPscrip (optional, browser terminal)**: LORD draws RIP scenes when
+6. **Graphics**: Pass the version 1 door launch context and the effective
+   `RENEGADE_KITTY_GRAPHICS` setting, as for SRE. LORD converts its RIP
+   scenes to Kitty images inside the door. For native RIP clients, LORD draws RIP scenes when
    the terminal answers its RIP query and implements SyncTERM's icon cache.
    `docs/RIP.md` is the contract.  Nothing changes for terminals that
    don't: they answer the cursor report and get ANSI as before.
