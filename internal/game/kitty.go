@@ -17,12 +17,13 @@ var deleteScene = ansi.KittyGraphics(nil, "a=d", "d=I", fmt.Sprintf("i=%d", scen
 
 func (g *Game) showKitty() {
 	if g.con.scene == nil {
-		g.con.Raw("\x1b[0m\x1b[?25l" + ansi.EraseEntireScreen + ansi.CursorHomePosition)
+		g.con.Raw("\x1b[0m\x1b[?25l\x1b[?1000h\x1b[?1006h" + ansi.EraseEntireScreen + ansi.CursorHomePosition)
 	}
 	g.con.scene = g.kitty
 	g.con.refreshScene = g.paintKitty
+	g.con.sceneMouse = g.handleSceneMouse
 	g.con.sceneDirty = true
-	g.actionIndex = -1
+	g.actionMenu = nil
 	size := g.kitty.Window.Size()
 	// Some scenes disable TTY output or use a single cell as a sink. The
 	// game still needs a usable pagination interval for its logical lines.
@@ -40,7 +41,7 @@ func (g *Game) paintKitty() {
 	}
 	g.sceneCols, g.sceneRows = max(1, p.Cols), max(1, p.Rows)
 	g.con.Raw(ansi.CursorHomePosition)
-	if err := kitty.EncodeGraphics(g.sess, g.kitty.Display(g.actionIndex, g.actionFirst, g.con.editing), &kitty.Options{
+	if err := kitty.EncodeGraphics(g.sess, g.kitty.Display(g.actionMenu, g.con.editing), &kitty.Options{
 		ID: sceneImageID, Action: kitty.TransmitAndPut, Format: kitty.PNG, Transmission: kitty.Direct,
 		Columns: g.sceneCols, Rows: g.sceneRows, Quiet: 2, Chunk: true, DoNotMoveCursor: true,
 	}); err != nil {
@@ -50,44 +51,78 @@ func (g *Game) paintKitty() {
 }
 
 func (g *Game) closeKitty() {
-	g.con.scene, g.con.refreshScene = nil, nil
-	g.con.Raw(deleteScene + "\x1b[?25h\x1b[0m" + ansi.EraseEntireScreen + ansi.CursorHomePosition)
+	g.con.scene, g.con.refreshScene, g.con.sceneMouse = nil, nil, nil
+	g.con.Raw(deleteScene + "\x1b[?1000l\x1b[?1006l\x1b[?25h\x1b[0m" + ansi.EraseEntireScreen + ansi.CursorHomePosition)
 	p := g.sess.ScreenProfile()
 	g.con.Rows, g.con.Cols = p.Rows, p.Cols
 	g.con.sent = -1
-	g.kitty.Actions = nil
+	g.kitty.ClearActions()
 	g.lastrip = ""
 	g.con.Flush()
 }
 
-func (g *Game) chooseSceneAction() {
-	actions := g.kitty.Actions
-	g.actionIndex, g.actionFirst = 0, 0
-	g.con.Raw("\x1b[?1003h\x1b[?1006h")
+// scenePoint maps the center of the reported one-based cell into the same
+// cell rectangle used for the Kitty placement, including its footer.
+func (g *Game) scenePoint(x, y int) image.Point {
+	if x < 1 || y < 1 || x > g.sceneCols || y > g.sceneRows {
+		return image.Pt(-1, -1)
+	}
+	return image.Pt((2*x-1)*rip.Width/(2*g.sceneCols), (2*y-1)*rip.DisplayHeight/(2*g.sceneRows))
+}
+
+// The open lightbar handles its own pointer events. Outside it, the
+// original RIP fields feed the same input queue as the keyboard.
+func (g *Game) handleSceneMouse(k door.Key) bool {
+	x, y, wheel, ok := k.Mouse()
+	if !ok || g.actionMenu != nil {
+		return false
+	}
+	if wheel == 0 {
+		choices := g.kitty.ButtonsAt(g.scenePoint(x, y))
+		if len(choices) == 1 {
+			g.queueAction(choices[0])
+		} else if len(choices) > 1 {
+			g.chooseSceneAction(choices)
+		}
+	}
+	return true
+}
+
+func (g *Game) queueAction(action rip.Action) {
+	keys := make([]door.Key, len(action.Keys))
+	for i := range keys {
+		keys[i] = door.Key(action.Keys[i])
+	}
+	g.sess.Unget(keys...)
+}
+
+func (g *Game) chooseSceneAction(actions []rip.Action) {
+	menu := &rip.ActionMenu{Choices: actions}
+	g.actionMenu = menu
+	g.con.Raw("\x1b[?1003h")
 	defer func() {
-		g.con.Raw("\x1b[?1006l\x1b[?1003l")
-		g.actionIndex = -1
+		g.con.Raw("\x1b[?1003l\x1b[?1000h")
+		g.actionMenu = nil
 		g.con.sceneDirty = true
 	}()
 	g.con.sceneDirty = true
 	for {
 		k := g.inputEvent()
-		prev := g.actionIndex
+		prev := menu.Selected
 		x, y, wheel, click := k.Mouse()
 		hx, hy, hover := k.MouseHover()
 		if hover {
 			x, y = hx, hy
 		}
 		if hover || click {
-			pt := image.Pt((2*x-1)*rip.Width/(2*g.sceneCols), (2*y-1)*rip.DisplayHeight/(2*g.sceneRows))
-			idx, hit := g.kitty.ActionAt(pt, g.actionFirst)
+			idx, hit := menu.ActionAt(g.scenePoint(x, y))
 			switch {
 			case wheel < 0:
 				k = door.KeyUp
 			case wheel > 0:
 				k = door.KeyDown
 			case hit:
-				g.actionIndex = idx
+				menu.Selected = idx
 				if click {
 					k = door.KeyEnter
 				}
@@ -100,24 +135,24 @@ func (g *Game) chooseSceneAction() {
 		case door.KeyEsc:
 			return
 		case door.KeyHome:
-			g.actionIndex = 0
+			menu.Selected = 0
 		case door.KeyEnd:
-			g.actionIndex = len(actions) - 1
+			menu.Selected = len(actions) - 1
 		case door.KeyUp, door.KeyLeft, door.KeyBackTab:
-			g.actionIndex = (g.actionIndex + len(actions) - 1) % len(actions)
+			menu.Selected = (menu.Selected + len(actions) - 1) % len(actions)
 		case door.KeyDown, door.KeyRight, door.KeyTab:
-			g.actionIndex = (g.actionIndex + 1) % len(actions)
+			menu.Selected = (menu.Selected + 1) % len(actions)
 		case door.KeyPgUp:
-			g.actionIndex = max(0, g.actionIndex-rip.ActionPage)
+			menu.Selected = max(0, menu.Selected-rip.ActionPage)
 		case door.KeyPgDn:
-			g.actionIndex = min(len(actions)-1, g.actionIndex+rip.ActionPage)
+			menu.Selected = min(len(actions)-1, menu.Selected+rip.ActionPage)
 		case door.KeyEnter:
 			choose = true
 		default:
 			if k.IsByte() && k > ' ' {
 				for i, a := range actions {
 					if len(a.Keys) > 0 && door.Key(a.Keys[0]).Upper() == k.Upper() {
-						g.actionIndex = i
+						menu.Selected = i
 						choose = true
 						break
 					}
@@ -125,15 +160,11 @@ func (g *Game) chooseSceneAction() {
 			}
 		}
 		if choose {
-			var keys []door.Key
-			for _, b := range []byte(actions[g.actionIndex].Keys) {
-				keys = append(keys, door.Key(b))
-			}
-			g.sess.Unget(keys...)
+			g.queueAction(actions[menu.Selected])
 			return
 		}
-		if prev != g.actionIndex {
-			g.actionFirst = min(g.actionIndex, max(g.actionFirst, g.actionIndex-rip.ActionPage+1))
+		if prev != menu.Selected {
+			menu.First = min(menu.Selected, max(menu.First, menu.Selected-rip.ActionPage+1))
 			g.con.sceneDirty = true
 		}
 	}

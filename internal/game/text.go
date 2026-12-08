@@ -399,8 +399,8 @@ func (g *Game) getkey() string {
 	g.curlinenum = 1
 	for {
 		k := g.inputEvent()
-		if g.kitty != nil && len(g.kitty.Actions) > 0 && (k == door.KeyTab || k == door.KeyUp || k == door.KeyDown) {
-			g.chooseSceneAction()
+		if g.con.scene != nil && len(g.kitty.Actions) > 0 && (k == door.KeyTab || k == door.KeyUp || k == door.KeyDown) {
+			g.chooseSceneAction(g.kitty.Actions)
 			continue
 		}
 		ch := keyName(k)

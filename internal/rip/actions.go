@@ -1,15 +1,40 @@
 package rip
 
-import "strings"
+import (
+	"image"
+	"strings"
+)
 
-// Action is the label and keyboard input attached to a RIP button. Kitty
-// carries pixels only. The door exposes these choices in a keyboard menu.
+// Action is a choice and the keystrokes LORD receives when it is activated.
 type Action struct{ Label, Keys string }
 
-func (r *Renderer) addAction(label, command string) {
-	if label == "" || command == "" {
+// A button can send keys immediately or offer a RIP pick list.
+type mouseField struct {
+	bounds  image.Rectangle
+	choices []Action
+}
+
+// ButtonsAt returns the choices of the last field drawn under the pointer.
+func (r *Renderer) ButtonsAt(p image.Point) []Action {
+	for i := len(r.fields) - 1; i >= 0; i-- {
+		if p.In(r.fields[i].bounds) {
+			return r.fields[i].choices
+		}
+	}
+	return nil
+}
+
+func (r *Renderer) ClearActions() {
+	r.fields = nil
+	r.Actions = nil
+}
+
+func (r *Renderer) addField(bounds image.Rectangle, label, command string) {
+	bounds = bounds.Intersect(r.Bounds())
+	if bounds.Empty() || command == "" || command == "(null)" {
 		return
 	}
+	var choices []Action
 	if list, ok := strings.CutPrefix(command, "(("); ok {
 		_, list, ok = strings.Cut(list, "::")
 		if !ok {
@@ -17,17 +42,24 @@ func (r *Renderer) addAction(label, command string) {
 		}
 		for _, choice := range strings.Split(strings.TrimSuffix(list, "))"), ",") {
 			key, name, ok := strings.Cut(choice, "@")
-			if ok && len(key) == 1 {
-				r.addAction(name, key)
+			if ok && len(key) == 1 && key[0] >= 32 && key[0] <= 126 && name != "" {
+				choices = append(choices, Action{name, key})
 			}
 		}
+	} else {
+		keys := strings.NewReplacer("^M", "\r", "^m", "\r", "^H", "\b", "^h", "\b").Replace(command)
+		for _, c := range keys {
+			if (c < 32 && c != '\r' && c != '\b') || c > 126 {
+				return
+			}
+		}
+		choices = []Action{{label, keys}}
+	}
+	if len(choices) == 0 {
 		return
 	}
-	keys := strings.NewReplacer("^M", "\r", "^m", "\r", "^H", "\b", "^h", "\b").Replace(command)
-	for _, c := range keys {
-		if (c < 32 && c != '\r' && c != '\b') || c > 126 {
-			return
-		}
+	r.fields = append(r.fields, mouseField{bounds, choices})
+	if choices[0].Label != "" {
+		r.Actions = append(r.Actions, choices...)
 	}
-	r.Actions = append(r.Actions, Action{label, keys})
 }

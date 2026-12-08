@@ -20,6 +20,7 @@ type Renderer struct {
 	*image.Paletted
 	Window                   TextWindow
 	Actions                  []Action
+	fields                   []mouseField
 	readIcon                 func(string) ([]byte, error)
 	icons                    map[string]*image.Paletted
 	clip                     *image.Paletted
@@ -52,7 +53,7 @@ func (r *Renderer) reset() {
 	r.pen, r.fill, r.thickness, r.size, r.pattern = 15, 0, 1, 1, 1
 	r.style = ""
 	r.clip = nil
-	r.Actions = nil
+	r.ClearActions()
 }
 
 func num(s string) int {
@@ -194,8 +195,12 @@ func (r *Renderer) command(cmd string) {
 		}
 		a = args(cmd[2:])
 		switch cmd[1] {
+		case 'M':
+			if len(a) > 17 {
+				r.addField(a[2:10].rect(), "", string(a[17:]))
+			}
 		case 'K':
-			r.Actions = nil
+			r.ClearActions()
 		case 'I':
 			if len(a) > 9 {
 				if ic := r.icon(string(a[9:])); ic != nil {

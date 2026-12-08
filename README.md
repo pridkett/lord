@@ -89,7 +89,7 @@ shortcut. Set `DOOR_UI=classic` to use the scrolling menus.
 
 When Renegade enables Kitty graphics, LORD renders the original RIP scenes
 across the terminal. Prompts, typed input, warrior lists and daily news appear
-inside the original frames. Type a shortcut directly, or press Tab to open
+inside the original frames. Click a button, type a shortcut, or press Tab to open
 the action lightbar over the artwork. To try a shell session on a terminal
 with Kitty graphics support:
 

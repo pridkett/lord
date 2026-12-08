@@ -65,16 +65,16 @@ type Game struct {
 	mutexes      map[string]*os.File
 
 	// RIPscrip (see rip.go).
-	kitty                    *rip.Renderer
-	sceneCols, sceneRows     int
-	actionIndex, actionFirst int
-	rip                      bool
-	ripCapable               bool // the terminal answered the RIP query
-	lastrip                  string
-	riplines                 []string
-	ripindex                 map[string]int // @#NAME -> index of the line after it
-	synctermCache            *bool          // nil until probed
-	synctermFiles            map[string]string
+	kitty                *rip.Renderer
+	sceneCols, sceneRows int
+	actionMenu           *rip.ActionMenu
+	rip                  bool
+	ripCapable           bool // the terminal answered the RIP query
+	lastrip              string
+	riplines             []string
+	ripindex             map[string]int // @#NAME -> index of the line after it
+	synctermCache        *bool          // nil until probed
+	synctermFiles        map[string]string
 }
 
 // exitSignal unwinds the stack for lord.js's exit(code).

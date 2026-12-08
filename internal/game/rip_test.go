@@ -12,6 +12,7 @@ import (
 
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/lord/internal/assets"
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // fakeTerm is the terminal side of a session: it answers the cursor
@@ -225,4 +226,27 @@ func TestRipIndex(t *testing.T) {
 			t.Errorf("scene %s missing", name)
 		}
 	}
+}
+
+// Use real SGR packets so releases and misses cannot accidentally advance
+// the news prompt or become keyboard shortcuts.
+func TestKittyDailyHappeningsClicks(t *testing.T) {
+	keys := "\x1b[<0;50;8M\x1b[<65;50;27M" + // background and wheel
+		"\x1b[<0;51;27M\x1b[<0;51;27m" + // Yesterday, press and release
+		"\x1b[<0;23;27M" + // Today
+		"\t\x1b[B\r" + // Yesterday from the Tab lightbar
+		"\x1b[<0;76;27M" + // Continue after leaving the overlay
+		"y"
+	g, done := keySession(t, keys)
+	defer done()
+	g.sess.Ctx.Terminal.Cols, g.sess.Ctx.Terminal.Rows = 100, 32
+	g.kitty = rip.New(assets.Read)
+	g.buildRipIndex()
+	g.lrdrip("W2")
+	for _, want := range []string{"y", "t", "y", "c", "y"} {
+		if got := g.getkey(); got != want {
+			t.Fatalf("received %q, want %q", got, want)
+		}
+	}
+	g.closeKitty()
 }

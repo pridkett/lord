@@ -86,3 +86,55 @@ func TestDistributionScenes(t *testing.T) {
 		})
 	}
 }
+
+func TestPaintedMouseFields(t *testing.T) {
+	file, err := assets.Read("lordrip.lrd")
+	if err != nil {
+		t.Fatal(err)
+	}
+	scenes := strings.Split(strings.ReplaceAll(string(file), "\r\n", "\n"), "@#")
+	r := New(assets.Read)
+	draw := func(name string) {
+		t.Helper()
+		for _, section := range scenes {
+			n, body, _ := strings.Cut(section, "\n")
+			if n == name {
+				r.Draw(strings.Split(body, "\n"))
+				return
+			}
+		}
+		t.Fatalf("missing scene %s", name)
+	}
+	check := func(x, y int, want string) {
+		t.Helper()
+		var got []string
+		for _, a := range r.ButtonsAt(image.Pt(x, y)) {
+			got = append(got, a.Keys)
+		}
+		if s := strings.Join(got, ","); s != want {
+			t.Fatalf("field at (%d,%d) = %q, want %q", x, y, s, want)
+		}
+	}
+	draw("W2")
+	check(145, 302, "t")
+	check(320, 302, "y")
+	check(485, 302, "c")
+	check(238, 302, "")
+	check(320, 100, "")
+	draw("FOREST")
+	check(510, 50, "1")
+	check(603, 160, "2")
+	check(525, 330, "3")
+	draw("BATTLE")
+	check(250, 286, "D,m,t")
+	r.Draw([]string{"!|1M00000020200000000a|1M00010110100000000b"})
+	check(1, 1, "b")
+	check(0, 0, "a")
+	check(36, 36, "b")
+	check(37, 36, "a")
+	r.Draw([]string{"!|1K"})
+	check(0, 0, "")
+	check(250, 286, "")
+	r.Draw([]string{"!|1M00000020200000000^M|*"})
+	check(1, 1, "")
+}

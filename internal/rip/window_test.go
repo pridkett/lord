@@ -49,11 +49,11 @@ func TestFramedGameText(t *testing.T) {
 			if ink < 50 {
 				t.Fatalf("missing text in frame: %d ink pixels", ink)
 			}
-			original := r.Display(-1, 0, false)
-			if len(r.Actions) == 0 || bytes.Equal(original.Pix, r.Display(0, 0, false).Pix) {
+			original := r.Display(nil, false)
+			if len(r.Actions) == 0 || bytes.Equal(original.Pix, r.Display(&ActionMenu{Choices: r.Actions}, false).Pix) {
 				t.Fatal("missing action overlay")
 			}
-			if !bytes.Equal(original.Pix, r.Display(-1, 0, false).Pix) {
+			if !bytes.Equal(original.Pix, r.Display(nil, false).Pix) {
 				t.Fatal("overlay changed scene")
 			}
 		})

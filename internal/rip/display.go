@@ -11,22 +11,27 @@ const DisplayHeight = Height + 14
 const ActionPage = 12
 const actionRowHeight = 16
 
-func (r *Renderer) actionPanel() image.Rectangle {
-	h := min(ActionPage, len(r.Actions))*actionRowHeight + 40
+type ActionMenu struct {
+	Choices         []Action
+	Selected, First int
+}
+
+func (m *ActionMenu) panel() image.Rectangle {
+	h := min(ActionPage, len(m.Choices))*actionRowHeight + 40
 	return image.Rect(90, (Height-h)/2, Width-90, (Height+h)/2)
 }
 
-func (r *Renderer) ActionAt(p image.Point, first int) (int, bool) {
-	b := r.actionPanel().Inset(6)
+func (m *ActionMenu) ActionAt(p image.Point) (int, bool) {
+	b := m.panel().Inset(6)
 	b.Min.Y += 16
 	if !p.In(b) {
 		return 0, false
 	}
 	i := (p.Y - b.Min.Y) / actionRowHeight
-	return first + i, i < min(ActionPage, len(r.Actions)-first)
+	return m.First + i, i < min(ActionPage, len(m.Choices)-m.First)
 }
 
-func (r *Renderer) Display(selected, first int, editing bool) *image.Paletted {
+func (r *Renderer) Display(m *ActionMenu, editing bool) *image.Paletted {
 	view := Renderer{Paletted: image.NewPaletted(image.Rect(0, 0, Width, DisplayHeight), r.Palette)}
 	copy(view.Pix, r.Pix)
 	if editing && !r.Window.Bounds.Empty() {
@@ -37,17 +42,17 @@ func (r *Renderer) Display(selected, first int, editing bool) *image.Paletted {
 	}
 	hint := "Press a key to continue"
 	if len(r.Actions) > 0 {
-		hint = "Tab: actions   Type a shortcut to play"
+		hint = "Click a button   Tab: actions   Or type a shortcut"
 	}
-	if selected >= 0 && selected < len(r.Actions) {
-		b := r.actionPanel()
+	if m != nil {
+		b := m.panel()
 		view.bar(b, 30)
 		view.bar(b.Inset(2), 16)
 		view.text(b.Min.Add(image.Pt(8, 7)), "Scene actions", 30, 1)
-		for i, a := range r.Actions[first:min(first+ActionPage, len(r.Actions))] {
+		for i, a := range m.Choices[m.First:min(m.First+ActionPage, len(m.Choices))] {
 			y := b.Min.Y + 22 + i*actionRowHeight
 			ink := byte(31)
-			if first+i == selected {
+			if m.First+i == m.Selected {
 				view.bar(image.Rect(b.Min.X+5, y, b.Max.X-5, y+actionRowHeight), 30)
 				ink = 16
 			}
