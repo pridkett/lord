@@ -22,6 +22,7 @@ type Console struct {
 	Cols         int
 	scene        *rip.Renderer
 	refreshScene func()
+	sceneMouse   func(door.Key) bool
 	sceneDirty   bool
 	editing      bool
 	pending      []door.Key
@@ -214,6 +215,9 @@ func (c *Console) nextEvent() (door.Key, bool) {
 	if len(c.pending) > 0 {
 		k := c.pending[0]
 		c.pending = c.pending[1:]
+		if c.sceneMouse != nil && c.sceneMouse(k) {
+			return 0, false
+		}
 		return k, true
 	}
 	if c.hangup {

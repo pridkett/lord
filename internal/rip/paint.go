@@ -202,7 +202,11 @@ func (r *Renderer) button(a args) {
 	}
 	fields := strings.SplitN(string(a[12:]), "<>", 3)
 	if len(fields) == 3 {
-		r.addAction(fields[1], fields[2])
+		hit := b
+		if flags&512 != 0 {
+			hit = hit.Inset(-min(6, style.n(10)))
+		}
+		r.addField(hit, fields[1], fields[2])
 	}
 	if flags&256 != 0 {
 		r.bar(b, byte(style.n(20)&15))

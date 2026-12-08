@@ -34,7 +34,9 @@ and blackjack table use the terminal text interface.
 
 The renderer uses an embedded CP437 bitmap font for labels and game text,
 including a substitute for the original BGI stroke fonts. Small lettering
-uses contrasting ink against the scene. Tab opens the action lightbar over
+uses contrasting ink against the scene. Click a painted button or an authored
+mouse region to send its command. A button with several choices opens its
+pick list. Tab opens the action lightbar over
 the artwork. Use shortcuts, arrows and Enter, or click a row. Escape restores
 the scene. Raw RIP, terminal file operations and SyncTERM cache
 requests are confined to the native RIP path. See the [RIPscrip 1.54
