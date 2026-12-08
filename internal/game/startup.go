@@ -65,7 +65,7 @@ func (g *Game) showLog() {
 			} else {
 				g.lw("`2  (`5C`2)ontinue   (`5T`2)odays happenings again  (`5Y`2)esterdays `0[`5C`0] : ")
 			}
-			ch = strings.ToUpper(g.getkey())
+			ch = strings.ToUpper(g.illustratedKey(command("C", "Continue"), command("T", "Today"), command("Y", "Yesterday")))
 			if !strings.Contains("TY", ch) {
 				ch = "C"
 			}
@@ -508,7 +508,7 @@ func (g *Game) loadPlayer(create bool) {
 			g.sln("")
 			g.foreground(10)
 			g.lw("  `2Your choice?  `2[`0Y`2] : `%")
-			ch := strings.ToUpper(g.getkey())
+			ch := strings.ToUpper(g.illustratedKey(command("Y", "Join the realm"), command("N", "Go back")))
 			if ch != "N" {
 				ch = "Y"
 			}
