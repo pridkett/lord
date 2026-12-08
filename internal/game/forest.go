@@ -2,12 +2,19 @@ package game
 
 import (
 	"strings"
+
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // forest is forest(): the forest menu and its events.
 func (g *Game) forest() {
+	defer g.location(forestPath)()
 	var ch string
 	over := false
+	choices := []rip.Action{command("L", "Seek a fight"), command("H", "Visit healer"), command("R", "Return to town"), command("V", "View stats")}
+	if g.player.Horse {
+		choices = append(choices, command("T", "Ride to tavern"))
+	}
 
 	g.sclrscr()
 	g.forestMenu()
@@ -17,7 +24,7 @@ func (g *Game) forest() {
 		}
 		g.forestPrompt()
 		g.commandPrompt()
-		ch = strings.ToUpper(g.getkey())
+		ch = strings.ToUpper(g.illustratedKey(choices...))
 		if !g.rip && ch != "J" {
 			g.sln(ch)
 		}
@@ -361,6 +368,7 @@ func (g *Game) forestSaveForestGold(amt int64) {
 // forestLookToKill is forest()'s look_to_kill(): a forest event or a
 // monster.
 func (g *Game) forestLookToKill() {
+	defer g.location(forestFight)()
 	var mnum int64
 	var ich string
 	var tmp int64

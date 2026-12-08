@@ -8,6 +8,7 @@ import (
 
 // forestDarkhorseTavern is forest()'s darkhorse_tavern().
 func (g *Game) forestDarkhorseTavern() {
+	defer g.location(darkTavern)()
 	var dch string
 	gamesPlayed := 0
 
@@ -38,7 +39,7 @@ func (g *Game) forestDarkhorseTavern() {
 		}
 		g.sln("")
 		g.lw("  `2Your command? : ")
-		dch = strings.ToUpper(g.getkey())
+		dch = strings.ToUpper(g.illustratedKey(command("G", "Gamble"), command("T", "Take a chance"), command("R", "Return"), command("C", "Conversation"), command("E", "Examine"), command("Y", "Your stats"), command("D", "Daily news"), command("W", "Talk to old man")))
 		if strings.Contains("\rQ", dch) {
 			dch = "R"
 		}

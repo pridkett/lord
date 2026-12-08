@@ -17,6 +17,7 @@ func (g *Game) checkMail() {
 		fileRemove(mf + ".tmp")
 	}
 	if fileExists(mf) {
+		defer g.location(correspond)()
 		fileRename(mf, mf+".tmp")
 		g.rfmutex(mf)
 		if g.rip {

@@ -42,6 +42,7 @@ func (g *Game) romance(prompt string, mopts, fopts []string, to int64, shorttxt,
 // composeMail is compose_mail(): write mail (or romantic mail) to another
 // player.
 func (g *Game) composeMail() {
+	defer g.location(correspond)()
 	p := g.player
 	sent := false
 	proposeLog := []string{"`0  " + p.Name + " `2has been smitten - with love.", "`0  " + p.Name + " `2is sick - lovesick, that is."}

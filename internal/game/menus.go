@@ -5,6 +5,7 @@ import (
 
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/doorgames-common/screen"
+	"github.com/pridkett/lord/internal/rip"
 )
 
 func (g *Game) choose(menu screen.Menu) int {
@@ -19,7 +20,9 @@ func (g *Game) choose(menu screen.Menu) int {
 	return i
 }
 
-func (g *Game) lightbars() bool { return !g.rip && !g.customText && screen.Available(g.sess) }
+func (g *Game) lightbars() bool {
+	return !g.rip && !g.illustrated && !g.customText && screen.Available(g.sess)
+}
 
 func (g *Game) menuKey(menu screen.Menu, cancel string) string {
 	i := g.choose(menu)
@@ -30,7 +33,7 @@ func (g *Game) menuKey(menu screen.Menu, cancel string) string {
 }
 
 var introChoices = screen.Menu{Title: "Legend of the Red Dragon", Theme: screen.Amber, Items: []screen.Item{
-	{Key: 'E', Label: "Enter the realm of the Dragon"},
+	{Key: 'E', Label: "Enter realm"},
 	{Key: 'I', Label: "Instructions"},
 	{Key: 'L', Label: "List warriors"},
 	{Key: 'S', Label: "Story"},
@@ -70,3 +73,13 @@ var townChoices = screen.Menu{Title: "The Town Square", Theme: screen.Amber, Def
 	{Key: '4', Hidden: true},
 	{Key: ' ', Hidden: true},
 }}
+
+func (g *Game) illustratedMenuKey(menu screen.Menu) string {
+	actions := make([]rip.Action, 0, len(menu.Items))
+	for _, item := range menu.Items {
+		if !item.Hidden {
+			actions = append(actions, command(string(item.Key), item.Label))
+		}
+	}
+	return strings.ToUpper(g.illustratedKey(actions...))
+}

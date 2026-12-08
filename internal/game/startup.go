@@ -36,6 +36,7 @@ func (g *Game) warriorsOnNow(inhello bool) {
 
 // showLog is show_log(): today's (and yesterday's) happenings.
 func (g *Game) showLog() {
+	defer g.location(chronicle)()
 	var ch string
 
 	g.createLog(false)
@@ -64,7 +65,7 @@ func (g *Game) showLog() {
 			} else {
 				g.lw("`2  (`5C`2)ontinue   (`5T`2)odays happenings again  (`5Y`2)esterdays `0[`5C`0] : ")
 			}
-			ch = strings.ToUpper(g.getkey())
+			ch = strings.ToUpper(g.illustratedKey(command("C", "Continue"), command("T", "Today"), command("Y", "Yesterday")))
 			if !strings.Contains("TY", ch) {
 				ch = "C"
 			}
@@ -99,6 +100,7 @@ func (g *Game) showLog() {
 
 // showStats is show_stats(): the player's stats screen.
 func (g *Game) showStats() {
+	defer g.location(warriorFolio)()
 	p := g.player
 
 	g.sclrscr()
@@ -288,6 +290,7 @@ func (g *Game) hello() {
 
 // newPlayer is new_player(): create a character for a new caller.
 func (g *Game) newPlayer() {
+	defer g.location(recruit)()
 	var name, ch string
 	var npName, npSex string
 	var npClss int64
@@ -367,7 +370,7 @@ func (g *Game) newPlayer() {
 			if i == plen {
 				if g.checkName(name) {
 					g.lw("  `0" + name + "`2? `2[`0Y`2] : `%")
-					ch = strings.ToUpper(g.getkey())
+					ch = strings.ToUpper(g.illustratedKey(command("Y", "Use this name"), command("N", "Change name")))
 					if ch != "N" {
 						ch = "Y"
 					}
@@ -383,7 +386,7 @@ func (g *Game) newPlayer() {
 	}
 	// TODO: Race condition in name... it's checked for dupes when you enter it, not at creation.
 	g.lw("  `2And your gender?  (`0M`2/`0F`2) [`0M`2]: `%")
-	ch = strings.ToUpper(g.getkey())
+	ch = strings.ToUpper(g.illustratedKey(command("M", "Male"), command("F", "Female")))
 	if ch != "F" {
 		ch = "M"
 	}
@@ -505,7 +508,7 @@ func (g *Game) loadPlayer(create bool) {
 			g.sln("")
 			g.foreground(10)
 			g.lw("  `2Your choice?  `2[`0Y`2] : `%")
-			ch := strings.ToUpper(g.getkey())
+			ch := strings.ToUpper(g.illustratedKey(command("Y", "Join the realm"), command("N", "Go back")))
 			if ch != "N" {
 				ch = "Y"
 			}
@@ -567,14 +570,17 @@ func (g *Game) introMenu() string {
 	var ch string
 
 	for {
-		if !g.rip && !g.lightbars() {
+		if !g.rip && !g.lightbars() && !g.illustrated {
 			g.sln("")
 			g.lln("                         `2(`0E`2)nter the realm of the Dragon")
 			g.lln("                         `2(`0I`2)nstructions")
 			g.lln("                         `2(`0L`2)ist Warriors")
 			g.lln("                         `2(`0Q`2)uit back to BBS")
 		}
-		if g.lightbars() {
+		if g.illustrated {
+			g.lw("  Your choice, warrior? [E]: ")
+			ch = g.illustratedMenuKey(introChoices)
+		} else if g.lightbars() {
 			menu := introChoices
 			menu.Info = []string{"Day " + itoa(g.state.Days) + " in the realm", "Inactive warriors leave after " + itoa(g.Settings.DeleteDays) + " days."}
 			ch = g.menuKey(menu, "Q")
@@ -644,7 +650,7 @@ func (g *Game) introMenu() string {
 				}
 				g.displayFile(tf, true, true)
 				fileRemove(tf)
-				if g.lightbars() {
+				if g.lightbars() || g.illustrated {
 					g.moreNomail()
 				}
 				if g.rip {
@@ -661,7 +667,7 @@ func (g *Game) introMenu() string {
 				g.lrdrip("LOGON")
 			}
 		}
-		if g.lightbars() && len(ch) == 1 && ch[0] >= '0' && ch[0] <= '9' {
+		if (g.lightbars() || g.illustrated) && len(ch) == 1 && ch[0] >= '0' && ch[0] <= '9' {
 			g.moreNomail()
 		}
 		if strings.Contains("E\rQ", ch) {
@@ -719,6 +725,7 @@ func (g *Game) start() {
 	g.buildTxtIndex()
 	g.buildRipIndex()
 	g.detectRip()
+	g.showLocation(realmGate)
 
 	// Should this allow a global file?
 	if hf := g.gamedir("hello.lrd"); fileExists(hf) {
@@ -729,6 +736,9 @@ func (g *Game) start() {
 
 	if g.rip {
 		g.lrdrip("INTRO")
+	} else if g.illustrated {
+		g.sln("")
+		g.lln("  `0The realm awaits.")
 	} else {
 		switch g.random(10) {
 		case 0:
@@ -753,11 +763,11 @@ func (g *Game) start() {
 			g.lrdfile("ACCESSD")
 		}
 	}
-	g.getkey()
+	g.illustratedKey(command("\r", "Continue"))
 	g.sclrscr()
 	if g.rip {
 		g.lrdrip("LOGON")
-	} else {
+	} else if !g.illustrated {
 		g.sln("")
 		g.sln("")
 		g.lln(center("`0L`2egend `0O`2f The `0R`2ed `0D`2ragon"))
@@ -766,7 +776,9 @@ func (g *Game) start() {
 	g.getState(false)
 	g.sweepOffline()
 	if !g.rip {
-		g.lln(center("`2The current game has been running `0" + itoa(g.state.Days) + "`2 days."))
+		if !g.illustrated {
+			g.lln(center("`2The current game has been running `0" + itoa(g.state.Days) + "`2 days."))
+		}
 		g.lln(center("`2Players are deleted after `0" + itoa(g.Settings.DeleteDays) + "`2 days of inactivity."))
 		g.showAlone()
 	}

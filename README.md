@@ -87,19 +87,25 @@ On an interactive ANSI terminal the entrance and Town Square use the same
 lightbar menus as BRE and SRE. Use arrows, Enter, a mouse or a letter
 shortcut. Set `DOOR_UI=classic` to use the scrolling menus.
 
-When Renegade enables Kitty graphics, LORD renders the original RIP scenes
-across the terminal. Prompts, typed input, warrior lists and daily news appear
-inside the original frames. Click a button, type a shortcut, or press Tab to open
-the action lightbar over the artwork. To try a shell session on a terminal
-with Kitty graphics support:
+On a Kitty-capable session, LORD opens the illustrated interface by default.
+Its original Renaissance-style plates frame the current location, an editable
+text area, live health and gold, and clickable commands. Use Tab or the
+arrow keys to open all commands, or type the regular LORD shortcuts. The
+illustrations are embedded in the binary.
+
+The Renegade browser offers **Illustrated Kitty**, **Classic RIP**, and **ANSI**
+in its LORD selector. Classic RIP converts the original RIPscrip sections
+and icons to Kitty, with their original text windows and buttons. ANSI uses
+the text interface even on a Kitty-capable terminal. SyncTERM can negotiate
+native RIP when no Kitty host or explicit browser choice is present.
+
+For direct terminal play, the host can confirm Kitty support with
+`RENEGADE_KITTY_GRAPHICS=1`. Set `LORD_GRAPHICS=ansi`, `rip`, or
+`illustrated` to select the mode. For example, in a Kitty-compatible terminal:
 
 ```sh
-lord --dir /path/to/world play --context-json '{"version":1,"board_id":"demo","player_id":7,"alias":"Raven","node":1,"seconds_left":1800,"kitty_graphics":true}'
+RENEGADE_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
 ```
-
-Renegade's `RENEGADE_KITTY_GRAPHICS=1` or `0` overrides the JSON setting.
-The door uses the host's decision and skips the SyncTERM probe on a Kitty
-launch. Native RIP clients can still use their original scenes and cache.
 
 ## Differences from lord.js
 

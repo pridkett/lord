@@ -19,8 +19,9 @@ var (
 
 // blackjack is blackjack(): the dwarf's game of chance.
 func (g *Game) blackjack() {
+	defer g.location(cardTable)()
 	// This screen places text at fixed rows across the full terminal.
-	if g.con.scene != nil {
+	if g.kitty != nil && g.con.scene != nil {
 		g.closeKitty()
 	}
 	startgold := g.player.Gold
@@ -37,7 +38,7 @@ func (g *Game) blackjack() {
 		g.lln("  (`0T`2)ell the Dwarf to screw off")
 		for {
 			g.commandPrompt()
-			ch = strings.ToUpper(g.getkey())
+			ch = strings.ToUpper(g.illustratedKey(command("G", "Play blackjack"), command("T", "Decline")))
 			if strings.Contains("GT?", ch) {
 				break
 			}
@@ -301,7 +302,7 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 			g.sw("split?")
 			gotoxy(67, 11)
 			g.lw("`2(`0Y`2)es (`0N`2)o. ")
-			cch = strings.ToUpper(g.getkey())
+			cch = strings.ToUpper(g.illustratedKey(command("Y", "Split"), command("N", "Keep hand")))
 			if cch != "Y" {
 				cch = "N"
 			}
@@ -369,7 +370,7 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 					g.sw("double down?")
 					gotoxy(67, 11)
 					g.lw("`2(`0Y`2)es (`0N`2)o. ")
-					cch = strings.ToUpper(g.getkey())
+					cch = strings.ToUpper(g.illustratedKey(command("Y", "Double down"), command("N", "Keep bet")))
 					if cch == "N" {
 						break
 					}
@@ -449,7 +450,7 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 			g.lw("`2(`0H`2)it")
 			gotoxy(67, 12)
 			g.lw("`2(`0S`2)tay")
-			cch = strings.ToUpper(g.getkey())
+			cch = strings.ToUpper(g.illustratedKey(command("H", "Hit"), command("S", "Stay")))
 			if cch == "S" {
 				if len(playerHands) == 1 {
 					break

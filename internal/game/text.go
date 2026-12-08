@@ -460,9 +460,22 @@ func (g *Game) secondsRemaining() int64 {
 // getkey reads a key, turning control and high characters into '.'.
 func (g *Game) getkey(promptChoices ...rip.Action) string {
 	g.curlinenum = 1
+	if scene := g.illustration; scene != nil {
+		scene.Choices = promptChoices
+		g.con.sceneDirty = true
+		defer func() {
+			scene.Choices, scene.Hover = nil, -1
+			g.con.sceneDirty = true
+		}()
+	}
 	for {
 		k := g.inputEvent()
-		if g.con.scene != nil {
+		if g.illustration != nil {
+			if len(promptChoices) > 0 && (k == door.KeyTab || k == door.KeyUp || k == door.KeyDown) {
+				g.chooseSceneAction(promptChoices)
+				continue
+			}
+		} else if g.con.scene != nil {
 			actions := g.kitty.Actions
 			if len(promptChoices) > 0 {
 				actions = promptChoices
@@ -535,7 +548,7 @@ func (g *Game) moreNomail() {
 	} else {
 		g.lw("  `2<`0MORE`2>")
 	}
-	g.getkey()
+	g.illustratedKey(command("\r", "Continue"))
 	g.dismissMore()
 	g.con.Attr = oa
 }
@@ -570,7 +583,7 @@ func (g *Game) more() {
 	} else {
 		g.lw("  `2<`0MORE`2>")
 	}
-	g.getkey()
+	g.illustratedKey(command("\r", "Continue"))
 	g.dismissMore()
 	g.con.Attr = oa
 }
@@ -639,7 +652,7 @@ func (g *Game) showLordLines(lines []string, quote, mail bool) {
 		lc++
 		if !ns && lc >= g.con.Rows-1 {
 			g.lw(" `2(`5C`2)ontinue, (`5S`2)top, (`5N`2)onstop `0: `%")
-			ch := strings.ToUpper(g.getkey())
+			ch := strings.ToUpper(g.illustratedKey(command("C", "Next page"), command("S", "Stop reading"), command("N", "Read to end")))
 			lc = 0
 			if ch == "S" {
 				g.con.Print("\r")

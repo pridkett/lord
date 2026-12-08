@@ -133,6 +133,7 @@ func (g *Game) showLooks(op *Player) {
 
 // deadScreen is dead_screen().
 func (g *Game) deadScreen(op *Player) {
+	defer g.location(memorial)()
 	if g.rip {
 		g.lrdrip("DEAD")
 	}

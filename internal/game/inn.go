@@ -488,6 +488,7 @@ func (g *Game) flirtWithViolet() bool {
 // DIFF: lord.js returns -1 when the player got a room and 0 otherwise,
 // but no caller uses the value, so it's dropped.
 func (g *Game) redDragonInn() {
+	defer g.location(redDragonInn)()
 	p := g.player
 	done := false
 	justArrived := true
@@ -525,7 +526,7 @@ func (g *Game) redDragonInn() {
 			g.sln("  (C,D,F,T,G,V,H,M,R)")
 			g.commandPrompt()
 		}
-		ch := strings.ToUpper(g.getkey())
+		ch := strings.ToUpper(g.illustratedKey(command("F", "Flirt"), command("D", "Daily news"), command("R", "Return"), command("C", "Conversation"), command("T", "Bartender"), command("G", "Get a room"), command("V", "View stats"), command("H", "Hear a song"), command("M", "Announce"), command("W", "Write mail")))
 		if !g.rip {
 			g.sln(ch)
 		}
