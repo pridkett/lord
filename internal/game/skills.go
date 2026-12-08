@@ -10,7 +10,7 @@ func (g *Game) forestDeathKnightLevel() {
 	var ich string
 	var guilty bool
 
-	g.forestEventHeader()
+	g.forestEventHeader(true)
 	g.sln("  While trekking through the forest, you come to the hidden castle of")
 	g.sln("  The Black Knights.  You are immediately greeted by a score of men in shiny")
 	g.sln("  black armour.")
@@ -50,16 +50,21 @@ func (g *Game) forestDeathKnightLevel() {
 	g.sclrscr()
 	g.sln("")
 	g.sln("")
+	if g.rip {
+		g.lrdrip("DKSKILL1")
+	}
 	g.sln("                            ** THE TEST **")
 	g.sln("")
 	g.lln("  `2You ignore the shrieks of pain, the suffering of this dungeon's occupants.")
 	g.sln("  You are shown a man kneeling over a stained chopping block.")
 	g.sln("")
 	g.lln("  `0\"This man is accused of a crime.  Is he innocent or guilty?\"")
-	g.sln("")
-	g.lln("  `2(`01`2) Decapitate Him")
-	g.lln("  (`02`2) Release Him")
-	g.sln("")
+	if !g.rip {
+		g.sln("")
+		g.lln("  `2(`01`2) Decapitate Him")
+		g.lln("  (`02`2) Release Him")
+		g.sln("")
+	}
 	g.commandPrompt()
 	ich = strings.ToUpper(g.getkey())
 	if ich != "2" {
@@ -70,6 +75,9 @@ func (g *Game) forestDeathKnightLevel() {
 	guilty = g.random(2) == 1
 	g.sln("")
 	if ich == "1" {
+		if g.rip {
+			g.lrdrip("DKSKILL2")
+		}
 		g.lln("  `2You take the axe and bring it down as hard as you can.  After")
 		g.sln("  a sickening (but satisfying) crunch the deed is done.")
 		g.sln("")
@@ -141,14 +149,24 @@ func (g *Game) forestMysticalLevel() {
 	var guesses int64
 	var guess int64
 
-	g.forestEventHeader()
+	if g.rip {
+		g.lrdrip("WIZHOME")
+	}
+	g.forestEventHeader(false)
 	g.foreground(2)
-	g.sln("  While trekking through the forest, you come upon a small hut.")
+	if g.rip {
+		g.sln("  While trekking through the forest, you come upon")
+		g.sln("  a small hut.")
+	} else {
+		g.sln("  While trekking through the forest, you come upon a small hut.")
+	}
 	g.sln("")
-	g.lln("  `2(`0K`2)nock On The Door")
-	g.lln("  (`0B`2)ang On The Door")
-	g.lln("  (`0L`2)eave It Be")
-	g.sln("")
+	if !g.rip {
+		g.lln("  `2(`0K`2)nock On The Door")
+		g.lln("  (`0B`2)ang On The Door")
+		g.lln("  (`0L`2)eave It Be")
+		g.sln("")
+	}
 	g.commandPrompt()
 	ich = strings.ToUpper(g.getkey())
 	if !strings.Contains("LB", ich) {
@@ -174,6 +192,9 @@ func (g *Game) forestMysticalLevel() {
 		g.sln("")
 		g.more()
 		return
+	}
+	if g.rip {
+		g.lrdrip("WIZARD")
 	}
 	g.lln("`2  You are about to leave, when you hear a voice from above:")
 	if g.player.Sex == "M" {
@@ -248,18 +269,41 @@ func (g *Game) forestMysticalLevel() {
 func (g *Game) forestThiefLevel() {
 	var ich string
 
-	g.forestEventHeader()
+	if g.rip {
+		g.lrdrip("TSKILLS1")
+	}
+	g.forestEventHeader(false)
 
 	if g.player.SkillT > 39 {
-		g.lln("`1`2  You are carefully moving through the forest, making absolutely no noise")
-		g.sln("  when your sensitive ears pick up a twig breaking.  You circle around")
-		g.lln("  towards the noise, and find it's not an animal, but The Master Thieves!")
+		if g.rip {
+			g.lln("`1`2  You are carefully moving through the")
+			g.lln("  forest, making absolutely no noise when")
+			g.lln("  your sensitive ears pick up a twig")
+			g.lln("  breaking.  You circle around towards the")
+			g.lln("  noise, and find it's not an animal, but")
+			g.lln("  The Master Thieves!")
+		} else {
+			g.lln("`1`2  You are carefully moving through the forest, making absolutely no noise")
+			g.sln("  when your sensitive ears pick up a twig breaking.  You circle around")
+			g.lln("  towards the noise, and find it's not an animal, but The Master Thieves!")
+		}
 		g.sln("")
-		g.lln("  As they pass under a tree you are in, you call out. `0\"Ahh... Master")
-		g.lln("  Thieves!  Do you think it would be possible to make even MORE noise?!\"`2")
-		g.sln("")
-		g.sln("  The group is very embarrassed, but they overcome it to chew the fat with")
-		g.sln("  you.")
+		if g.rip {
+			g.lln("  As they pass under a tree you are in,")
+			g.lln("  you call out. `0\"Ahh... Master Thieves!")
+			g.lln("  Do you think it would be possible to ")
+			g.lln("  make even MORE noise?!\"`2")
+			g.sln("")
+			g.lln("  The group is very embarrassed, but they")
+			g.lln("  overcome it to chew the fat with")
+			g.lln("  you.")
+		} else {
+			g.lln("  As they pass under a tree you are in, you call out. `0\"Ahh... Master")
+			g.lln("  Thieves!  Do you think it would be possible to make even MORE noise?!\"`2")
+			g.sln("")
+			g.sln("  The group is very embarrassed, but they overcome it to chew the fat with")
+			g.sln("  you.")
+		}
 		g.sln("")
 		g.lln("  `%EXTRA THIEVING USE FOR TODAY!")
 		g.lln("")
@@ -268,28 +312,54 @@ func (g *Game) forestThiefLevel() {
 		return
 	}
 
-	g.lln("`2  You are innocently skipping through the forest, when you suddenly")
-	g.sln("  notice you are surrounded by a group of rogues!")
+	if g.rip {
+		g.lln("`2  You are innocently skipping through")
+		g.lln("  the forest, when you suddenly notice you")
+		g.lln("  are surrounded by a group of rogues!")
+	} else {
+		g.lln("`2  You are innocently skipping through the forest, when you suddenly")
+		g.sln("  notice you are surrounded by a group of rogues!")
+	}
 	g.sln("")
 
 	if g.player.SkillT < 20 {
-		g.lln("  `0\"Greetings, `%" + g.player.Name + "`0.  We are members of the Master Thieves")
-		g.sln("   Guild.  We know you are struggling to learn our ways.  We will")
-		g.sln("   give you a lesson, for the price of one Gem.\"")
+		if g.rip {
+			g.lln("  `0\"Greetings, `%" + g.player.Name + "`0.  We ")
+			g.lln("  are members of the Master Thieves Guild.")
+			g.lln("  We know you are struggling to learn our")
+			g.lln("  ways.  We will give you a lesson, for")
+			g.lln("  the price of one Gem.\"")
+		} else {
+			g.lln("  `0\"Greetings, `%" + g.player.Name + "`0.  We are members of the Master Thieves")
+			g.sln("   Guild.  We know you are struggling to learn our ways.  We will")
+			g.sln("   give you a lesson, for the price of one Gem.\"")
+		}
 	} else {
-		g.lln("  `0\"Greetings, `%" + g.player.Name + "`0.  We are proud that you have mastered")
-		g.lln("   the skills.  But, we will continue to teach you anyway..For  ")
-		g.lln("   the usual price!\" `2The scarred man laughs gleefully.")
+		if g.rip {
+			g.lln("  `0\"Greetings, `%" + g.player.Name + "`0.  We")
+			g.lln("  are proud that you have mastered the ")
+			g.lln("  skills.  But, we will continue to teach")
+			g.lln("  you anyway..For the usual price!\"")
+			g.lln("  `2The scarred man laughs gleefully.")
+		} else {
+			g.lln("  `0\"Greetings, `%" + g.player.Name + "`0.  We are proud that you have mastered")
+			g.lln("   the skills.  But, we will continue to teach you anyway..For  ")
+			g.lln("   the usual price!\" `2The scarred man laughs gleefully.")
+		}
 	}
 
 	for {
 		g.sln("")
-		g.lln("  `2(`0G`2)ive Them A Hard Earned Gem")
-		g.lln("  `2(`0S`2)pit In Their Faces")
-		g.lln("  `2(`0M`2)umble Apologies And Run")
-		g.sln("")
+		if !g.rip {
+			g.lln("  `2(`0G`2)ive Them A Hard Earned Gem")
+			g.lln("  `2(`0S`2)pit In Their Faces")
+			g.lln("  `2(`0M`2)umble Apologies And Run")
+			g.sln("")
+		}
 		g.commandPrompt()
 		ich = strings.ToUpper(g.getkey())
+		// BUG (lord.js): "if (!rip);" is an empty statement, so the key
+		// is echoed under RIP too.  Kept.
 		g.sln(ich)
 		if ich == "M" {
 			g.sln("")
@@ -300,7 +370,12 @@ func (g *Game) forestThiefLevel() {
 		}
 		if ich == "S" {
 			g.sln("")
-			g.lln("  `2You hawk a good sized piece of phlegm into the leader's face.")
+			if g.rip {
+				g.lln("  `2You hawk a good sized piece of phlegm")
+				g.lln("  into the leader's face.")
+			} else {
+				g.lln("  `2You hawk a good sized piece of phlegm into the leader's face.")
+			}
 			g.sln("")
 			g.moreNomail()
 			if g.player.Sex == "F" {
@@ -317,17 +392,37 @@ func (g *Game) forestThiefLevel() {
 			if g.player.Gem < 1 {
 				g.sln("")
 				g.sln("")
-				g.lln("  `2You fumble through your pockets and find you don't posses a Gem.  You")
-				g.sln("  don't think it would be wise to try to pull one over on the Master")
-				g.sln("  Thieves' Guild.  You have a reputation to worry about!")
+				if g.rip {
+					g.lln("  `2You fumble through your pockets and")
+					g.lln("  find you don't posses a Gem.  You ")
+					g.sln("  don't think it would be wise to try")
+					g.sln("  to pull one over on the Master Thieves'")
+					g.sln("  Guild.  You have a reputation to worry")
+					g.sln("  about!")
+				} else {
+					g.lln("  `2You fumble through your pockets and find you don't posses a Gem.  You")
+					g.sln("  don't think it would be wise to try to pull one over on the Master")
+					g.sln("  Thieves' Guild.  You have a reputation to worry about!")
+				}
 				g.sln("")
 				g.moreNomail()
 			} else {
 				g.player.Gem -= 1
 				g.sln("")
-				g.sln("  You nonchalantly flip them a sparkling Gem.  The Thieves look impressed.")
+				if g.rip {
+					g.sln("  You nonchalantly flip them a ")
+					g.sln("  sparkling Gem.  The Thieves look")
+					g.sln("  impressed.")
+				} else {
+					g.sln("  You nonchalantly flip them a sparkling Gem.  The Thieves look impressed.")
+				}
 				g.sln("")
-				g.lln("  `0\"Nice rock.  Alright...True to our word, we will instruct you.\"`2")
+				if g.rip {
+					g.lln("  `0\"Nice rock.  Alright...True to our")
+					g.lln("  word, we will instruct you.\"`2")
+				} else {
+					g.lln("  `0\"Nice rock.  Alright...True to our word, we will instruct you.\"`2")
+				}
 				g.sln("")
 				g.more()
 				g.raiseClass()

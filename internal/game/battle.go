@@ -145,11 +145,13 @@ func (g *Game) battlePrompt(op *Player) {
 	g.lln("  `2Your Hitpoints : `0" + prettyInt(player.HP))
 	g.lln("  `2" + op.Name + "`2's Hitpoints : `0" + prettyInt(op.HP))
 	g.sln("")
-	g.lln("  `2(`5A`2)ttack")
-	g.lln("  (`5S`2)tats")
-	g.lln("  (`5R`2)un")
-	if player.FairyLore {
-		g.lln("  `2(`5H`2)eal")
+	if !g.rip {
+		g.lln("  `2(`5A`2)ttack")
+		g.lln("  (`5S`2)tats")
+		g.lln("  (`5R`2)un")
+		if player.FairyLore {
+			g.lln("  `2(`5H`2)eal")
+		}
 	}
 	if player.LevelW > 0 || player.LevelM > 0 || player.LevelT > 0 {
 		g.sln("")
@@ -510,11 +512,24 @@ func (g *Game) useMysticalSkill(op *Player, pfight bool) {
 	g.sln("")
 
 	g.lw("  `5You Have `%" + itoa(player.LevelM) + "`5 Use Points.  Choose.  [`#Nothing`5] : ")
+	// DIFF: lord.js tests lastrip after MSKILL has replaced it, so the
+	// redraw below never restored the fight screen; remember it first.
+	lr := g.lastrip
+	if g.rip {
+		g.lrdrip("MSKILL")
+	}
 	ch := strings.ToUpper(g.getkey())
 	if !strings.Contains(valid, ch) {
 		ch = "Nothing"
 	}
-	g.sln(ch)
+	if !g.rip {
+		g.sln(ch)
+	}
+	if g.rip && lr == "FORFIGHT" {
+		g.lrdrip("FORUP")
+	} else if g.rip {
+		g.lrdrip(lr)
+	}
 	if ch == "P" {
 		if player.LevelM < 1 {
 			tooTired()
@@ -632,7 +647,9 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 		if ch == "\r" {
 			ch = "A"
 		}
-		g.sw(ch)
+		if !g.rip {
+			g.sw(ch)
+		}
 		switch ch {
 		case "Q":
 			g.sln("")

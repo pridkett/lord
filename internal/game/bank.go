@@ -15,14 +15,23 @@ func (g *Game) yeOldBank() {
 
 	menu := func() {
 		g.sclrscr()
-		g.lrdfile("BANK")
+		if g.rip {
+			g.lrdrip("BANK")
+		} else {
+			g.lrdfile("BANK")
+		}
 	}
 
 	prompt := func() {
 		g.sln("")
 		g.lw("  `2Gold In Hand: `0" + prettyInt(p.Gold))
+		if g.rip {
+			g.sln("")
+		}
 		g.lln("  `2Gold In Bank: `0" + prettyInt(p.Bank))
-		g.lln("  `5The Bank `8(W,D,R,T,Q)  (? for menu)")
+		if !g.rip {
+			g.lln("  `5The Bank `8(W,D,R,T,Q)  (? for menu)")
+		}
 	}
 
 	// getAmount reads parseInt(dk.console.getstr({len:11, integer:true})),
@@ -40,15 +49,23 @@ func (g *Game) yeOldBank() {
 	for {
 		g.commandPrompt()
 		ch = strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 	sw:
 		switch ch {
 		case "W":
-			g.lln("`c  `%Ye Olde Bank`#")
-			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-			g.lln("  `2Gold In Hand: `0" + prettyInt(p.Gold) + "  `2Gold In Bank: `0" + prettyInt(p.Bank))
-			g.sln("")
-			g.lln("  `2\"How much gold would you like to withdraw?\" `0(1 for ALL of it)")
+			if g.rip {
+				g.sln("")
+				g.lln("  `2\"How much gold would you like to")
+				g.lln("  withdraw?\" `0(1 for ALL of it)")
+			} else {
+				g.lln("`c  `%Ye Olde Bank`#")
+				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+				g.lln("  `2Gold In Hand: `0" + prettyInt(p.Gold) + "  `2Gold In Bank: `0" + prettyInt(p.Bank))
+				g.sln("")
+				g.lln("  `2\"How much gold would you like to withdraw?\" `0(1 for ALL of it)")
+			}
 			g.sln("")
 			g.lw("  `0AMOUNT : ")
 			amt = getAmount()
@@ -75,12 +92,20 @@ func (g *Game) yeOldBank() {
 				p.Bank -= amt
 				p.Gold += amt
 			}
+			if g.rip {
+				prompt()
+			}
 		case "D":
-			g.lln("`c  `%Ye Olde Bank`#")
-			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-			g.lln("  `2Gold In Hand: `0" + prettyInt(p.Gold) + "   `2Gold In Bank: `0" + prettyInt(p.Bank))
-			g.sln("")
-			g.lln("  `2\"How much gold would you like to deposit?\" `0(1 for ALL of it)")
+			if g.rip {
+				g.lln("  `2\"How much gold would you like to")
+				g.lln("  deposit?\" `0(1 for ALL of it)")
+			} else {
+				g.lln("`c  `%Ye Olde Bank`#")
+				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+				g.lln("  `2Gold In Hand: `0" + prettyInt(p.Gold) + "   `2Gold In Bank: `0" + prettyInt(p.Bank))
+				g.sln("")
+				g.lln("  `2\"How much gold would you like to deposit?\" `0(1 for ALL of it)")
+			}
 			g.sln("")
 			g.lw("  `0AMOUNT: ")
 			amt = getAmount()
@@ -111,6 +136,9 @@ func (g *Game) yeOldBank() {
 				p.Gold -= amt
 				p.Bank += amt
 			}
+			if g.rip {
+				prompt()
+			}
 		case "T":
 			if !g.Settings.TransfersOn {
 				g.sln("")
@@ -124,12 +152,22 @@ func (g *Game) yeOldBank() {
 				g.sln("")
 				break
 			}
-			g.lln("`c  `%Ye Olde Bank`#")
-			g.lln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+			if !g.rip {
+				g.lln("`c  `%Ye Olde Bank`#")
+				g.lln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+			}
 			g.lw("  `2Gold In Hand: `0" + prettyInt(p.Gold))
+			if g.rip {
+				g.sln("")
+			}
 			g.lln("  `2Gold In Bank: `0" + prettyInt(p.Bank))
 			g.foreground(2)
-			g.sln("  \"How much gold would you like to transfer?\"")
+			if g.rip {
+				g.sln("  \"How much gold would you like to")
+				g.sln("  transfer?\"")
+			} else {
+				g.sln("  \"How much gold would you like to transfer?\"")
+			}
 			g.lw("  `0AMOUNT : ")
 			amt = getAmount()
 			switch {
@@ -145,7 +183,13 @@ func (g *Game) yeOldBank() {
 				g.sln(pick(p.Sex == "M", "sir.\"", "woman.\""))
 			case amt > g.Settings.TransferAmount:
 				g.sln("")
-				g.sln("  \"Our messenger will not carry more than " + prettyInt(g.Settings.TransferAmount) + " gold pieces at a time!\"")
+				if g.rip {
+					g.sln("  \"Our messenger will not carry more")
+					g.sln("  than " + prettyInt(g.Settings.TransferAmount) + " gold")
+					g.sln("  pieces at a time!\"")
+				} else {
+					g.sln("  \"Our messenger will not carry more than " + prettyInt(g.Settings.TransferAmount) + " gold pieces at a time!\"")
+				}
 			default:
 				g.sln("")
 				g.sln("  \"And who would you like to send this gold to?\"")

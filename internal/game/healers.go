@@ -13,15 +13,24 @@ func (g *Game) healers() {
 
 	menu := func() bool {
 		g.sclrscr()
-		g.lrdfile("HEAL")
+		if g.rip {
+			g.lrdrip("HEAL")
+		} else {
+			g.lrdfile("HEAL")
+		}
 		// DIFF (lord.js): Was just ===
 		if p.HP >= p.HPMax {
-			g.sln("")
-			g.sln("")
-			g.foreground(15)
-			g.lln("  `%Healers`#")
-			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-			g.lln("  `4`0\"You look fine to us!\"`2 the healers tell you.")
+			if g.rip {
+				g.lln("  `4`0\"You look fine to us!\"`2 the")
+				g.sln("  healers tell you.")
+			} else {
+				g.sln("")
+				g.sln("")
+				g.foreground(15)
+				g.lln("  `%Healers`#")
+				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+				g.lln("  `4`0\"You look fine to us!\"`2 the healers tell you.")
+			}
 			g.sln("")
 			g.more()
 			return true
@@ -36,13 +45,20 @@ func (g *Game) healers() {
 	for {
 		g.sln("")
 		g.lln("  `3`2HitPoints: (`0" + prettyInt(p.HP) + " `2of`0 " + prettyInt(p.HPMax) + "`2)")
+		if g.rip {
+			g.sln("")
+		}
 		g.lln("  `2Gold: `0" + prettyInt(p.Gold))
 		g.lln("  `2(it costs `%" + prettyInt(5*p.Level) + "`2 to heal 1 hitpoint)")
 		g.sln("")
-		g.lln("  `5The Healers`2   (H,C,R)  (`0? for menu`2)")
+		if !g.rip {
+			g.lln("  `5The Healers`2   (H,C,R)  (`0? for menu`2)")
+		}
 		g.commandPrompt()
 		ch = strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "1":
 			g.sln("")
@@ -83,8 +99,10 @@ func (g *Game) healersHealAll() bool {
 	g.sclrscr()
 	g.sln("")
 	g.sln("")
-	g.lln("  `%Healers`#")
-	g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	if !g.rip {
+		g.lln("  `%Healers`#")
+		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	}
 	g.foreground(2)
 	g.sln("")
 	// DIFF (lord.js): was just =
@@ -96,12 +114,22 @@ func (g *Game) healersHealAll() bool {
 		// DIFF (lord.js): Was >, not >=
 		if p.Gold >= (need * 5 * p.Level) {
 			p.HP += need
-			g.lln(" `0 " + prettyInt(need) + "`2 hit points are healed and you feel much better.")
+			if g.rip {
+				g.lln(" `0 " + prettyInt(need) + "`2 hit points are healed and")
+				g.lln("  you feel much better.")
+			} else {
+				g.lln(" `0 " + prettyInt(need) + "`2 hit points are healed and you feel much better.")
+			}
 			p.Gold -= (need * 5 * p.Level)
 			ret = true
 		} else if afford < need {
 			p.HP += afford
-			g.sln("  " + prettyInt(afford) + " hit points are healed and you feel much better.")
+			if g.rip {
+				g.sln("  " + prettyInt(afford) + " hit points are healed and")
+				g.sln("  you feel much better.")
+			} else {
+				g.sln("  " + prettyInt(afford) + " hit points are healed and you feel much better.")
+			}
 			p.Gold -= afford * 5 * p.Level
 		}
 	}
@@ -117,6 +145,12 @@ func (g *Game) healersHealSome() {
 	g.sclrscr()
 	g.sln("")
 	g.sln("")
+	// BUG (lord.js): Probably meant !rip, as in heal_all(); RIP gets the
+	// header and ANSI doesn't.
+	if g.rip {
+		g.lln("  `%Healers`#")
+		g.lln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	}
 	g.sln("")
 	g.lw("  `2HitPoints: (`0" + prettyInt(p.HP) + " `2of `0" + prettyInt(p.HPMax) + "`2)")
 	g.lln("  `2Gold: `0" + prettyInt(p.Gold))

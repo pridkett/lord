@@ -602,21 +602,29 @@ func (g *Game) talkToBard() {
 	done := false
 
 	menu := func() {
-		g.lrdfile(pick(p.Sex == "M", "BARD", "BARDF"))
+		if g.rip {
+			g.lrdrip(pick(p.Sex == "M", "HIS~SETH", "HER~SETH"))
+		} else {
+			g.lrdfile(pick(p.Sex == "M", "BARD", "BARDF"))
+		}
 	}
 
 	g.getState(false)
 	menu()
 	for !done {
-		g.sln("")
-		if g.state.MarriedToSeth == int64(p.Record) {
-			g.lln("  `2Seth Able looks at you lovingly. (`0? for menu`2)")
-		} else {
-			g.lln("  `2Seth Able looks at you expectantly.  (`0? for menu`2)")
+		if !g.rip {
+			g.sln("")
+			if g.state.MarriedToSeth == int64(p.Record) {
+				g.lln("  `2Seth Able looks at you lovingly. (`0? for menu`2)")
+			} else {
+				g.lln("  `2Seth Able looks at you expectantly.  (`0? for menu`2)")
+			}
 		}
 		g.commandPrompt()
 		ch := strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "?":
 			menu()

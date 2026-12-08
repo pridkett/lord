@@ -183,6 +183,10 @@ func (g *Game) onBattle(op *Player, first bool, action string) string {
 			g.moreNomail()
 			g.deadScreen(op)
 			g.sln("")
+			if g.rip {
+				g.lrdrip("EXIT")
+				g.getkey()
+			}
 		}
 	}
 
@@ -235,16 +239,20 @@ outer:
 		}
 		g.lln("  `2Your Hitpoints:`0 " + prettyInt(player.HP))
 		g.lln("  `0" + op.Name + "`2's Hitpoints:`0 " + prettyInt(op.HP))
-		g.sln("")
-		g.lln("  `2(`0A`2)ttack Your Enemy")
-		if cantaunt {
-			g.lln("  `2(`0Y`2)ell Something To Your Enemy")
+		if !g.rip {
+			g.sln("")
+			g.lln("  `2(`0A`2)ttack Your Enemy")
+			if cantaunt {
+				g.lln("  `2(`0Y`2)ell Something To Your Enemy")
+			}
+			g.lln("  `2(`0R`2)un For Your Life")
 		}
-		g.lln("  `2(`0R`2)un For Your Life")
 		g.sln("")
 		g.lw("  `2Your Command ?  :`0 ")
 		ch := strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		if g.obGetMessage(op, &cantaunt) {
 			continue
 		}
@@ -329,6 +337,9 @@ func (g *Game) onlineBattle(op *Player) {
 	player := g.player
 	cantaunt := true
 
+	if g.rip {
+		g.lrdrip("ONLINE")
+	}
 	g.lln("`c  `%                           ** ONLINE BATTLE **")
 	g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-==-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 	// DIFF: lord.js checks file_exists() on the fight file, which only

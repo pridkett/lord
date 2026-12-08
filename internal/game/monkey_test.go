@@ -12,10 +12,12 @@ import (
 )
 
 // keyFeeder is an endless stream of random keypresses, weighted towards
-// the game's menu keys, Enter and space.
+// the game's menu keys, Enter and space, with the terminal's answers to
+// the game's queries put first.
 type keyFeeder struct {
 	rng  *rand.Rand
 	stop <-chan struct{}
+	term *fakeTerm
 }
 
 const monkeyKeys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890?" + "\r\r\r\r\r    YYYNNN" + "AAAALLLLFFFFRRRRQQ"
@@ -25,6 +27,15 @@ func (k *keyFeeder) Read(p []byte) (int, error) {
 	case <-k.stop:
 		return 0, io.EOF
 	case <-time.After(time.Millisecond):
+	}
+	if b := k.term.take(); len(b) > 0 {
+		n := copy(p, b)
+		if n < len(b) {
+			k.term.mu.Lock()
+			k.term.replies = append(b[n:], k.term.replies...)
+			k.term.mu.Unlock()
+		}
+		return n, nil
 	}
 	c := monkeyKeys[k.rng.IntN(len(monkeyKeys))]
 	if k.rng.IntN(2) == 0 {
@@ -54,7 +65,9 @@ func TestMonkey(t *testing.T) {
 			ctx.PlayerID = int64(len(alias)) + int64(alias[0])
 			ctx.SecondsLeft = 3600
 			stop := make(chan struct{})
-			sess, err := door.Open(ctx, &keyFeeder{rng: rand.New(rand.NewPCG(seed, uint64(alias[0]))), stop: stop}, io.Discard, door.Options{})
+			// Cat calls with a RIP terminal (SyncTERM).
+			term := newFakeTerm(alias == "Cat")
+			sess, err := door.Open(ctx, &keyFeeder{rng: rand.New(rand.NewPCG(seed, uint64(alias[0]))), stop: stop, term: term}, term, door.Options{})
 			if err != nil {
 				t.Fatal(err)
 			}

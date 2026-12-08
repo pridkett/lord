@@ -32,8 +32,10 @@ same prompts, same order of output, same random rolls, same rules.
 * `x.toUpperCase()` on a key: `strings.ToUpper(g.getkey())`.
 * `exit(n)` is `g.exit(n)` (unwinds via panic; the on-exit handler saves the
   player).  `throw new Error(msg)` is `g.fatalf(...)`.
-* RIP: `g.rip` is always false.  Drop `if (rip) {...}` branches entirely and
-  keep the non-RIP `else` branches.  Drop `lrdrip(...)` calls.
+* RIP: translate the RIP code like the rest.  `if (rip) {...} else {...}`
+  becomes `if g.rip {...} else {...}`, `lrdrip(n)` is `g.lrdrip(n)`,
+  `check_rip(n)` is `g.checkRip(n)`.  Detection, the scene index and the
+  SyncTERM icon cache are in `rip.go`.
 * psock (remote game server): drop every `psock !== undefined` branch and
   keep the local-file branch.
 * IGMs (in-game modules) are not supported: drop `handle_igm`, the `out*.lrd`

@@ -193,6 +193,9 @@ func (g *Game) fightDragon(cantRun bool) {
 	g.sln("")
 	g.lln("  `2The Red Dragon approaches.")
 	g.sln("")
+	if g.rip {
+		g.lrdrip("FORFIGHT")
+	}
 	g.battle(dragon, false, cantRun)
 	g.foreground(2)
 	if player.Dead {
@@ -202,6 +205,9 @@ func (g *Game) fightDragon(cantRun bool) {
 		player.Put()
 		g.sln("")
 		g.sclrscr()
+		if g.rip {
+			g.lrdrip("W1")
+		}
 		g.sln("")
 		g.sln("")
 		g.sln("  The Dragon pauses to look at you, then snorts in a Dragon laugh, and")
@@ -216,6 +222,11 @@ func (g *Game) fightDragon(cantRun bool) {
 		g.sln("  You have defeated The Red Dragon!")
 		g.sln("")
 		g.more()
+		if g.rip {
+			g.lrdrip("3DRAGON")
+			g.getkey()
+			g.lrdrip("W1")
+		}
 		g.sclrscr()
 		g.sln("")
 		g.sln("")

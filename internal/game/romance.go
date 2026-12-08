@@ -652,6 +652,9 @@ func (g *Game) getARoom() bool {
 
 	g.sln("")
 	g.sln("")
+	if g.rip {
+		g.lrdrip("W5")
+	}
 	g.foreground(2)
 	g.sln("  The bartender approaches you at the mention of a room.")
 	g.foreground(5)
@@ -707,6 +710,10 @@ func (g *Game) getARoom() bool {
 	g.sln("")
 	p.OnNow = false
 	p.Put()
+	if g.rip {
+		g.lrdrip("EXIT")
+		g.getkey()
+	}
 	g.exit(0)
 
 	return true

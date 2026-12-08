@@ -42,7 +42,11 @@ func (g *Game) announce() {
 func (g *Game) singleViolet() {
 	p := g.player
 	g.sln("")
-	g.lrdfile("VIOLET")
+	if g.rip {
+		g.lrdrip("VIOLET")
+	} else {
+		g.lrdfile("VIOLET")
+	}
 	for {
 		g.sln("")
 		g.lw("  `0`2Your choice?  (`0? for menu`2) : ")
@@ -50,12 +54,18 @@ func (g *Game) singleViolet() {
 		if ch == "\r" {
 			ch = "R"
 		}
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		g.sln("")
 		switch ch {
 		case "?":
 			g.sln("")
-			g.lrdfile("VIOLET")
+			if g.rip {
+				g.lrdrip("VIOLET")
+			} else {
+				g.lrdfile("VIOLET")
+			}
 		case "N", "R", "Q":
 			return
 		case "K":
@@ -129,6 +139,9 @@ func (g *Game) singleVioletMarry() {
 		g.sln("")
 		return
 	}
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.state.MarriedToViolet = int64(p.Record)
 	g.putState()
 	g.lln("`c                        `%** THE BLESSED DAY ARRIVES **`0")
@@ -158,6 +171,9 @@ func (g *Game) singleVioletMarriage() {
 		g.sln("  Since you've just gotten out of a serious relationship, you feel")
 		g.sln("  it'd be moving to quickly to get married again.")
 		return
+	}
+	if g.rip {
+		g.lrdrip("W1")
 	}
 	g.sln("")
 	g.lln("  `2You take Violet's hand and squeeze it gently.  `0\"My sweet Violet.")
@@ -390,12 +406,15 @@ func (g *Game) singleVioletGrab() {
 	g.more()
 }
 
-// flirtWithViolet is flirt_with_violet().  The result only mattered to
-// the RIP menu redraw in red_dragon_inn().
+// flirtWithViolet is flirt_with_violet().  The result tells
+// red_dragon_inn() whether to redraw the RIP menu.
 func (g *Game) flirtWithViolet() bool {
 	p := g.player
 
 	if p.Sex == "F" {
+		if g.rip {
+			g.lrdrip("W1")
+		}
 		g.sln("")
 		g.sln("")
 		g.sln("  You would rather flirt with Seth Able.")
@@ -403,12 +422,19 @@ func (g *Game) flirtWithViolet() bool {
 	}
 	g.getState(false)
 	if g.state.MarriedToViolet > -1 {
+		if g.rip {
+			g.lrdrip("W1")
+		}
 		if p.SeenViolet {
 			g.sln("")
 			g.sln("")
 			g.lln("  `2You are still shaking from your last encounter with `4Grizelda`2!")
 			g.sln("")
-			g.more()
+			if g.rip {
+				g.getkey()
+			} else {
+				g.more()
+			}
 			return true
 		}
 		g.sln("")
@@ -434,14 +460,22 @@ func (g *Game) flirtWithViolet() bool {
 		}
 		g.sln("")
 		p.SeenViolet = true
-		g.more()
+		if g.rip {
+			g.getkey()
+		} else {
+			g.more()
+		}
 		return true
 	}
 	if p.SeenViolet {
-		g.sln("")
-		g.sln("")
-		g.sln("  You feel you had better not go too fast, maybe tomorrow.")
-		g.sln("")
+		if g.rip {
+			g.lrdrip("BUSY", false)
+		} else {
+			g.sln("")
+			g.sln("")
+			g.sln("  You feel you had better not go too fast, maybe tomorrow.")
+			g.sln("")
+		}
 		return false
 	}
 	g.singleViolet()
@@ -455,11 +489,23 @@ func (g *Game) flirtWithViolet() bool {
 func (g *Game) redDragonInn() {
 	p := g.player
 	done := false
+	justArrived := true
 
 	menu := func() {
 		if !p.Expert {
-			// TODO (lord.js): RDI is ANSI, RDIF is lordtext!
-			g.lrdfile(pick(p.Sex == "M", "RDI", "RDIF"))
+			if g.rip {
+				// TODO (lord.js): RDI is ANSI, RDIF is lordtext!
+				g.lrdrip("RDI")
+				if justArrived {
+					g.lrdrip(pick(p.Sex == "M", "HIS~INN", "HER~INN"))
+					justArrived = false
+					g.getkey()
+				}
+				g.lrdrip(pick(p.Sex == "M", "HIS~MENU", "HER~MENU"))
+			} else {
+				// TODO (lord.js): RDI is ANSI, RDIF is lordtext!
+				g.lrdfile(pick(p.Sex == "M", "RDI", "RDIF"))
+			}
 		}
 	}
 
@@ -472,12 +518,16 @@ func (g *Game) redDragonInn() {
 	for !done {
 		g.checkMail()
 		g.foreground(5)
-		g.sln("")
-		g.lln("  The Red Dragon Inn   `8(? for menu)")
-		g.sln("  (C,D,F,T,G,V,H,M,R)")
-		g.commandPrompt()
+		if !g.rip {
+			g.sln("")
+			g.lln("  The Red Dragon Inn   `8(? for menu)")
+			g.sln("  (C,D,F,T,G,V,H,M,R)")
+			g.commandPrompt()
+		}
 		ch := strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "R", "Q", "\r":
 			done = true
@@ -485,30 +535,69 @@ func (g *Game) redDragonInn() {
 			menu()
 		case "V", "Y":
 			g.showStats()
+			if g.rip {
+				menu()
+			}
 		case "W":
+			if g.rip {
+				g.lrdrip("W3")
+			}
 			g.composeMail()
+			if g.rip {
+				menu()
+			}
 		case "G":
+			if g.rip {
+				g.lrdrip("W5")
+			}
 			if g.getARoom() {
 				done = true
+			}
+			if g.rip {
+				menu()
 			}
 		case "D":
 			g.showLog()
 			menu()
 		case "T":
 			g.talkWithBartender()
+			if g.rip && p.Level == 1 {
+				g.getkey()
+				menu()
+			}
 			if p.Dead {
 				done = true
 			}
 		case "C":
 			g.converse(false)
+			if g.rip {
+				menu()
+			}
 		case "H":
 			g.talkToBard()
+			if g.rip {
+				menu()
+			}
 		case "M":
+			if g.rip {
+				g.lrdrip("W5")
+			}
 			g.announce()
+			if g.rip {
+				menu()
+			}
 		case "F":
-			g.flirtWithViolet()
-		case "1", "2":
-			// RIP-only pictures (LEGS, GUITAR).
+			if g.flirtWithViolet() && g.rip {
+				menu()
+			}
+		case "1":
+			if g.rip {
+				g.lrdrip("LEGS")
+			}
+		case "2":
+			if g.rip {
+				g.lrdrip("GUITAR")
+			}
 		}
 	}
 }

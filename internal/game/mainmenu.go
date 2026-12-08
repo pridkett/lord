@@ -3,6 +3,8 @@ package game
 import (
 	"runtime"
 	"strings"
+
+	"github.com/pridkett/doorgames-common/screen"
 )
 
 // conjugalityList is conjugality_list(): who is married to whom.
@@ -12,6 +14,9 @@ func (g *Game) conjugalityList() {
 	phrase := []string{"hitched with", "attached to", "in love with", "a love slave to",
 		"smitten with love for", "in matrimony with", "in marital bliss with", "wedded to"}
 
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.lln("`c                     `%** CONJUGALITY LIST **")
 	g.lln("                    `2-=-=-=-=-=-=-=-=-=-=-=-=-")
 	g.player.Put()
@@ -54,6 +59,9 @@ func (g *Game) showGameStats() {
 	s := &g.Settings
 
 	g.getState(false)
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.lln("`c                     `%** GAME STATISTICS " + Version + " **")
 	g.sln("")
 	g.lln(" `2 This game has been running for `%" + prettyInt(g.state.Days) + "`2 days.")
@@ -146,15 +154,24 @@ func (g *Game) showGameStats() {
 func (g *Game) listPlayers() {
 	f := g.gamedir("temp" + itoa(g.player.Record))
 
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.sln("")
 	g.generateRankings(f, true, true, false)
 	g.displayFile(f, true, true)
+	if g.rip {
+		g.getkey()
+	}
 	fileRemove(f)
 }
 
 // mainGoodbye is main()'s goodbye(): sleep in the fields and leave.
 func (g *Game) mainGoodbye() {
 	g.sclrscr()
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.sln("")
 	g.sln("")
 	g.lln("  `%Quitting To The Fields...")
@@ -164,31 +181,49 @@ func (g *Game) mainGoodbye() {
 	g.player.OnNow = false
 	g.player.Put()
 	g.generateRankings(g.gamedir("scores.lrd"), true, false, false)
+	if g.rip {
+		g.getkey()
+		g.lrdrip("EXIT")
+		g.getkey()
+	}
 	g.exit(0)
 }
 
 // mainDoQuit is main()'s do_quit().
 func (g *Game) mainDoQuit() bool {
+	if g.lightbars() {
+		return g.menuKey(screen.Menu{Title: "Quit to the fields?", Dialog: true, Theme: screen.Amber, Items: []screen.Item{{Key: 'Y', Label: "Yes"}, {Key: 'N', Label: "No"}}}, "N") == "Y"
+	}
 	g.sln("")
 	g.sln("")
-	g.lw("`2  Quit game?  [`0Y`2] : ")
+	if g.rip {
+		g.lw("  Quitting Game...")
+	} else {
+		g.lw("`2  Quit game?  [`0Y`2] : ")
+	}
 	ch := strings.ToUpper(g.getkey())
 	if ch != "N" {
 		ch = "Y"
 	}
-	g.sln(ch)
+	if g.rip {
+		g.sln("")
+	} else {
+		g.sln(ch)
+	}
 	return ch == "Y"
 }
 
 // mainPrompt is main()'s prompt().
 func (g *Game) mainPrompt() {
-	g.sln("")
-	g.foreground(5)
-	g.sln("  The Town Square")
-	g.foreground(8)
-	g.sln("  (? for menu)")
-	g.sln("  (F,S,K,A,H,V,I,T,Y,L,W,D,C,O,X,M,P,Q)")
-	g.commandPrompt()
+	if !g.rip {
+		g.sln("")
+		g.foreground(5)
+		g.sln("  The Town Square")
+		g.foreground(8)
+		g.sln("  (? for menu)")
+		g.sln("  (F,S,K,A,H,V,I,T,Y,L,W,D,C,O,X,M,P,Q)")
+		g.commandPrompt()
+	}
 }
 
 // mainMenu is main()'s menu().
@@ -204,7 +239,11 @@ func (g *Game) mainMenu() {
 		p.Exp = 0
 	}
 	if !p.Expert {
-		g.lrdfile("MAIN")
+		if g.rip {
+			g.lrdrip("MAIN")
+		} else if !g.lightbars() {
+			g.lrdfile("MAIN")
+		}
 	}
 }
 
@@ -233,11 +272,21 @@ func (g *Game) main() {
 
 	g.mainMenu()
 	for {
+		g.checkRip("MAIN")
 		g.foreground(5)
 		g.checkMail()
-		g.mainPrompt()
-		ch = strings.ToUpper(g.getkey())
-		g.sln(ch)
+		if g.lightbars() && !g.player.Expert {
+			menu := townChoices
+			menu.Subtitle = dispStr(g.player.Name)
+			menu.Footer = "HP " + prettyInt(g.player.HP) + "/" + prettyInt(g.player.HPMax) + "   Gold " + prettyInt(g.player.Gold) + "   Forest fights " + prettyInt(g.player.ForestFights)
+			ch = g.menuKey(menu, "Q")
+		} else {
+			g.mainPrompt()
+			ch = strings.ToUpper(g.getkey())
+		}
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "V":
 			g.showStats()
@@ -267,6 +316,9 @@ func (g *Game) main() {
 			if g.player.Dead {
 				quit = true
 			}
+			if g.rip {
+				g.mainMenu()
+			}
 			g.sln("")
 		case "A":
 			g.abdulsArmour()
@@ -274,11 +326,23 @@ func (g *Game) main() {
 			g.sln("")
 		case "T":
 			g.turgons()
+			if g.rip {
+				g.mainMenu()
+			}
 			g.sln("")
 		case "W":
+			if g.rip {
+				g.lrdrip("W3")
+			}
 			g.composeMail()
+			if g.rip {
+				g.mainMenu()
+			}
 		case "L":
 			g.listPlayers()
+			if g.rip {
+				g.mainMenu()
+			}
 		case "O":
 			g.foreground(10)
 			g.background(0)
@@ -288,6 +352,9 @@ func (g *Game) main() {
 				g.sln("")
 				g.sln("")
 			} else {
+				if g.rip {
+					g.lrdrip("W1")
+				}
 				g.mainOtherPlacesMenu()
 			}
 			g.checkMail()
@@ -312,15 +379,24 @@ func (g *Game) main() {
 			}
 			g.sln("")
 			g.sln("")
+			if g.rip {
+				g.mainMenu()
+			}
 		case "F":
 			g.forest()
 			if g.player.Dead {
 				quit = true
 			}
 			g.sln("")
+			if g.rip {
+				g.mainMenu()
+			}
 		case "H":
 			g.healers()
 			g.sln("")
+			if g.rip {
+				g.mainMenu()
+			}
 		case "I":
 			g.redDragonInn()
 			if g.player.Dead || g.player.Inn {
@@ -331,25 +407,45 @@ func (g *Game) main() {
 			g.mainMenu()
 			g.sln("")
 		case "2":
-			// DIFF: toggles RIP mode in lord.js; RIP is not supported.
+			// DIFF: only a terminal that answered the RIP query can
+			// switch it on; anywhere else RIP is unreadable noise.
+			if g.ripCapable {
+				g.rip = !g.rip
+			}
 			g.mainMenu()
 		case "M":
 			g.announce()
 		case "P":
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			g.warriorsOnNow(false)
+			if g.rip {
+				g.mainMenu()
+			}
 			g.sln("")
 		case "1":
 			g.showGameStats()
 			g.sln("")
+			if g.rip {
+				g.mainMenu()
+			}
 		case "C":
 			g.conjugalityList()
 			g.sln("")
+			if g.rip {
+				g.mainMenu()
+			}
 		case "3": // TODO (ansi)
 			g.sln("")
 		case "4": // TODO (time left)
 			g.sln("")
 		case "X":
-			g.player.Expert = !g.player.Expert
+			if g.rip {
+				g.player.Expert = false
+			} else {
+				g.player.Expert = !g.player.Expert
+			}
 			g.sln("")
 			g.sln("")
 			if g.player.Expert {
@@ -358,8 +454,10 @@ func (g *Game) main() {
 				g.sln("  EXPERT MODE OFF")
 			}
 		case "Q":
-			if !g.mainDoQuit() {
-				break
+			if !g.rip {
+				if !g.mainDoQuit() {
+					break
+				}
 			}
 			g.mainGoodbye() // goodbye() exits...
 			g.sln("")
@@ -368,6 +466,9 @@ func (g *Game) main() {
 		case "Y":
 			g.yeOldBank()
 			g.sln("")
+			if g.rip {
+				g.mainMenu()
+			}
 		default:
 			g.sln("")
 		}

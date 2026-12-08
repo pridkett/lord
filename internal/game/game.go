@@ -6,9 +6,9 @@
 // name of the original (forest() is (*Game).forest, check_mail() is
 // (*Game).checkMail).  ref/synchronet holds the source that was ported.
 //
-// Left out on purpose: RIPscrip graphics and the SyncTERM icon cache (the
-// `rip` flag is always false), the remote game server (lordsrv.js / psock),
-// and JavaScript in-game modules (IGMs), which can't run in Go.
+// Left out on purpose: the remote game server (lordsrv.js / psock), the
+// YMODEM icon upload (Synchronet only), and JavaScript in-game modules
+// (IGMs), which can't run in Go.
 package game
 
 import (
@@ -28,6 +28,7 @@ import (
 
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/lord/internal/assets"
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // Version is lord.js's `ver`.
@@ -50,8 +51,9 @@ type Game struct {
 	player    *Player
 	state     *State
 
-	txt      []string       // lordtxt.lrd
-	txtindex map[string]int // @#NAME -> index of the line after it
+	customText bool           // operator-supplied text menus use their original layout
+	txt        []string       // lordtxt.lrd
+	txtindex   map[string]int // @#NAME -> index of the line after it
 
 	whichCastle  int64
 	curlinenum   int
@@ -62,9 +64,15 @@ type Game struct {
 	online       *os.File // liveness lock (see liveness.go)
 	mutexes      map[string]*os.File
 
-	// rip is always false: RIPscrip is not supported.  It's kept so the
-	// translated code reads like the original.
-	rip bool
+	// RIPscrip (see rip.go).
+	kitty         *rip.Renderer
+	rip           bool
+	ripCapable    bool // the terminal answered the RIP query
+	lastrip       string
+	riplines      []string
+	ripindex      map[string]int // @#NAME -> index of the line after it
+	synctermCache *bool          // nil until probed
+	synctermFiles map[string]string
 }
 
 // exitSignal unwinds the stack for lord.js's exit(code).
@@ -80,6 +88,7 @@ func New(dir string, sess *door.Session) *Game {
 		Settings:   DefaultSettings(),
 		Tournament: TournamentSettings{},
 		txtindex:   map[string]int{},
+		ripindex:   map[string]int{},
 		curlinenum: 1,
 		curcolnum:  1,
 		morechk:    true,
@@ -113,6 +122,9 @@ func (g *Game) Run() (code int, err error) {
 		} else {
 			code = 1
 			err = fmt.Errorf("%v\n%s", r, debug.Stack())
+		}
+		if g.kitty != nil && g.con.textTop > 0 {
+			g.closeKitty()
 		}
 		g.onExit()
 	}()
@@ -451,6 +463,7 @@ func (g *Game) putState() {
 
 // buildTxtIndex is build_txt_index().
 func (g *Game) buildTxtIndex() {
+	g.customText = g.gameOrExec("lordtxt.lrd") != ""
 	lines, err := g.assetLines("lordtxt.lrd")
 	if err != nil {
 		g.sln("Unable to open lordtxt.lrd!")
@@ -484,9 +497,6 @@ func (g *Game) lrdfile(fname string, more ...bool) {
 	g.morechk = mc
 	g.curlinenum = 1
 }
-
-// lrdrip is lrdrip(): RIP screens are not supported.
-func (g *Game) lrdrip(string, ...bool) {}
 
 // itoa formats an int (record numbers in file names).
 func itoa[T ~int | ~int64](n T) string { return strconv.FormatInt(int64(n), 10) }

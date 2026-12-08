@@ -12,10 +12,13 @@ func (g *Game) forest() {
 	g.sclrscr()
 	g.forestMenu()
 	for {
+		if g.rip && g.lastrip != "FOREST" {
+			g.lrdrip("FOREST")
+		}
 		g.forestPrompt()
 		g.commandPrompt()
 		ch = strings.ToUpper(g.getkey())
-		if ch != "J" {
+		if !g.rip && ch != "J" {
 			g.sln(ch)
 		}
 		switch ch {
@@ -37,6 +40,27 @@ func (g *Game) forest() {
 		// DIFF: Removed explicit space handling...
 		case "V":
 			g.showStats()
+		case "1":
+			if g.rip {
+				g.sln("")
+				g.sln("")
+				g.sln("  The vulture eyes you warily.")
+				g.sln("")
+			}
+		case "2":
+			if g.rip {
+				g.sln("")
+				g.sln("")
+				g.sln("  Nice trunk.")
+				g.sln("")
+			}
+		case "3":
+			if g.rip {
+				g.sln("")
+				g.sln("")
+				g.sln("  Trying to get back to your roots?")
+				g.sln("")
+			}
 		case "L":
 			if g.player.ForestFights < 1 {
 				g.sln("")
@@ -94,9 +118,16 @@ func (g *Game) forest() {
 			g.sln("")
 		case "H":
 			g.healers()
+			if g.rip {
+				g.forestMenu(false)
+			}
 		case "?":
 			if g.player.Expert {
-				g.lrdfile("FOREST")
+				if g.rip {
+					g.lrdrip("FOREST")
+				} else {
+					g.lrdfile("FOREST")
+				}
 			}
 			g.forestMenu()
 		case "S":
@@ -273,12 +304,19 @@ func (g *Game) forest() {
 }
 
 // forestEventHeader is forest()'s event_header().
-func (g *Game) forestEventHeader() {
+func (g *Game) forestEventHeader(draw bool) {
+	if draw && g.rip {
+		g.lrdrip("W1")
+	}
 	g.sln("")
 	g.sln("")
 	g.foreground(15)
 	g.sln("  Event In The Forest")
-	g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	if g.rip {
+		g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	} else {
+		g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	}
 	g.foreground(2)
 }
 
@@ -332,6 +370,9 @@ func (g *Game) forestLookToKill(ch *string) {
 		// TODO: Allow JS events...
 		switch g.random(15 + pick(g.player.Horse, int64(1), 0)) {
 		case 0:
+			if g.rip {
+				g.lrdrip("W5")
+			}
 			g.lln("`c  `%Event In The Forest`0")
 			g.lln("`l")
 			g.sln("")
@@ -368,6 +409,9 @@ func (g *Game) forestLookToKill(ch *string) {
 			g.sln("")
 			g.moreNomail()
 		case 1:
+			if g.rip {
+				g.lrdrip("W5")
+			}
 			g.lln("`c  `%Event In The Forest`0")
 			g.lln("`l")
 			g.sln("")
@@ -470,6 +514,9 @@ func (g *Game) forestLookToKill(ch *string) {
 			 * taken 1 charm. Doing that kinda throws off the balance of the game,
 			 * since a player could get very very pretty and never have a chance
 			 * of getting ugly. Randomizing it helps that a bit. */
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			tmp = g.random(2) + 1
 			if g.random(3) == 1 {
 				if !g.Settings.NewUglyStick {
@@ -600,6 +647,9 @@ func (g *Game) forestLookToKill(ch *string) {
 			}
 			g.sclrscr()
 		case 9:
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			g.lrdfile("FAIRY")
 			g.more()
 			g.sclrscr()
@@ -766,11 +816,17 @@ func (g *Game) forestLookToKill(ch *string) {
 			}
 		case 10:
 			if g.Settings.Olivia {
+				if g.rip {
+					g.lrdrip("W1")
+				}
 				g.lrdfile("CREEPY")
 				ich = g.getkey()
 				g.forestOlivia()
 			}
 		case 11:
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			g.forestRescueThePrincess()
 		case 12:
 			g.forestFindLostGold()
@@ -856,6 +912,9 @@ func (g *Game) forestLookToKill(ch *string) {
 	}
 	enemy := g.forestLoadMonster(mnum)
 	g.player.ForestFights -= 1
+	if g.rip && g.lastrip != "FORFIGHT" {
+		g.lrdrip("FORFIGHT")
+	}
 	g.sln("")
 	g.sln("")
 	g.lln("  `2**`%FIGHT`2**")
@@ -874,6 +933,10 @@ func (g *Game) forestLookToKill(ch *string) {
 		g.sln("")
 		g.deadScreen(enemy)
 		g.sln("")
+		if g.rip {
+			g.lrdrip("EXIT")
+			g.getkey()
+		}
 		g.exit(0)
 	}
 	if enemy.HP < 1 {
@@ -907,12 +970,18 @@ func (g *Game) forestLookToKill(ch *string) {
 		g.more()
 		g.tournamentCheck()
 	}
+	if g.rip && g.lastrip != "FORFIGHT" {
+		g.lrdrip("FORFIGHT")
+	}
 }
 
 // forestSpecial is forest()'s forest_special(): the WIERD EVENT.
 func (g *Game) forestSpecial() {
 	var gems int64
 
+	if g.rip {
+		g.lrdrip("W1")
+	}
 	g.lln("`c`%                        ** WIERD EVENT **")
 	g.lln("`2-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 	g.lln("  `0You are heading into the forest, when you hear the voice of")
@@ -940,7 +1009,11 @@ func (g *Game) forestSpecial() {
 func (g *Game) forestAttackDragon() {
 	var ch string
 	dragonScreen := func() {
-		g.lrdfile("LAIRANS")
+		if g.rip {
+			g.lrdrip("2DRAGON")
+		} else {
+			g.lrdfile("LAIRANS")
+		}
 	}
 
 	if g.player.SeenDragon {
@@ -963,13 +1036,18 @@ func (g *Game) forestAttackDragon() {
 				break
 			}
 		}
-		g.sln(ch)
+		if !g.rip {
+			g.sln(ch)
+		}
 		switch ch {
 		case "?":
 			dragonScreen()
 		case "A":
 			g.fightDragon(false)
 		case "R":
+			if g.rip {
+				g.lrdrip("W1")
+			}
 			g.sln("")
 			g.foreground(2)
 			g.sln("  You decide it would be wise to depart from this wicked place.")
@@ -983,18 +1061,27 @@ func (g *Game) forestAttackDragon() {
 	}
 }
 
-// forestMenu is forest()'s menu().  The special argument is only false in
-// a RIP branch, so it is always true here.
-func (g *Game) forestMenu() {
-	if g.player.Weird {
+// forestMenu is forest()'s menu().  special defaults to true.
+func (g *Game) forestMenu(special ...bool) {
+	if (len(special) == 0 || special[0]) && g.player.Weird {
 		g.forestSpecial()
 	}
 	if !g.player.Expert {
-		g.lrdfile("FOREST")
+		if g.rip {
+			g.lrdrip("FOREST")
+		} else {
+			g.lrdfile("FOREST")
+		}
 		g.foreground(2)
 		g.sln("")
-		g.lln("  `2(`0L`2)ook for something to kill       (`0H`2)ealer's Hut")
-		g.lw("  `2(`0R`2)eturn to town                 ")
+		if g.rip {
+			g.lln("  `2(`0L`2)ook for something to kill")
+			g.lln("  (`0H`2)ealer's Hut")
+			g.lln("  `2(`0R`2)eturn to town")
+		} else {
+			g.lln("  `2(`0L`2)ook for something to kill       (`0H`2)ealer's Hut")
+			g.lw("  `2(`0R`2)eturn to town                 ")
+		}
 		if g.player.Horse {
 			g.lln("  `2(`0T`2)ake Horse To DarkCloak Tavern")
 		} else {
@@ -1007,14 +1094,22 @@ func (g *Game) forestMenu() {
 func (g *Game) forestPrompt() {
 	g.sln("")
 	g.lw("  `2HitPoints: (`0" + prettyInt(g.player.HP) + "`2 of `0" + prettyInt(g.player.HPMax) + "`2)")
+	if g.rip {
+		g.sln("")
+	}
 	g.lw("  Fights: `0" + prettyInt(g.player.ForestFights) + "`2 Gold: `0" + prettyInt(g.player.Gold))
+	if g.rip {
+		g.sln("")
+	}
 	g.lw("  `2Gems: `0" + prettyInt(g.player.Gem))
 	g.sln("")
-	g.lw("  `5The Forest")
-	g.foreground(2)
-	g.sw("   (L,H,R,")
-	if g.player.Horse {
-		g.sw("T,")
+	if !g.rip {
+		g.lw("  `5The Forest")
+		g.foreground(2)
+		g.sw("   (L,H,R,")
+		if g.player.Horse {
+			g.sw("T,")
+		}
+		g.sln("Q)  (? for menu)")
 	}
-	g.sln("Q)  (? for menu)")
 }
