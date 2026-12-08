@@ -10,8 +10,8 @@ github.com/lucasb-eyer/go-colorful v1.4.1 h1:1EO+WB73+EH8EVbzlrG3KLAfEypQWVHIBql
 github.com/lucasb-eyer/go-colorful v1.4.1/go.mod h1:R4dSotOR9KMtayYi1e77YzuveK+i7ruzyGqttikkLy0=
 github.com/mattn/go-runewidth v0.0.27 h1:Feg/Oou5zI/wnpgDF6omIU0OokC9GxLC/WRknhVlIR0=
 github.com/mattn/go-runewidth v0.0.27/go.mod h1:3qAiGCV4Koz/yuveO58qUefmUTRm8r0IGEXZ9jeHp/8=
-github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261208230508-78d68178219e h1:chtMBX5BFy0N4wXeSe6cBtRCFBtdK2sSQNIvBwL6GLY=
-github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261208230508-78d68178219e/go.mod h1:BB9kHYz7pNNWJkxigRVYAgEXDXfxD9ODjC+xihzuA94=
+github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261208233244-e8e4a2bc2888 h1:S5NGPJ1Vd21IYzWp9cuuAI15cLyufaSzhorunsYPI5I=
+github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261208233244-e8e4a2bc2888/go.mod h1:BB9kHYz7pNNWJkxigRVYAgEXDXfxD9ODjC+xihzuA94=
 golang.org/x/sys v0.49.0 h1:XbzkgYJHdqh/8m2Uu0W/dQv8nktxx4BFHp1M0gROTXA=
 golang.org/x/sys v0.49.0/go.mod h1:hNLxWAXmnKAxqDtdwIYC4bM9oQPEecfsnNMuSxOs3og=
 golang.org/x/term v0.47.0 h1:cpyOwQkr2Nzxe2p6KnrTG7Ei2wtzjsuSjhpXXepZ/BM=
