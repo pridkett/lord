@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/pridkett/doorgames-common/door"
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // ---- output ---------------------------------------------------------------
@@ -14,6 +15,10 @@ import (
 func (g *Game) sw(str string) {
 	if str == "" {
 		return
+	}
+	if scene := g.con.scene; scene != nil && scene.Window.Wrap && len(str) > g.con.Cols-scene.Window.Cursor.X && strings.HasPrefix(strings.TrimLeft(str, " "), "-=") && strings.Trim(str, " -=") == "" {
+		room := scene.Window.Size().X - scene.Window.Cursor.X
+		str = str[:min(len(str), max(0, room))]
 	}
 	if str == "\r\n" {
 		g.curcolnum = 1
@@ -27,9 +32,63 @@ func (g *Game) sw(str string) {
 // sln outputs a line and its CRLF, pausing at a full screen when morechk
 // is on.  *All* CRLFs are sent from here.
 func (g *Game) sln(str string) {
-	if str != "" {
-		g.sw(str)
+	g.sceneLine(str, false)
+	g.endLine()
+}
+
+// sceneLine lays out narrative lines before emitting their color changes.
+// Each printable CP437 byte occupies one cell.
+func (g *Game) sceneLine(str string, formatted bool) {
+	write := g.sw
+	width := func(s string) int { return len(s) }
+	if formatted {
+		write = func(s string) { g.lw(s) }
+		width = dispLen
 	}
+	scene := g.con.scene
+	if scene == nil || !scene.Window.Wrap || scene.Window.Size().X < 2 || strings.ContainsAny(str, "\r\n\t\b") {
+		write(str)
+		return
+	}
+	cols := scene.Window.Size().X
+	indent := ""
+	if strings.HasPrefix(str, "  ") && cols > 2 {
+		indent = "  "
+	}
+	for room := cols - scene.Window.Cursor.X; width(str) > room; room = cols {
+		// Keep explicit spacing on the line. Break only at a gap between words.
+		cut := -1
+		for i := 0; i < len(str); {
+			start := i
+			for i < len(str) && str[i] == ' ' {
+				i++
+			}
+			if start > 0 && i > start && i < len(str) {
+				if width(str[:start]) > room {
+					// A single word wider than the panel still uses the
+					// renderer's hard wrap. Resume normal layout after it.
+					if cut < 0 {
+						cut = start
+					}
+					break
+				}
+				cut = start
+			}
+			for i < len(str) && str[i] != ' ' {
+				i++
+			}
+		}
+		if cut < 0 {
+			break
+		}
+		write(str[:cut])
+		g.endLine()
+		str = indent + strings.TrimLeft(str[cut:], " ")
+	}
+	write(str)
+}
+
+func (g *Game) endLine() {
 	g.sw("\r\n")
 	g.curlinenum++
 	if g.morechk {
@@ -68,8 +127,12 @@ func (g *Game) background(col int) {
 
 // lln outputs a line with ` codes; ext enables the mail action codes.
 func (g *Game) lln(str string, ext ...bool) {
-	g.lw(str, ext...)
-	g.sln("")
+	if len(ext) > 0 && ext[0] {
+		g.lw(str, ext...)
+	} else {
+		g.sceneLine(str, true)
+	}
+	g.endLine()
 }
 
 // lw outputs text with LORD's ` colour and control codes.  With ext (mail
@@ -395,13 +458,21 @@ func (g *Game) secondsRemaining() int64 {
 }
 
 // getkey reads a key, turning control and high characters into '.'.
-func (g *Game) getkey() string {
+func (g *Game) getkey(promptChoices ...rip.Action) string {
 	g.curlinenum = 1
 	for {
 		k := g.inputEvent()
-		if g.con.scene != nil && len(g.kitty.Actions) > 0 && (k == door.KeyTab || k == door.KeyUp || k == door.KeyDown) {
-			g.chooseSceneAction(g.kitty.Actions)
-			continue
+		if g.con.scene != nil {
+			actions := g.kitty.Actions
+			if len(promptChoices) > 0 {
+				actions = promptChoices
+			}
+			// The W1 artwork sends a space for its Continue button. At a
+			// decision it opens the choices currently offered by the game.
+			if len(actions) > 0 && (k == door.KeyTab || k == door.KeyUp || k == door.KeyDown || (k == ' ' && len(promptChoices) > 0)) {
+				g.chooseSceneAction(actions)
+				continue
+			}
 		}
 		ch := keyName(k)
 		if len(ch) != 1 {
@@ -465,6 +536,18 @@ func (g *Game) moreNomail() {
 		g.lw("  `2<`0MORE`2>")
 	}
 	g.getkey()
+	g.dismissMore()
+	g.con.Attr = oa
+}
+
+// A RIP window with wrapping disabled cannot scroll. Once the player
+// acknowledges a page, start the next one inside the same artwork.
+func (g *Game) dismissMore() {
+	if scene := g.con.scene; scene != nil && !scene.Window.Bounds.Empty() && !scene.Window.Wrap {
+		g.sclrscr()
+		g.curcolnum = 1
+		return
+	}
 	if !g.Settings.UseFancyMore {
 		g.sln("")
 		g.curlinenum = 1
@@ -472,7 +555,6 @@ func (g *Game) moreNomail() {
 		g.con.Print("\r")
 		g.con.ClearEOL()
 	}
-	g.con.Attr = oa
 }
 
 // more saves the player, delivers mail, then shows a <MORE> prompt.
@@ -489,13 +571,7 @@ func (g *Game) more() {
 		g.lw("  `2<`0MORE`2>")
 	}
 	g.getkey()
-	if !g.Settings.UseFancyMore {
-		g.sln("")
-		g.curlinenum = 1
-	} else {
-		g.con.Print("\r")
-		g.con.ClearEOL()
-	}
+	g.dismissMore()
 	g.con.Attr = oa
 }
 
