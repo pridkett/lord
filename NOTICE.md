@@ -17,3 +17,6 @@ JavaScript that was ported, for reference.
 Technologies); the name and the original DOS game are owned by Metropolis
 Gameport.  The original Turbo Pascal source has never been released; this
 port is not derived from it.
+
+The embedded 8×8 CP437 font consists of the 2,048 glyph bytes from Linux
+v6.12’s console font, distributed under GPL-2.0. [Font source](https://github.com/torvalds/linux/blob/v6.12/lib/fonts/font_8x8.c)

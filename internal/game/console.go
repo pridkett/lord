@@ -8,20 +8,24 @@ import (
 
 	"github.com/charmbracelet/x/ansi"
 	"github.com/pridkett/doorgames-common/door"
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // Console is the part of dorkit's dk.console that lord.js uses: an ANSI
 // screen with a current CGA attribute, key input with named extended keys
 // ("KEY_UP", ...), and getstr line editing.
 type Console struct {
-	sess    *door.Session
-	Attr    int // dk.console.attr.value: CGA attribute (blink<<7 | bg<<4 | fg)
-	sent    int // attribute last sent to the terminal (-1: unknown)
-	Rows    int
-	Cols    int
-	textTop int // number of terminal rows reserved for Kitty art and controls
-	pending []door.Key
-	hangup  bool
+	sess         *door.Session
+	Attr         int // dk.console.attr.value: CGA attribute (blink<<7 | bg<<4 | fg)
+	sent         int // attribute last sent to the terminal (-1: unknown)
+	Rows         int
+	Cols         int
+	scene        *rip.Renderer
+	refreshScene func()
+	sceneDirty   bool
+	editing      bool
+	pending      []door.Key
+	hangup       bool
 }
 
 // NewConsole wraps a door session.
@@ -61,6 +65,13 @@ func (c *Console) Print(s string) {
 	if s == "" {
 		return
 	}
+	if c.scene != nil {
+		if !c.scene.Window.Bounds.Empty() {
+			c.scene.WriteText(s, c.Attr)
+			c.sceneDirty = true
+		}
+		return
+	}
 	c.syncAttr()
 	c.sess.Print(s)
 }
@@ -70,31 +81,44 @@ func (c *Console) Raw(s string) { c.sess.Print(s) }
 
 // Clear clears the screen in the current attribute and homes the cursor.
 func (c *Console) Clear() {
-	c.syncAttr()
-	if c.textTop > 0 {
-		c.GotoXY(0, 0)
-		c.Raw(ansi.EraseScreenBelow)
+	if c.scene != nil {
+		c.scene.ClearText(c.Attr, false)
+		c.sceneDirty = true
 		return
 	}
+	c.syncAttr()
 	c.Raw(ansi.EraseEntireScreen + ansi.CursorHomePosition)
 }
 
 // ClearEOL clears to the end of the line.
 func (c *Console) ClearEOL() {
+	if c.scene != nil {
+		c.scene.ClearText(c.Attr, true)
+		c.sceneDirty = true
+		return
+	}
 	c.syncAttr()
 	c.Raw(ansi.EraseLineRight)
 }
 
 // GotoXY moves the cursor to 0-based column x, row y.
 func (c *Console) GotoXY(x, y int) {
-	if c.textTop > 0 {
-		y = min(y, c.Rows-1)
+	if c.scene != nil {
+		c.scene.MoveCursor(x, y)
+		c.sceneDirty = c.sceneDirty || c.editing
+		return
 	}
-	c.Raw(ansi.CursorPosition(x+1, y+1+c.textTop))
+	c.Raw(ansi.CursorPosition(x+1, y+1))
 }
 
 // MoveX moves the cursor n columns right (left when negative).
 func (c *Console) MoveX(n int) {
+	if c.scene != nil {
+		p := c.scene.Window.Cursor
+		c.scene.MoveCursor(p.X+n, p.Y)
+		c.sceneDirty = c.sceneDirty || c.editing
+		return
+	}
 	switch {
 	case n > 0:
 		c.Raw(ansi.CursorForward(n))
@@ -104,7 +128,12 @@ func (c *Console) MoveX(n int) {
 }
 
 // Flush sends buffered output.
-func (c *Console) Flush() { _ = c.sess.Flush() }
+func (c *Console) Flush() {
+	if c.refreshScene != nil {
+		c.refreshScene()
+	}
+	_ = c.sess.Flush()
+}
 
 // keyName turns a decoded key into dorkit's key string.
 func keyName(k door.Key) string {
@@ -144,6 +173,9 @@ func keyName(k door.Key) string {
 // WaitKey reports whether a key arrives within ms milliseconds
 // (dk.console.waitkey).
 func (c *Console) WaitKey(ms int) bool {
+	if c.refreshScene != nil {
+		c.Flush()
+	}
 	if len(c.pending) > 0 || c.hangup {
 		return true
 	}
@@ -206,6 +238,10 @@ type GetStrOpts struct {
 
 // GetStr is dk.console.getstr: a line editor.
 func (c *Console) GetStr(o GetStrOpts) string {
+	if c.scene != nil {
+		c.editing, c.sceneDirty = true, true
+		defer func() { c.editing, c.sceneDirty = false, true }()
+	}
 	if o.Len == 0 {
 		o.Len = 80
 	}

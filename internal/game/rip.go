@@ -68,7 +68,7 @@ func (g *Game) lrdrip(fname string, update ...bool) {
 			end++
 		}
 		g.kitty.Draw(g.riplines[idx:end])
-		g.showKitty(fname)
+		g.showKitty()
 		g.curlinenum = 1
 		return
 	}
