@@ -233,6 +233,7 @@ func (g *Game) handleHit(atk int64, op *Player, pfight bool) {
 		g.battleKillBonus(op, pfight)
 	}
 	if op.HP > 0 {
+		g.playCue(hitCue)
 		g.enemyAttack(op, pfight)
 	}
 }
@@ -278,6 +279,7 @@ func (g *Game) doAttack(op *Player, pfight bool) string {
 		g.battleKillBonus(op, pfight)
 	}
 	if op.HP > 0 {
+		g.playCue(hitCue)
 		g.enemyAttack(op, pfight)
 	}
 	return ret

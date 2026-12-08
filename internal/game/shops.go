@@ -288,6 +288,7 @@ func (g *Game) kingArthursBuyWeapon() {
 		if p.Str > 32000 {
 			p.Str = 32000
 		}
+		g.playCue(purchaseCue)
 		g.sln("")
 		g.moreNomail()
 	}
@@ -490,6 +491,7 @@ func (g *Game) abdulsArmourBuyArmour() {
 			if p.Def > 32000 {
 				p.Def = 32000
 			}
+			g.playCue(purchaseCue)
 		}
 		g.sln("")
 		g.moreNomail()
