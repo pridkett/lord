@@ -975,6 +975,7 @@ func (g *Game) forestLookToKill() {
 			g.sln("Wow, you have a LOT of experience!")
 		}
 		g.sln("")
+		g.playCue(victoryCue)
 		g.more()
 		g.tournamentCheck()
 	}

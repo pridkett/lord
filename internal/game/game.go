@@ -133,6 +133,7 @@ func (g *Game) Run() (code int, err error) {
 		}
 		g.onExit()
 	}()
+	g.preloadCues()
 	g.start()
 	return 0, nil
 }
