@@ -88,8 +88,9 @@ lightbar menus as BRE and SRE. Use arrows, Enter, a mouse or a letter
 shortcut. Set `DOOR_UI=classic` to use the scrolling menus.
 
 When Renegade enables Kitty graphics, LORD renders the original RIP scenes
-as you enter each location. Type a shortcut directly, or press Tab for a
-lightbar of the scene's actions. To try a shell session on a terminal
+across the terminal. Prompts, typed input, warrior lists and daily news appear
+inside the original frames. Type a shortcut directly, or press Tab to open
+the action lightbar over the artwork. To try a shell session on a terminal
 with Kitty graphics support:
 
 ```sh

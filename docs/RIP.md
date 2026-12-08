@@ -25,12 +25,18 @@ composites layers in scene order. This preserves palette changes, image
 clipboard operations and scenes that update an earlier image. World and
 menu directory overrides use the existing game asset lookup.
 
-LORD transfers each scene as a chunked PNG with an image ID scoped to
-the door. The text window sits below the image. The fixed-coordinate
-shop lists and blackjack table use the full terminal. Button labels
-use a scaled bitmap font. Tab opens the scene's actions, including
-nested RIP choice lists, using the shared lightbar. The raster itself
-is a picture. Raw RIP, terminal file operations and SyncTERM cache
+LORD requests the full terminal grid for each Kitty placement. The PNG contains
+the original scene, live game text and a keyboard hint. RIP text-window
+commands set the font cell size, cursor origin, wrapping and scrolling for the
+game text. LORD redraws the image when text or selection changes, and checks
+the terminal size while waiting for input. The fixed-coordinate shop lists
+and blackjack table use the terminal text interface.
+
+The renderer uses an embedded CP437 bitmap font for labels and game text,
+including a substitute for the original BGI stroke fonts. Small lettering
+uses contrasting ink against the scene. Tab opens the action lightbar over
+the artwork. Use shortcuts, arrows and Enter, or click a row. Escape restores
+the scene. Raw RIP, terminal file operations and SyncTERM cache
 requests are confined to the native RIP path. See the [RIPscrip 1.54
 reference](https://files.mpoli.fi/pub/unpacked/software/programm/pascal/ddplus71.zip/_riplink.zip/ripscrip.doc)
 and the [Kitty graphics protocol](https://sw.kovidgoyal.net/kitty/graphics-protocol/).

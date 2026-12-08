@@ -92,7 +92,7 @@ func (g *Game) kingArthurs() {
 // kingArthursDisplayWeapons is king_arthurs' display_weapons().
 func (g *Game) kingArthursDisplayWeapons() {
 	// This screen places text at fixed rows across the full terminal.
-	if g.con.textTop > 0 {
+	if g.con.scene != nil {
 		g.closeKitty()
 	}
 	mc := g.morechk
@@ -376,7 +376,7 @@ func (g *Game) abdulsArmour() {
 // abdulsArmourDisplayArmour is abduls_armour's display_armour().
 func (g *Game) abdulsArmourDisplayArmour() {
 	// This screen places text at fixed rows across the full terminal.
-	if g.con.textTop > 0 {
+	if g.con.scene != nil {
 		g.closeKitty()
 	}
 	mc := g.morechk

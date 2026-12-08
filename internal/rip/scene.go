@@ -18,6 +18,7 @@ const (
 
 type Renderer struct {
 	*image.Paletted
+	Window                   TextWindow
 	Actions                  []Action
 	readIcon                 func(string) ([]byte, error)
 	icons                    map[string]*image.Paletted
@@ -40,10 +41,13 @@ func ega(n int) color.RGBA {
 }
 
 func (r *Renderer) reset() {
-	pal := make(color.Palette, 16)
+	pal := make(color.Palette, 16, 32)
 	for i, n := range []int{0, 1, 2, 3, 4, 5, 20, 7, 56, 57, 58, 59, 60, 61, 62, 63} {
 		pal[i] = ega(n)
 	}
+	pal = append(pal, textPalette...)
+	r.Window = TextWindow{}
+	r.setWindow("0000271610")
 	r.Paletted = image.NewPaletted(image.Rect(0, 0, Width, Height), pal)
 	r.pen, r.fill, r.thickness, r.size, r.pattern = 15, 0, 1, 1, 1
 	r.style = ""
@@ -117,9 +121,11 @@ func (r *Renderer) command(cmd string) {
 	switch cmd[0] {
 	case '*':
 		r.reset()
+	case 'w':
+		r.setWindow(a)
 	case 'Q':
 		if len(a) >= 32 {
-			for i := range r.Palette {
+			for i := range 16 {
 				r.Palette[i] = ega(a.n(2 * i))
 			}
 		}
@@ -172,9 +178,15 @@ func (r *Renderer) command(cmd string) {
 		r.bezier(a)
 	case 'Y':
 		r.size = max(1, min(5, a.n(4)))
+		// BGI's small stroke font at size five is used for every line of
+		// the inn menu. Use one bitmap cell for its compact lettering.
+		if a.n(0) == 2 {
+			r.size = 1
+		}
 	case '@':
 		if len(a) >= 4 {
-			r.text(a.pt(0), string(a[4:]), r.pen, r.size)
+			p := a.pt(0)
+			r.text(p, string(a[4:]), r.legible(r.pen, r.ColorIndexAt(p.X, p.Y)), r.size)
 		}
 	case '1':
 		if len(cmd) < 2 {

@@ -5,9 +5,6 @@ import (
 	"math"
 	"sort"
 	"strings"
-
-	"golang.org/x/image/font/basicfont"
-	"golang.org/x/image/math/fixed"
 )
 
 func abs(i int) int {
@@ -186,27 +183,10 @@ func (r *Renderer) bezier(a args) {
 // LORD uses horizontal BGI fonts. Scale a built-in bitmap face to the
 // available pixels so menu labels work without external DOS font files.
 func (r *Renderer) text(p image.Point, s string, ink byte, scale int) {
-	for _, ch := range s {
-		if p.X >= Width {
-			break
-		}
-		rect, mask, origin, _, ok := basicfont.Face7x13.Glyph(fixed.P(0, 11), ch)
-		if ok {
-			for y := 0; y < 8*scale; y++ {
-				for x := 0; x < 7*scale; x++ {
-					mx, my := x/scale, y*13/(8*scale)
-					pt := image.Pt(mx, my)
-					if pt.In(rect) {
-						q := origin.Add(pt.Sub(rect.Min))
-						_, _, _, alpha := mask.At(q.X, q.Y).RGBA()
-						if alpha > 0 {
-							r.SetColorIndex(p.X+x, p.Y+y, ink)
-						}
-					}
-				}
-			}
-		}
-		p.X += 8 * scale
+	cell := image.Pt(8*scale, 8*scale)
+	for i := 0; i < len(s) && p.X < Width; i++ {
+		r.glyph(p, cell, s[i], ink)
+		p.X += cell.X
 	}
 }
 
@@ -253,10 +233,12 @@ func (r *Renderer) button(a args) {
 		return
 	}
 	label := fields[1]
-	scale := min(r.size, max(1, b.Dx()/max(1, len(label)*8)))
+	scale := min(r.size, max(1, b.Dy()/8), max(1, b.Dx()/(len(label)*8)))
 	p := image.Pt((b.Min.X+b.Max.X-len(label)*8*scale)/2, (b.Min.Y+b.Max.Y-8*scale)/2)
-	if flags&32 != 0 {
+	surface := r.ColorIndexAt(p.X, p.Y)
+	ink := r.legible(byte(style.n(12)&15), surface)
+	if flags&32 != 0 && ink == byte(style.n(12)&15) {
 		r.text(p.Add(image.Pt(1, 1)), label, byte(style.n(14)&15), scale)
 	}
-	r.text(p, label, byte(style.n(12)&15), scale)
+	r.text(p, label, ink, scale)
 }

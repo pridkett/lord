@@ -5,7 +5,6 @@ go 1.26.5
 require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261207222101-f2fba411b4fd
-	golang.org/x/image v0.46.0
 )
 
 require (
