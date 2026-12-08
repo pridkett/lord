@@ -309,8 +309,9 @@ func (g *Game) singleVioletKiss() {
 		g.sln("  Your relationship with her is taking off!")
 		g.sln("")
 		g.lln("  `%You receive " + prettyInt(p.Level*10) + " experience!")
-		// BUG (lord.js): adds to player.ext, a property that doesn't
-		// exist, so the experience announced is never awarded.  Kept.
+		// DIFF: lord.js adds to player.ext, a property that doesn't
+		// exist, so the experience announced was never awarded.
+		p.Exp += p.Level * 10
 	} else {
 		g.lln("  `%You take her hand and kiss it!")
 		g.mswait(1500)

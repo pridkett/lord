@@ -6,9 +6,8 @@ import (
 	"strings"
 )
 
-// forestDarkhorseTavern is forest()'s darkhorse_tavern().  ch is forest()'s
-// `ch`, which chance() shares (see forestDarkhorseChance).
-func (g *Game) forestDarkhorseTavern(ch *string) {
+// forestDarkhorseTavern is forest()'s darkhorse_tavern().
+func (g *Game) forestDarkhorseTavern() {
 	var dch string
 	gamesPlayed := 0
 
@@ -66,7 +65,7 @@ func (g *Game) forestDarkhorseTavern(ch *string) {
 				menu()
 			}
 		case "T":
-			g.forestDarkhorseChance(ch)
+			g.forestDarkhorseChance()
 			if g.rip {
 				menu()
 			}
@@ -346,10 +345,10 @@ func (g *Game) forestDarkhorseGamble(gamesPlayed *int) {
 
 // forestDarkhorseChance is darkhorse_tavern()'s chance().
 //
-// BUG (lord.js): the loop tests forest()'s `ch`, not `ich`, and 'R' sets
-// that outer variable to 'Q'.  A second visit to Chance during the same
-// tavern stay therefore only takes a single command.  Kept.
-func (g *Game) forestDarkhorseChance(ch *string) {
+// DIFF: lord.js's loop tests forest()'s `ch`, not `ich`, and 'R' sets that
+// outer variable to 'Q', so a second visit to Chance during the same
+// tavern stay only took a single command.  The loop ends on 'R'.
+func (g *Game) forestDarkhorseChance() {
 	var ich string
 	var op *Player
 	var pl int64
@@ -542,12 +541,8 @@ func (g *Game) forestDarkhorseChance(ch *string) {
 			g.lln("  `0\"Here is what that would look like.\"")
 			g.lln("`2  `%" + line)
 			g.sln("")
-		} else {
-			if ich == "R" {
-				*ch = "Q"
-			}
 		}
-		if *ch == "Q" {
+		if ich == "R" {
 			break
 		}
 	}
@@ -624,9 +619,10 @@ func (g *Game) forestDarkhorseOldMan() {
 			l = cleanStr(g.consoleGetstr(GetStrOpts{Len: 70}))
 			if l != "" {
 				g.player.Des1 = l
-				// BUG (lord.js): sets player.des, which isn't a
+				// DIFF: lord.js sets player.des, which isn't a
 				// record field, instead of has_des, so the Old
-				// Man never repeats what you told him.  Kept.
+				// Man never repeated what you told him.
+				g.player.HasDes = true
 				g.lw(" `2-> `%")
 				l = cleanStr(g.consoleGetstr(GetStrOpts{Len: 70}))
 				g.player.Des2 = l

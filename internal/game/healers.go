@@ -145,9 +145,9 @@ func (g *Game) healersHealSome() {
 	g.sclrscr()
 	g.sln("")
 	g.sln("")
-	// BUG (lord.js): Probably meant !rip, as in heal_all(); RIP gets the
-	// header and ANSI doesn't.
-	if g.rip {
+	// DIFF: lord.js has `if (rip)` here, the reverse of heal_all(), so
+	// ANSI callers lost the header and RIP callers got it over the scene.
+	if !g.rip {
 		g.lln("  `%Healers`#")
 		g.lln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 	}

@@ -282,9 +282,9 @@ func (g *Game) forestOlivia() {
 	if g.player.OliviaCount == 10 || (g.player.OliviaCount != 25 && g.player.OliviaCount > 10 && g.random(7) == 1) {
 		g.player.OliviaCount += 1
 		if !g.Settings.CleanMode {
-			// BUG (lord.js): olivia_count was already incremented, so it is
-			// never 10 here and the first proposal is never shown.  Kept.
-			if g.player.OliviaCount == 10 {
+			// DIFF: lord.js tests for 10 after incrementing, so the first
+			// proposal was never shown.
+			if g.player.OliviaCount == 11 {
 				g.lln("  `0\"I'm through with the hints!  Do you want to mess around?\" `2she")
 				g.sln("  states bluntly.")
 				g.sln("")
@@ -522,10 +522,9 @@ func (g *Game) forestOlivia() {
 		} else {
 			g.lln("`2  You carefully wipe the dirt of Olivia's lips and kiss her.")
 		}
-		// BUG (lord.js): tests player.olivia_acount, which doesn't
-		// exist (undefined < 6 is false), so the kiss always works.
-		// Kept.
-		if false {
+		// DIFF: lord.js tests player.olivia_acount, which doesn't exist
+		// (undefined < 6 is false), so the kiss always worked.
+		if g.player.OliviaCount < 6 {
 			g.lln("  `0\"Don't touch me!\" `2Olivia screeches.")
 			g.sln("")
 		} else {
