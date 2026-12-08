@@ -3,6 +3,8 @@ package game
 import (
 	"os"
 	"strings"
+
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // forestFindLostGold is forest()'s find_lost_gold().
@@ -124,7 +126,13 @@ func (g *Game) forestRescueThePrincess() {
 	g.lln("  `2(`0I`2)gnore the " + lad)
 	g.sln("")
 	g.lw("  `2Well? [`%S`2] `8: `%")
-	ich = strings.ToUpper(g.getkey())
+	ich = strings.ToUpper(g.getkey(
+		rip.Action{Label: "Save " + him, Keys: "s"},
+		rip.Action{Label: "Ignore the " + lad, Keys: "i"},
+	))
+	if g.con.scene != nil && (ich == "\x1b" || ich == "Q") {
+		ich = "I"
+	}
 	if ich != "I" {
 		ich = "S"
 	}
@@ -145,15 +153,31 @@ func (g *Game) forestRescueThePrincess() {
 	g.lln("  `2(`0G`2)annon Keep")
 	g.lln("  `2(`0P`2)enyon Manor")
 	g.lln("  `2(`0D`2)ema's Lair")
+	const castleKeys = "CFGPD"
+	var destinations []rip.Action
+	if g.con.scene != nil {
+		for i, key := range castleKeys {
+			destinations = append(destinations, rip.Action{Label: castles[i+1], Keys: strings.ToLower(string(key))})
+		}
+		destinations = append(destinations, rip.Action{Label: "Return to the forest", Keys: "q"})
+		g.lln("  `2(`0Q`2)uit back to the forest")
+	}
 	g.sln("")
 	g.lw("  Where do we go now? `8: `%")
 	for {
-		ich = strings.ToUpper(g.getkey())
-		if strings.Contains("CFGPD", ich) {
+		ich = strings.ToUpper(g.getkey(destinations...))
+		if ich == "\r" && len(destinations) > 0 {
+			g.chooseSceneAction(destinations)
+			continue
+		}
+		if g.con.scene != nil && (ich == "Q" || ich == "\x1b") {
+			return
+		}
+		if strings.Contains(castleKeys, ich) {
 			break
 		}
 	}
-	castle = int64(strings.Index("CFGPD", ich) + 1)
+	castle = int64(strings.Index(castleKeys, ich) + 1)
 	g.sln(ich)
 	g.sln("")
 	g.lln("  `2You set your jaw resolutely and journey to `%" + castles[castle] + "`2.")
