@@ -301,8 +301,9 @@ func (g *Game) lwMailCode(str string) bool {
 		case 2:
 			p.SkillM = min(p.SkillM+1, 40)
 		case 3:
-			// BUG (lord.js): increments player.skillr, a property that
-			// doesn't exist, so a thief gains nothing.  Kept.
+			// DIFF: lord.js increments player.skillr, a property that
+			// doesn't exist, so a thief gained nothing.
+			p.SkillT = min(p.SkillT+1, 40)
 		}
 	default:
 		return false

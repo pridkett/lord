@@ -16,15 +16,16 @@ func (g *Game) tournamentOver() {
 	}
 
 	// winstats = ['exp','drag_kills','pvp_kills','level','laid']
-	// BUG (lord.js): 'pvp_kills' isn't a player property (it's `pvp`), so
-	// the player-kills stat compares undefined to undefined and falls
-	// through to the tie-breakers.  Kept.
+	// DIFF: 'pvp_kills' isn't a player property (it's `pvp`), so in
+	// lord.js the player-kills stat compared undefined to undefined.
 	sk := func(p *Player) (int64, bool) {
 		switch g.Tournament.WinStat {
 		case 0:
 			return p.Exp, true
 		case 1:
 			return p.DragKills, true
+		case 2:
+			return p.PvP, true
 		case 3:
 			return p.Level, true
 		case 4:
@@ -430,9 +431,11 @@ func (g *Game) dailyMaint() {
 							g.lln("  `2(`0" + pl.Name + " `2is raised from the dead)")
 							pl.Inn = false
 							pl.LastReincarnated = st.Days
-							// BUG (lord.js): tests state.res_days, which
-							// doesn't exist, so `gone` never increases.
-							// Kept.
+							// DIFF: lord.js tests state.res_days, which
+							// doesn't exist, so `gone` never increased.
+							if g.Settings.ResDays > 0 {
+								pl.Gone++
+							}
 							pl.Divorced = false
 							pl.Put()
 						}
@@ -514,11 +517,9 @@ func (g *Game) createLog(havelock bool) {
 			}
 			return
 		}
-	} else {
-		// BUG (lord.js): this drops the state lock, so the maintenance
-		// below runs without it.  Kept.
-		g.putState()
 	}
+	// DIFF: lord.js drops the state lock here when lognow.lrd is new, so
+	// the maintenance below ran unlocked; keep it until the putState below.
 	err := appendLines(f,
 		"`2  The Daily Happenings....",
 		"`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-",
@@ -539,19 +540,24 @@ func (g *Game) createLog(havelock bool) {
 
 // logLine is log_line(): add an entry to today's happenings.
 //
-// BUG (lord.js): when lognow.lrd doesn't exist, create_log(true) runs the
-// daily maintenance while this function holds the lognow.lrd mutex, and a
-// marriage event there calls log_line again, which waits for that mutex
-// and fails after 15 seconds.  Kept.
+// DIFF: when lognow.lrd doesn't exist, create_log(true) runs the daily
+// maintenance while this function holds the lognow.lrd mutex, and an event
+// there that calls log_line again waited for that mutex and failed after
+// 15 seconds.  A nested call reuses the lock.
 func (g *Game) logLine(text string) {
 	f := g.gamedir("lognow.lrd")
 
-	g.fmutex(f)
+	nested := g.mutexes[f+".lock"] != nil
+	if !nested {
+		g.fmutex(f)
+	}
 	if !fileExists(f) {
 		g.createLog(true)
 	}
 	if err := appendLines(f, text, "`.                                `2-`0=`2-`0=`2-`0=`2-"); err != nil {
 		g.fatalf("Unable to open %s", f)
 	}
-	g.rfmutex(f)
+	if !nested {
+		g.rfmutex(f)
+	}
 }

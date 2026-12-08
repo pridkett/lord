@@ -110,10 +110,9 @@ func (g *Game) forestDeathKnightLevel() {
 			return
 		}
 	} else {
-		// BUG (lord.js): compares the key with the number 1, which never
-		// matches, so beheading an innocent man is judged "WISELY" too.
-		// Kept.
-		if false {
+		// DIFF: lord.js compares the key with the number 1, which never
+		// matches, so beheading an innocent man was judged "WISELY" too.
+		if ich == "1" {
 			g.lln(" `4POORLY`0.\"")
 			g.sln("  \"This man did no crime.  He was the father of 6 children.  \"Was\"")
 			g.sln("   being the key word here.  Perhaps another time.\"")

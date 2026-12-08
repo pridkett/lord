@@ -71,7 +71,7 @@ func (g *Game) forest() {
 				g.sln("")
 				g.more()
 			} else {
-				g.forestLookToKill(&ch)
+				g.forestLookToKill()
 				if g.player.Dead {
 					over = true
 				}
@@ -92,7 +92,7 @@ func (g *Game) forest() {
 				g.sln("  chimney.")
 				g.sln("")
 				g.more()
-				g.forestDarkhorseTavern(&ch)
+				g.forestDarkhorseTavern()
 				g.sclrscr()
 				g.forestMenu()
 				break
@@ -359,8 +359,8 @@ func (g *Game) forestSaveForestGold(amt int64) {
 }
 
 // forestLookToKill is forest()'s look_to_kill(): a forest event or a
-// monster.  ch is forest()'s `ch` (see forestDarkhorseChance).
-func (g *Game) forestLookToKill(ch *string) {
+// monster.
+func (g *Game) forestLookToKill() {
 	var mnum int64
 	var ich string
 	var tmp int64
@@ -694,10 +694,10 @@ func (g *Game) forestLookToKill(ch *string) {
 				g.sw(".")
 				g.mswait(500)
 				g.sw(".")
-				// BUG (lord.js): tests player.has_horse, which doesn't
-				// exist, so the horse blessing is offered even to
-				// players who already own one.  Kept.
-				switch g.random(3 + 1) {
+				// DIFF: lord.js tests player.has_horse, which doesn't
+				// exist (the field is horse), so the horse blessing
+				// was offered even to players who already own one.
+				switch g.random(3 + pick(g.player.Horse, int64(0), 1)) {
 				case 0:
 					g.sw("a kiss from ")
 					if g.player.Sex == "M" {
@@ -896,7 +896,7 @@ func (g *Game) forestLookToKill(ch *string) {
 			g.sln("  chimney.")
 			g.sln("")
 			g.more()
-			g.forestDarkhorseTavern(ch)
+			g.forestDarkhorseTavern()
 		}
 		return
 	}

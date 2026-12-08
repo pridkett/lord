@@ -555,8 +555,9 @@ func (g *Game) wakeUp() {
 		g.moreNomail()
 	}
 	if p.Dead || p.HP < 1 {
-		// BUG (lord.js): sets player.online, which isn't a Player_Def
-		// field (on_now is), so only the put() has an effect.  Kept.
+		// DIFF: lord.js sets player.online, which isn't a Player_Def
+		// field; on_now is, as in the other death path of load_player.
+		p.OnNow = false
 		p.Put()
 		return
 	}
