@@ -9,6 +9,7 @@ import (
 
 // conjugalityList is conjugality_list(): who is married to whom.
 func (g *Game) conjugalityList() {
+	defer g.location(warriorFolio)()
 	some := false
 	l := 0
 	phrase := []string{"hitched with", "attached to", "in love with", "a love slave to",
@@ -56,6 +57,7 @@ func (g *Game) conjugalityList() {
 
 // showGameStats is show_game_stats().
 func (g *Game) showGameStats() {
+	defer g.location(warriorFolio)()
 	s := &g.Settings
 
 	g.getState(false)
@@ -152,6 +154,7 @@ func (g *Game) showGameStats() {
 
 // listPlayers is list_players(): the rankings with who is online.
 func (g *Game) listPlayers() {
+	defer g.location(warriorFolio)()
 	f := g.gamedir("temp" + itoa(g.player.Record))
 
 	if g.rip {
@@ -201,7 +204,7 @@ func (g *Game) mainDoQuit() bool {
 	} else {
 		g.lw("`2  Quit game?  [`0Y`2] : ")
 	}
-	ch := strings.ToUpper(g.getkey())
+	ch := strings.ToUpper(g.illustratedKey(command("Y", "Quit game"), command("N", "Keep playing")))
 	if ch != "N" {
 		ch = "Y"
 	}
@@ -215,7 +218,10 @@ func (g *Game) mainDoQuit() bool {
 
 // mainPrompt is main()'s prompt().
 func (g *Game) mainPrompt() {
-	if !g.rip {
+	if g.illustrated {
+		g.sln("")
+		g.commandPrompt()
+	} else if !g.rip {
 		g.sln("")
 		g.foreground(5)
 		g.sln("  The Town Square")
@@ -228,6 +234,7 @@ func (g *Game) mainPrompt() {
 
 // mainMenu is main()'s menu().
 func (g *Game) mainMenu() {
+	g.showLocation(townSquare)
 	p := g.player
 	if p.Bank < 0 {
 		p.Bank = 0
@@ -241,7 +248,7 @@ func (g *Game) mainMenu() {
 	if !p.Expert {
 		if g.rip {
 			g.lrdrip("MAIN")
-		} else if !g.lightbars() {
+		} else if !g.lightbars() && (!g.illustrated || g.customText) {
 			g.lrdfile("MAIN")
 		}
 	}
@@ -257,6 +264,10 @@ func (g *Game) mainOtherPlacesMenu() {
 
 // main is main(): the Town Square.
 func (g *Game) main() {
+	g.showLocation(townSquare)
+	if g.illustrated {
+		g.sclrscr()
+	}
 	quit := false
 	var ch string
 
@@ -271,11 +282,17 @@ func (g *Game) main() {
 	}
 
 	g.mainMenu()
+	if g.illustrated && !g.customText && !g.player.Expert {
+		g.lrdfile("MAIN")
+	}
 	for {
 		g.checkRip("MAIN")
 		g.foreground(5)
 		g.checkMail()
-		if g.lightbars() && !g.player.Expert {
+		if g.illustrated && !g.player.Expert {
+			g.mainPrompt()
+			ch = g.illustratedMenuKey(townChoices)
+		} else if g.lightbars() && !g.player.Expert {
 			menu := townChoices
 			menu.Subtitle = dispStr(g.player.Name)
 			menu.Footer = "HP " + prettyInt(g.player.HP) + "/" + prettyInt(g.player.HPMax) + "   Gold " + prettyInt(g.player.Gold) + "   Forest fights " + prettyInt(g.player.ForestFights)
@@ -304,7 +321,7 @@ func (g *Game) main() {
 			g.sln("")
 		case "?":
 			// DIFF: Couldn't see menu in expert mode before...
-			if g.player.Expert {
+			if g.player.Expert || g.illustrated && !g.customText {
 				g.lrdfile("MAIN")
 			}
 			g.mainMenu()

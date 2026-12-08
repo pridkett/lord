@@ -64,7 +64,10 @@ type Game struct {
 	online       *os.File // liveness lock (see liveness.go)
 	mutexes      map[string]*os.File
 
-	// RIPscrip (see rip.go).
+	// Illustrated Kitty and RIPscrip sessions.
+	illustrated          bool
+	illustratedAt        illustratedLocation
+	illustration         *rip.Illustration
 	kitty                *rip.Renderer
 	sceneCols, sceneRows int
 	actionMenu           *rip.ActionMenu
@@ -125,7 +128,7 @@ func (g *Game) Run() (code int, err error) {
 			code = 1
 			err = fmt.Errorf("%v\n%s", r, debug.Stack())
 		}
-		if g.kitty != nil && g.con.scene != nil {
+		if g.con != nil && g.con.scene != nil {
 			g.closeKitty()
 		}
 		g.onExit()

@@ -2,6 +2,8 @@ package game
 
 import (
 	"strings"
+
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // enemyAttack is enemy_attack(): the opponent strikes the player.
@@ -612,6 +614,9 @@ func (g *Game) useMysticalSkill(op *Player, pfight bool) {
 // battle is battle(): fight op until someone dies or the player runs.
 // It returns text for the victim's mail in a player fight (pfight).
 func (g *Game) battle(op *Player, pfight, cantRun bool) string {
+	if pfight {
+		defer g.location(forestFight)()
+	}
 	player := g.player
 	mail := ""
 
@@ -643,7 +648,7 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 			break
 		}
 		// NOTE: This prompt is being left non-normalized...
-		ch := strings.ToUpper(g.getkey())
+		ch := strings.ToUpper(g.illustratedKey(g.battleActions()...))
 		if ch == "\r" {
 			ch = "A"
 		}
@@ -724,6 +729,24 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 
 	player.RanAway = false
 	return mail
+}
+
+func (g *Game) battleActions() []rip.Action {
+	p := g.player
+	actions := []rip.Action{command("A", "Attack"), command("S", "View stats"), command("R", "Run")}
+	if p.FairyLore {
+		actions = append(actions, command("H", "Heal"))
+	}
+	if p.LevelW > 0 {
+		actions = append(actions, command("D", "Death Knight"))
+	}
+	if p.LevelM > 0 {
+		actions = append(actions, command("M", "Mystical skill"))
+	}
+	if p.LevelT > 0 {
+		actions = append(actions, command("T", "Thieving skill"))
+	}
+	return actions
 }
 
 // battleNoSkill is battle()'s answer when a skill has no use points left.

@@ -9,6 +9,7 @@ import (
 
 // turgons is turgons(): Turgon's Warrior Training.
 func (g *Game) turgons() {
+	defer g.location(trainingYard)()
 	var trainer *Player
 	var ch string
 	p := g.player
@@ -54,7 +55,7 @@ func (g *Game) turgons() {
 		}
 
 		g.commandPrompt()
-		ch = strings.ToUpper(g.getkey())
+		ch = strings.ToUpper(g.illustratedKey(command("Q", "Question"), command("A", "Challenge"), command("R", "Return"), command("V", "View master")))
 		if !g.rip {
 			g.sln(ch)
 		}

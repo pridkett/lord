@@ -10,6 +10,7 @@ import (
 
 // kingArthurs is king_arthurs(): the weapons shop.
 func (g *Game) kingArthurs() {
+	defer g.location(weaponsmith)()
 	over := false
 	var ch string
 	p := g.player
@@ -41,7 +42,7 @@ func (g *Game) kingArthurs() {
 	for {
 		prompt()
 		g.commandPrompt()
-		ch = strings.ToUpper(g.getkey())
+		ch = strings.ToUpper(g.illustratedKey(command("B", "Buy weapon"), command("S", "Sell weapon"), command("R", "Return"), command("L", "Price list"), command("Y", "Your stats")))
 		if !g.rip {
 			g.sln(ch)
 		}
@@ -92,7 +93,7 @@ func (g *Game) kingArthurs() {
 // kingArthursDisplayWeapons is king_arthurs' display_weapons().
 func (g *Game) kingArthursDisplayWeapons() {
 	// This screen places text at fixed rows across the full terminal.
-	if g.con.scene != nil {
+	if g.kitty != nil && g.con.scene != nil {
 		g.closeKitty()
 	}
 	mc := g.morechk
@@ -294,6 +295,7 @@ func (g *Game) kingArthursBuyWeapon() {
 
 // abdulsArmour is abduls_armour(): the armour shop.
 func (g *Game) abdulsArmour() {
+	defer g.location(armourer)()
 	over := false
 	var ch string
 	p := g.player
@@ -321,7 +323,7 @@ func (g *Game) abdulsArmour() {
 			g.lln("  `5Abduls Armour `8(B,S,Y,R)  (? for menu)")
 		}
 		g.commandPrompt()
-		ch = strings.ToUpper(g.getkey())
+		ch = strings.ToUpper(g.illustratedKey(command("B", "Buy armour"), command("S", "Sell armour"), command("R", "Return"), command("L", "Price list"), command("Y", "Your stats")))
 		if !g.rip {
 			g.sln(ch)
 		}
@@ -376,7 +378,7 @@ func (g *Game) abdulsArmour() {
 // abdulsArmourDisplayArmour is abduls_armour's display_armour().
 func (g *Game) abdulsArmourDisplayArmour() {
 	// This screen places text at fixed rows across the full terminal.
-	if g.con.scene != nil {
+	if g.kitty != nil && g.con.scene != nil {
 		g.closeKitty()
 	}
 	mc := g.morechk

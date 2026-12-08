@@ -41,7 +41,14 @@ func (g *Game) paintKitty() {
 	}
 	g.sceneCols, g.sceneRows = max(1, p.Cols), max(1, p.Rows)
 	g.con.Raw(ansi.CursorHomePosition)
-	if err := kitty.EncodeGraphics(g.sess, g.kitty.Display(g.actionMenu, g.con.editing), &kitty.Options{
+	var frame image.Image
+	if g.illustration != nil {
+		status, inventory, hp := g.illustratedStatus()
+		frame = g.illustration.Display(g.actionMenu, g.con.editing, status, inventory, hp)
+	} else {
+		frame = g.kitty.Display(g.actionMenu, g.con.editing)
+	}
+	if err := kitty.EncodeGraphics(g.sess, frame, &kitty.Options{
 		ID: sceneImageID, Action: kitty.TransmitAndPut, Format: kitty.PNG, Transmission: kitty.Direct,
 		Columns: g.sceneCols, Rows: g.sceneRows, Quiet: 2, Chunk: true, DoNotMoveCursor: true,
 	}); err != nil {
@@ -51,12 +58,13 @@ func (g *Game) paintKitty() {
 }
 
 func (g *Game) closeKitty() {
+	g.con.scene.ClearActions()
+	g.illustration = nil
 	g.con.scene, g.con.refreshScene, g.con.sceneMouse = nil, nil, nil
-	g.con.Raw(deleteScene + "\x1b[?1000l\x1b[?1006l\x1b[?25h\x1b[0m" + ansi.EraseEntireScreen + ansi.CursorHomePosition)
+	g.con.Raw(deleteScene + "\x1b[?1003l\x1b[?1000l\x1b[?1006l\x1b[?25h\x1b[0m" + ansi.EraseEntireScreen + ansi.CursorHomePosition)
 	p := g.sess.ScreenProfile()
 	g.con.Rows, g.con.Cols = p.Rows, p.Cols
 	g.con.sent = -1
-	g.kitty.ClearActions()
 	g.lastrip = ""
 	g.con.Flush()
 }
@@ -67,7 +75,11 @@ func (g *Game) scenePoint(x, y int) image.Point {
 	if x < 1 || y < 1 || x > g.sceneCols || y > g.sceneRows {
 		return image.Pt(-1, -1)
 	}
-	return image.Pt((2*x-1)*rip.Width/(2*g.sceneCols), (2*y-1)*rip.DisplayHeight/(2*g.sceneRows))
+	height := rip.DisplayHeight
+	if g.illustration != nil {
+		height = rip.IllustratedHeight
+	}
+	return image.Pt((2*x-1)*rip.Width/(2*g.sceneCols), (2*y-1)*height/(2*g.sceneRows))
 }
 
 // The open lightbar handles its own pointer events. Outside it, the
@@ -99,9 +111,13 @@ func (g *Game) queueAction(action rip.Action) {
 func (g *Game) chooseSceneAction(actions []rip.Action) {
 	menu := &rip.ActionMenu{Choices: actions}
 	g.actionMenu = menu
-	g.con.Raw("\x1b[?1003h")
+	if g.illustration == nil {
+		g.con.Raw("\x1b[?1003h")
+	}
 	defer func() {
-		g.con.Raw("\x1b[?1003l\x1b[?1000h")
+		if g.illustration == nil {
+			g.con.Raw("\x1b[?1003l\x1b[?1000h")
+		}
 		g.actionMenu = nil
 		g.con.sceneDirty = true
 	}()

@@ -7,6 +7,7 @@ import (
 
 // yeOldBank is ye_old_bank(): Ye Olde Bank.
 func (g *Game) yeOldBank() {
+	defer g.location(bankVault)()
 	var ch string
 	var amt int64
 	var to int64
@@ -48,7 +49,7 @@ func (g *Game) yeOldBank() {
 	prompt()
 	for {
 		g.commandPrompt()
-		ch = strings.ToUpper(g.getkey())
+		ch = strings.ToUpper(g.illustratedKey(command("D", "Deposit"), command("W", "Withdraw"), command("R", "Return"), command("T", "Transfer")))
 		if !g.rip {
 			g.sln(ch)
 		}

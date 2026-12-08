@@ -304,11 +304,22 @@ var ripVersion = regexp.MustCompile(`RIPSCRIP[0-9]{6}`)
 // request makes any terminal answer, so a non-RIP one ends the wait at
 // once.
 func (g *Game) detectRip() {
+	mode := graphicsPreference()
+	if mode == "ansi" {
+		return
+	}
 	if g.Ctx.KittyGraphics {
 		if profile := g.sess.ScreenProfile(); screen.Available(g.sess) && profile.Rows >= 12 {
-			g.kitty = rip.New(g.iconBytes)
-			g.rip = true
+			if mode == "rip" {
+				g.kitty = rip.New(g.iconBytes)
+				g.rip = true
+			} else {
+				g.illustrated = true
+			}
 		}
+		return
+	}
+	if mode == "illustrated" || os.Getenv("RENEGADE_LORD_GRAPHICS") != "" {
 		return
 	}
 	g.con.Print("\x1b[!\x1b[6n")

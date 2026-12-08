@@ -4,6 +4,7 @@ import "strings"
 
 // healers is healers(): the Healers' hut.
 func (g *Game) healers() {
+	defer g.location(healersHut)()
 	var ch string
 	p := g.player
 
@@ -55,7 +56,7 @@ func (g *Game) healers() {
 			g.lln("  `5The Healers`2   (H,C,R)  (`0? for menu`2)")
 		}
 		g.commandPrompt()
-		ch = strings.ToUpper(g.getkey())
+		ch = strings.ToUpper(g.illustratedKey(command("H", "Heal all"), command("C", "Heal some"), command("R", "Return")))
 		if !g.rip {
 			g.sln(ch)
 		}
