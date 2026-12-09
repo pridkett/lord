@@ -46,31 +46,41 @@ func (g *Game) announce() bool {
 // Violet.
 func (g *Game) singleViolet() {
 	p := g.player
-	g.sln("")
-	if g.rip {
-		g.lrdrip("VIOLET")
+	illustrated := g.illustratedLayout()
+	portrait := violetGreeting(p.Cha)
+	drawClassic := func() {
+		g.sln("")
+		if g.rip {
+			g.lrdrip("VIOLET")
+		} else {
+			g.lrdfile("VIOLET")
+		}
+	}
+	if illustrated {
+		defer g.location(portrait.location)()
+		defer g.sclrscr()
 	} else {
-		g.lrdfile("VIOLET")
+		drawClassic()
 	}
 	for {
-		g.sln("")
-		g.lw("  `0`2Your choice?  (`0? for menu`2) : ")
-		ch := strings.ToUpper(g.getkey())
-		if ch == "\r" {
-			ch = "R"
+		var ch string
+		if illustrated {
+			ch = g.illustratedRoomMenu(g.violetMenu(portrait.cue), "R")
+		} else {
+			g.sln("")
+			g.lw("  `0`2Your choice?  (`0? for menu`2) : ")
+			ch = strings.ToUpper(g.getkey())
+			if ch == "\r" {
+				ch = "R"
+			}
+			if !g.rip {
+				g.sln(ch)
+			}
+			g.sln("")
 		}
-		if !g.rip {
-			g.sln(ch)
-		}
-		g.sln("")
 		switch ch {
 		case "?":
-			g.sln("")
-			if g.rip {
-				g.lrdrip("VIOLET")
-			} else {
-				g.lrdfile("VIOLET")
-			}
+			drawClassic()
 		case "N", "R", "Q":
 			return
 		case "K":
@@ -136,6 +146,7 @@ func (g *Game) singleVioletMarry() {
 	g.getState(true)
 	if g.state.MarriedToViolet != -1 && g.state.MarriedToViolet != int64(p.Record) {
 		g.putState()
+		g.violetReaction(false)
 		mop := g.playerGet(g.state.MarriedToViolet)
 		g.lln("`c                        `%** THE BLESSED DAY ARRIVES **`0")
 		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
@@ -149,6 +160,7 @@ func (g *Game) singleVioletMarry() {
 	}
 	g.state.MarriedToViolet = int64(p.Record)
 	g.putState()
+	g.violetReaction(true)
 	g.lln("`c                        `%** THE BLESSED DAY ARRIVES **`0")
 	g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 	g.lln("  `2Violet agrees to marry you!")
@@ -175,6 +187,9 @@ func (g *Game) singleVioletMarriage() {
 	if p.Divorced {
 		g.sln("  Since you've just gotten out of a serious relationship, you feel")
 		g.sln("  it'd be moving to quickly to get married again.")
+		if g.illustratedLayout() {
+			g.moreNomail()
+		}
 		return
 	}
 	if g.rip {
@@ -216,7 +231,11 @@ func (g *Game) singleVioletMarriage() {
 	}
 
 	if p.Cha < 100 {
+		g.violetReaction(false)
 		g.singleVioletNo()
+		if g.illustratedLayout() {
+			return
+		}
 	} else {
 		g.singleVioletMarry()
 	}
@@ -232,6 +251,7 @@ func (g *Game) singleVioletCarry() {
 	g.sln("")
 	p.SeenViolet = true
 	if p.MarriedTo > -1 {
+		g.violetReaction(false)
 		g.sln("")
 		g.lln("  `#Violet `0is appalled that you would even suggest such")
 		g.sln("  a thing!")
@@ -240,6 +260,7 @@ func (g *Game) singleVioletCarry() {
 		g.logLine("`#  Violet `2calls `0" + p.Name + " `2a `)" + pick(g.random(2) != 0, "dirty old man", "bastard") + "`2!")
 	} else if p.Cha > 32 {
 		if g.random(3) == 1 {
+			g.violetReaction(true)
 			g.lln("  `0She smiles invitingly...  ")
 			g.mswait(1500)
 			g.sln("")
@@ -253,6 +274,7 @@ func (g *Game) singleVioletCarry() {
 			p.Laid++
 			g.tournamentCheck()
 		} else {
+			g.violetReaction(false)
 			switch g.random(4) {
 			case 0:
 				g.sln("  She tells you she has a headache!")
@@ -269,6 +291,7 @@ func (g *Game) singleVioletCarry() {
 			}
 		}
 	} else {
+		g.violetReaction(false)
 		g.sln("")
 		g.foreground(4)
 		g.sln("  She jumps off the bed screaming at you!  She savagely kicks you in the")
@@ -289,7 +312,8 @@ func (g *Game) singleVioletWink() {
 	g.sln("")
 	g.lln("  `%You wink at Violet seductively..")
 	g.mswait(1500)
-	if p.Cha >= 1 {
+	g.violetReaction(p.Cha >= violetWinkCharm)
+	if p.Cha >= violetWinkCharm {
 		p.Exp += p.Level * 5
 		g.lln("  `2She blushes and smiles!!")
 		g.sln("  You are making progress with her!")
@@ -310,6 +334,7 @@ func (g *Game) singleVioletKiss() {
 	if p.Cha >= 2 {
 		g.lln("  `%You take Violet's hand and kiss it!")
 		g.mswait(1500)
+		g.violetReaction(true)
 		g.lln("  `2She pulls her hand away and laughs merrily!!")
 		g.sln("  Your relationship with her is taking off!")
 		g.sln("")
@@ -320,6 +345,7 @@ func (g *Game) singleVioletKiss() {
 	} else {
 		g.lln("  `%You take her hand and kiss it!")
 		g.mswait(1500)
+		g.violetReaction(false)
 		g.lln("  `2She pulls her hand away and slaps your face!")
 		g.sln("  The entire bar laughs at your misfortune!!")
 		g.sln("")
@@ -338,6 +364,7 @@ func (g *Game) singleVioletPeck() {
 	g.lln("  `%You attempt to meekly kiss her on the lips, but...")
 	g.mswait(1500)
 	p.SeenViolet = true
+	g.violetReaction(p.Cha >= 4)
 	if p.Cha >= 4 {
 		p.Exp += p.Level * 20
 		g.lln("  `2She pulls you into a rough embrace, and kisses you")
@@ -364,7 +391,8 @@ func (g *Game) singleVioletSit() {
 	g.lln("  `%You grab her and throw her on your lap...")
 	g.mswait(1500)
 	p.SeenViolet = true
-	if p.Cha >= 8 {
+	g.violetReaction(p.Cha >= violetLapCharm)
+	if p.Cha >= violetLapCharm {
 		g.lln("  `2She laughs and hugs you around the neck!!")
 		g.sln("  You cherish her warmth!!")
 		g.sln("")
@@ -391,6 +419,7 @@ func (g *Game) singleVioletGrab() {
 	g.lln("  `%You palm her shapely cheeks...`2")
 	g.mswait(1500)
 	p.SeenViolet = true
+	g.violetReaction(p.Cha >= 16)
 	if p.Cha >= 16 {
 		p.Exp += p.Level * 40
 		g.sln("  She doesn't object!  ")
@@ -477,10 +506,17 @@ func (g *Game) flirtWithViolet() bool {
 		if g.rip {
 			g.lrdrip("BUSY", false)
 		} else {
+			if g.illustratedLayout() {
+				defer g.location(violetGuarded.location)()
+				defer g.sclrscr()
+			}
 			g.sln("")
 			g.sln("")
 			g.sln("  You feel you had better not go too fast, maybe tomorrow.")
 			g.sln("")
+			if g.illustratedLayout() {
+				g.moreNomail()
+			}
 		}
 		return false
 	}
