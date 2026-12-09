@@ -59,6 +59,7 @@ func (g *Game) singleViolet() {
 	}
 	for {
 		var ch string
+		g.sess.ConsolePrompt("violet")
 		if illustrated {
 			ch = g.illustratedRoomMenu(g.violetMenu(portrait.cue), "R")
 		} else {
@@ -590,6 +591,7 @@ func (g *Game) redDragonInn() {
 		}
 		g.foreground(5)
 		var ch string
+		g.sess.ConsolePrompt("red_dragon_inn")
 		switch {
 		case fixedANSI:
 			ch = g.menuKey(g.innMenu(), "R")

@@ -40,6 +40,12 @@ func run(args []string) int {
 		return 0
 	}
 	switch o.cmd {
+	case "mcp":
+		if err := serveMCP(dir, o); err != nil {
+			fmt.Fprintln(os.Stderr, "lord:", err)
+			return 1
+		}
+		return 0
 	case "init":
 		return initWorld(dir)
 	case "reset":
