@@ -67,11 +67,10 @@ var townChoices = screen.Menu{Title: "The Town Square", Theme: screen.Amber, Def
 	{Key: 'O', Label: "Other places"},
 	{Key: '1', Label: "Game statistics"},
 	{Key: 'X', Label: "Toggle expert mode"},
+	{Key: '4', Label: "Time left"},
 	{Key: 'Q', Label: "Quit to the fields"},
 	{Key: '?', Hidden: true},
 	{Key: '2', Hidden: true},
-	{Key: '3', Hidden: true},
-	{Key: '4', Hidden: true},
 	{Key: ' ', Hidden: true},
 }}
 

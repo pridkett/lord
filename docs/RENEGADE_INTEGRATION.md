@@ -98,3 +98,15 @@ Denied callers see `LOCKOUT.TXT` from the same realm if it exists. A missing
 or empty `LOCKOUT.DAT` permits normal login.
 
 [lord407]: https://bbsfiles.retropc.se/filegate/cam/lordfile/lord407.zip
+
+### Town Square terminal keys
+
+Press `4` in the Town Square to see the active door session's remaining time
+in minutes and seconds. The shared menu also lists **Time left**. Sessions
+with no host time limit show **unlimited**.
+
+The [LORD 4.07 manual][lord407] describes ASCII, ANSI and RIP as distinct
+display modes. The bundled Synchronet port left key `3` as an unfinished
+ANSI command. The Go edition retires that key. Choose the graphics mode at
+launch with `RENEGADE_LORD_GRAPHICS` or the BBS door settings. The time display
+works with the chosen graphics mode.

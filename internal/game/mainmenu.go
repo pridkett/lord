@@ -1,8 +1,10 @@
 package game
 
 import (
+	"fmt"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/pridkett/doorgames-common/screen"
 )
@@ -227,7 +229,7 @@ func (g *Game) mainPrompt() {
 		g.sln("  The Town Square")
 		g.foreground(8)
 		g.sln("  (? for menu)")
-		g.sln("  (F,S,K,A,H,V,I,T,Y,L,W,D,C,O,X,M,P,Q)")
+		g.sln("  (F,S,K,A,H,V,I,T,Y,L,W,D,C,O,X,M,P,4,Q)")
 		g.commandPrompt()
 	}
 }
@@ -460,10 +462,8 @@ func (g *Game) main() {
 			if g.rip {
 				g.mainMenu()
 			}
-		case "3": // TODO (ansi)
-			g.sln("")
-		case "4": // TODO (time left)
-			g.sln("")
+		case "4":
+			g.showSessionTime()
 		case "X":
 			if g.rip {
 				g.player.Expert = false
@@ -499,5 +499,19 @@ func (g *Game) main() {
 		if quit {
 			break
 		}
+	}
+}
+
+// showSessionTime reads the current deadline, including host time adjustments.
+func (g *Game) showSessionTime() {
+	g.sln("")
+	if g.sess.Ctx.SecondsLeft <= 0 {
+		g.sln("  Time left: unlimited")
+	} else {
+		seconds := int(max(0, g.sess.TimeLeft()).Round(time.Second) / time.Second)
+		g.sln(fmt.Sprintf("  Time left: %d:%02d", seconds/60, seconds%60))
+	}
+	if g.fixedRoomMenu() {
+		g.moreNomail()
 	}
 }
