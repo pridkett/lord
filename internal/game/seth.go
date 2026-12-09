@@ -7,23 +7,37 @@ import "strings"
 func (g *Game) singleSeth() {
 	p := g.player
 	done := false
+	illustrated := g.illustratedLayout()
 
 	if p.SeenViolet {
 		g.sln("  The Bard seems occupied...Maybe tomorrow...")
 		g.sln("")
+		if illustrated {
+			g.moreNomail()
+		}
 		return
 	}
-	g.sln("")
-	g.lrdfile("SETH")
+	portrait := charmGreeting(p.Cha, sethGuarded, sethAmused, sethWarm)
+	if illustrated {
+		defer g.location(portrait.location)()
+	} else {
+		g.sln("")
+		g.lrdfile("SETH")
+	}
 	for {
-		g.sln("")
-		g.lw("  `0`2Your choice?  (`0? for menu`2) : ")
-		ch := strings.ToUpper(g.getkey())
-		if ch == "\r" {
-			ch = "R"
+		var ch string
+		if illustrated {
+			ch = g.illustratedRoomMenu(g.sethFlirtMenu(portrait.cue), "R")
+		} else {
+			g.sln("")
+			g.lw("  `0`2Your choice?  (`0? for menu`2) : ")
+			ch = strings.ToUpper(g.getkey())
+			if ch == "\r" {
+				ch = "R"
+			}
+			g.sln(ch)
+			g.sln("")
 		}
-		g.sln(ch)
-		g.sln("")
 		switch ch {
 		case "N", "R", "Q":
 			done = true
@@ -54,6 +68,9 @@ func (g *Game) singleSeth() {
 			if p.Divorced {
 				g.sln("  Since you've just gotten out of a serious relationship, you feel")
 				g.sln("  it'd be moving to quickly to get married again.")
+				if illustrated {
+					g.moreNomail()
+				}
 			} else if p.MarriedTo > -1 {
 				op := g.playerGet(p.MarriedTo)
 				g.sln("")
@@ -87,6 +104,7 @@ func (g *Game) singleSethSeduce() {
 	g.mswait(2000)
 	p.SeenViolet = true
 	if p.MarriedTo > -1 {
+		g.sethReaction(false)
 		g.sln("")
 		g.foreground(10)
 		g.sln("  Seth Able is appalled that you would even suggest such")
@@ -94,10 +112,15 @@ func (g *Game) singleSethSeduce() {
 		g.sln("")
 		g.sln("  He calls you a filthy harlot!")
 		g.logLine("`%  Seth Able `2calls `0" + p.Name + " `2a `)" + insults[g.random(int64(len(insults)))] + "`2!")
+		if g.illustratedLayout() {
+			g.moreNomail()
+		}
 		return
 	}
 	if p.Cha >= 32 {
-		switch g.random(4) {
+		outcome := g.random(4)
+		g.sethReaction(outcome == 2)
+		switch outcome {
 		case 2:
 			g.sln("  He smiles invitingly...  ")
 			g.mswait(4000)
@@ -123,6 +146,7 @@ func (g *Game) singleSethSeduce() {
 			g.sln("  You saunter around the bar disappointed.")
 		}
 	} else {
+		g.sethReaction(false)
 		g.sln("")
 		g.foreground(2)
 		g.sln("  He shoves you away harshly!")
@@ -142,11 +166,12 @@ func (g *Game) singleSethSeduce() {
 func (g *Game) singleSethWink() {
 	p := g.player
 	p.SeenViolet = true
-	if p.Cha >= 1 {
+	if p.Cha >= winkCharm {
 		g.sln("")
 		g.foreground(15)
 		g.sln("  You wink at Seth Able seductively..")
 		g.mswait(5000)
+		g.sethReaction(true)
 		g.foreground(2)
 		g.sln("  He blushes and smiles!!")
 		g.sln("  You are making progress with him!")
@@ -159,6 +184,7 @@ func (g *Game) singleSethWink() {
 		g.foreground(15)
 		g.sln("  You wink at Seth Able seductively..")
 		g.mswait(5000)
+		g.sethReaction(false)
 		g.foreground(4)
 		g.sln("  He looks the other way!")
 		g.sln("  You nearly die of embarrassment!")
@@ -174,6 +200,7 @@ func (g *Game) singleSethFlutter() {
 	g.sln("  You turn to Seth Able and flutter your eyelashes violently..")
 	g.mswait(5000)
 	g.foreground(2)
+	g.sethReaction(p.Cha >= 2)
 	if p.Cha >= 2 {
 		g.sln("  He smiles broadly and winks back!")
 		g.sln("  Your relationship with him is taking off!")
@@ -204,6 +231,7 @@ func (g *Game) singleSethHanky() {
 	g.mswait(5000)
 	p.SeenViolet = true
 	g.foreground(2)
+	g.sethReaction(p.Cha >= 4)
 	if p.Cha >= 4 {
 		g.sln("  Seth sees it, picks it up and offers it to you!")
 		g.sln("  He smiles hugely!  You are elated!")
@@ -234,7 +262,8 @@ func (g *Game) singleSethDrink() {
 	g.mswait(5000)
 	p.SeenViolet = true
 	g.foreground(2)
-	if p.Cha >= 8 {
+	g.sethReaction(p.Cha >= familiarFlirtCharm)
+	if p.Cha >= familiarFlirtCharm {
 		g.sln("  He buys you the most expensive drink in the house, and gives")
 		g.sln("  you a hug!  You cherish his warmth!")
 		g.sln("")
@@ -264,6 +293,7 @@ func (g *Game) singleSethKiss() {
 	g.foreground(2)
 	g.mswait(5000)
 	p.SeenViolet = true
+	g.sethReaction(p.Cha >= 16)
 	if p.Cha >= 16 {
 		g.sln("  He doesn't object!  He kisses you back! ")
 		g.sln("  You become over excited and force yourself away!")
@@ -291,6 +321,7 @@ func (g *Game) singleSethKiss() {
 func (g *Game) singleSethMarriage() {
 	p := g.player
 	p.SeenViolet = true
+	g.sethReaction(p.Cha >= 120)
 	switch {
 	case p.Cha < 10:
 		g.sln("")
@@ -424,6 +455,7 @@ func (g *Game) singleSethMarriage() {
 			g.tournamentCheck()
 		} else {
 			g.putState()
+			g.sethReaction(false)
 			mop := g.playerGet(g.state.MarriedToSeth)
 			if p.Laid > 0 {
 				g.sln("  Wearing a slightly off-white dress you walk demurely to the aisle.")
@@ -600,6 +632,7 @@ func (g *Game) bardSongForestFights(n int64, msg string) {
 func (g *Game) talkToBard() {
 	p := g.player
 	done := false
+	illustrated := g.illustratedLayout()
 
 	menu := func() {
 		if g.rip {
@@ -610,20 +643,32 @@ func (g *Game) talkToBard() {
 	}
 
 	g.getState(false)
-	menu()
+	if illustrated {
+		defer g.location(g.sethGreeting().location)()
+		defer g.sclrscr()
+	} else {
+		menu()
+	}
 	for !done {
-		if !g.rip {
-			g.sln("")
-			if g.state.MarriedToSeth == int64(p.Record) {
-				g.lln("  `2Seth Able looks at you lovingly. (`0? for menu`2)")
-			} else {
-				g.lln("  `2Seth Able looks at you expectantly.  (`0? for menu`2)")
+		var ch string
+		if illustrated {
+			portrait := g.sethGreeting()
+			g.showLocation(portrait.location)
+			ch = g.illustratedRoomMenu(g.bardMenu(portrait.cue), "R")
+		} else {
+			if !g.rip {
+				g.sln("")
+				if g.state.MarriedToSeth == int64(p.Record) {
+					g.lln("  `2Seth Able looks at you lovingly. (`0? for menu`2)")
+				} else {
+					g.lln("  `2Seth Able looks at you expectantly.  (`0? for menu`2)")
+				}
 			}
-		}
-		g.commandPrompt()
-		ch := strings.ToUpper(g.getkey())
-		if !g.rip {
-			g.sln(ch)
+			g.commandPrompt()
+			ch = strings.ToUpper(g.getkey())
+			if !g.rip {
+				g.sln(ch)
+			}
 		}
 		switch ch {
 		case "?":
@@ -632,10 +677,16 @@ func (g *Game) talkToBard() {
 			done = true
 		case "A":
 			g.bardSong()
+			if illustrated {
+				g.moreNomail()
+			}
 		case "F":
 			if p.Sex == "M" {
 				g.sln("")
 				g.sln("  You would rather flirt with Violet.")
+				if illustrated {
+					g.moreNomail()
+				}
 				break
 			}
 			g.getState(false)
@@ -665,6 +716,9 @@ func (g *Game) talkToBard() {
 							g.lln("  `0\"Later, honey!\" `2Seth winks hugely at you.")
 						}
 					}
+					if illustrated {
+						g.moreNomail()
+					}
 				} else {
 					g.talkToBardMarried()
 				}
@@ -691,6 +745,9 @@ func (g *Game) talkToBardMarried() {
 			g.sln("  You are too shamed to even think")
 			g.sln("  such a thought.")
 		}
+		if g.illustratedLayout() {
+			g.moreNomail()
+		}
 		return
 	}
 	g.sln("  You are about to give Seth your best, when")
@@ -712,6 +769,7 @@ func (g *Game) talkToBardMarried() {
 	g.sln("")
 	g.moreNomail()
 	p.SeenViolet = true
+	g.sethReaction(p.Cha > op.Cha)
 	if p.Cha > op.Cha {
 		g.lln("`2  Seth looks at you hungrily.")
 		g.sln("")
@@ -740,5 +798,8 @@ func (g *Game) talkToBardMarried() {
 		g.sln("  charm to be considered female!\"")
 		g.sln("")
 		g.logLine("  `%Seth Able`2 called `0" + p.Name + " `2a silly wench!")
+	}
+	if g.illustratedLayout() {
+		g.moreNomail()
 	}
 }

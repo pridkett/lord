@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math/rand/v2"
 	"testing"
 
 	"github.com/pridkett/doorgames-common/screen"
@@ -32,13 +33,13 @@ func TestIllustratedVioletFromInn(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
 		charm    int64
-		greeting violetPortrait
-		reaction violetPortrait
+		greeting innPortrait
+		reaction illustratedLocation
 		exp      int64
 	}{
-		{"guarded", 0, violetGuarded, violetGuarded, 0},
-		{"amused", 1, violetAmused, violetWarm, 5},
-		{"warm", 8, violetWarm, violetWarm, 5},
+		{"guarded", 0, violetGuarded, violetDismissive, 0},
+		{"amused", 1, violetAmused, violetDelighted, 5},
+		{"warm", 8, violetWarm, violetDelighted, 5},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			// Click the first choice (Wink) and acknowledge Violet's reply.
@@ -49,11 +50,59 @@ func TestIllustratedVioletFromInn(t *testing.T) {
 
 			menu := findIllustratedFrame(t, *frames, tc.greeting.location, "")
 			expectIllustratedRow(t, menu.image, 16, 184, tc.greeting.cue)
-			findIllustratedFrame(t, *frames, tc.reaction.location, "\r")
+			findIllustratedFrame(t, *frames, tc.reaction, "\r")
 			findIllustratedFrame(t, *frames, redDragonInn, "T,H,R,C,F,G,D,V,M,W")
 			if !g.player.SeenViolet || g.player.Exp != tc.exp || g.illustratedAt != townSquare {
 				t.Fatalf("visit left seen=%t exp=%d location=%q", g.player.SeenViolet, g.player.Exp, g.illustratedAt.title)
 			}
 		})
+	}
+}
+
+func TestIllustratedVioletUpstairsFollowsActualOutcome(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		roll     int64
+		reaction illustratedLocation
+		laid     int64
+	}{
+		{"declines", 0, violetDismissive, 0},
+		{"accepts", 1, violetUpstairs, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, frames := illustratedFlow(t, "fc\rr")
+			g.player.Sex, g.player.Cha, g.player.MarriedTo = "M", 33, -1
+			for seed := uint64(0); ; seed++ {
+				if rand.New(rand.NewPCG(seed, 0)).Int64N(3) == tc.roll {
+					g.rng = rand.New(rand.NewPCG(seed, 0))
+					break
+				}
+			}
+			g.redDragonInn()
+			findIllustratedFrame(t, *frames, tc.reaction, "\r")
+			for _, frame := range *frames {
+				if tc.roll == 0 && frame.place == violetUpstairs {
+					t.Fatal("rejected invitation displayed the upstairs portrait")
+				}
+			}
+			if g.player.Laid != tc.laid {
+				t.Fatalf("recorded %d accepted invitations, want %d", g.player.Laid, tc.laid)
+			}
+		})
+	}
+}
+
+func TestIllustratedBardFromInn(t *testing.T) {
+	// Ask to hear the bard, flirt from the stage menu, then wink and return.
+	g, frames := illustratedFlow(t, "hfw\rrr")
+	g.player.Cha = 1
+	g.redDragonInn()
+
+	stage := findIllustratedFrame(t, *frames, sethAmused.location, "")
+	expectIllustratedRow(t, stage.image, 16, 184, sethAmused.cue)
+	findIllustratedFrame(t, *frames, sethWarm.location, "\r")
+	findIllustratedFrame(t, *frames, sethGuarded.location, "")
+	if !g.player.SeenViolet || g.player.Exp != 5 || g.illustratedAt != townSquare {
+		t.Fatalf("visit left seen=%t exp=%d place=%s", g.player.SeenViolet, g.player.Exp, g.illustratedAt.title)
 	}
 }

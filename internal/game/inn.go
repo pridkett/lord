@@ -47,7 +47,7 @@ func (g *Game) announce() bool {
 func (g *Game) singleViolet() {
 	p := g.player
 	illustrated := g.illustratedLayout()
-	portrait := violetGreeting(p.Cha)
+	portrait := charmGreeting(p.Cha, violetGuarded, violetAmused, violetWarm)
 	drawClassic := func() {
 		g.sln("")
 		if g.rip {
@@ -245,8 +245,13 @@ func (g *Game) singleVioletMarriage() {
 // singleVioletCarry is single_violet()'s carry().
 func (g *Game) singleVioletCarry() {
 	p := g.player
-	g.sln("  You pick Violet up and roughly carry her upstairs and throw her on")
-	g.sln("  the bed...")
+	illustrated := g.illustratedLayout()
+	if illustrated {
+		g.sln("  You ask Violet if she'd like to go upstairs with you.")
+	} else {
+		g.sln("  You pick Violet up and roughly carry her upstairs and throw her on")
+		g.sln("  the bed...")
+	}
 	g.mswait(1500)
 	g.sln("")
 	p.SeenViolet = true
@@ -260,7 +265,9 @@ func (g *Game) singleVioletCarry() {
 		g.logLine("`#  Violet `2calls `0" + p.Name + " `2a `)" + pick(g.random(2) != 0, "dirty old man", "bastard") + "`2!")
 	} else if p.Cha > 32 {
 		if g.random(3) == 1 {
-			g.violetReaction(true)
+			if illustrated {
+				g.showLocation(violetUpstairs)
+			}
 			g.lln("  `0She smiles invitingly...  ")
 			g.mswait(1500)
 			g.sln("")
@@ -294,8 +301,12 @@ func (g *Game) singleVioletCarry() {
 		g.violetReaction(false)
 		g.sln("")
 		g.foreground(4)
-		g.sln("  She jumps off the bed screaming at you!  She savagely kicks you in the")
-		g.sln("  groin!  You trudge down the stairs dejectedly..")
+		if illustrated {
+			g.sln("  She answers with a swift kick. You limp back to your stool.")
+		} else {
+			g.sln("  She jumps off the bed screaming at you!  She savagely kicks you in the")
+			g.sln("  groin!  You trudge down the stairs dejectedly..")
+		}
 		g.sln("  The entire bar laughs at your misfortune!!")
 		g.sln("")
 		g.sln("  YOUR HITPOINTS GO DOWN TO 1!")
@@ -312,8 +323,8 @@ func (g *Game) singleVioletWink() {
 	g.sln("")
 	g.lln("  `%You wink at Violet seductively..")
 	g.mswait(1500)
-	g.violetReaction(p.Cha >= violetWinkCharm)
-	if p.Cha >= violetWinkCharm {
+	g.violetReaction(p.Cha >= winkCharm)
+	if p.Cha >= winkCharm {
 		p.Exp += p.Level * 5
 		g.lln("  `2She blushes and smiles!!")
 		g.sln("  You are making progress with her!")
@@ -391,8 +402,8 @@ func (g *Game) singleVioletSit() {
 	g.lln("  `%You grab her and throw her on your lap...")
 	g.mswait(1500)
 	p.SeenViolet = true
-	g.violetReaction(p.Cha >= violetLapCharm)
-	if p.Cha >= violetLapCharm {
+	g.violetReaction(p.Cha >= familiarFlirtCharm)
+	if p.Cha >= familiarFlirtCharm {
 		g.lln("  `2She laughs and hugs you around the neck!!")
 		g.sln("  You cherish her warmth!!")
 		g.sln("")

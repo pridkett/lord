@@ -2,43 +2,27 @@ package game
 
 import "github.com/pridkett/doorgames-common/screen"
 
-const violetWinkCharm = 1
-const violetLapCharm = 8
-
-type violetPortrait struct {
-	location illustratedLocation
-	cue      string
-}
-
 var (
-	violetGuarded = violetPortrait{
+	violetGuarded = innPortrait{
 		illustratedLocation{"violet-guarded", "RED DRAGON INN / BAR", "VIOLET"},
 		"Violet keeps one hand on her tankard and studies you. Start gently.",
 	}
-	violetAmused = violetPortrait{
+	violetAmused = innPortrait{
 		illustratedLocation{"violet-amused", "RED DRAGON INN / BAR", "VIOLET"},
-		"Violet tilts her head with a crooked smile. A little flirtation might land.",
+		"Violet loosens her collar and lets a crooked smile slip through.",
 	}
-	violetWarm = violetPortrait{
+	violetWarm = innPortrait{
 		illustratedLocation{"violet-warm", "RED DRAGON INN / BAR", "VIOLET"},
 		"Violet sets her tankard down and leans in. She's enjoying your company.",
 	}
+	violetDismissive = illustratedLocation{"violet-dismissive", "RED DRAGON INN / BAR", "VIOLET"}
+	violetDelighted  = illustratedLocation{"violet-delighted", "RED DRAGON INN / BAR", "VIOLET"}
+	violetUpstairs   = illustratedLocation{"violet-upstairs", "RED DRAGON INN / UPSTAIRS", "VIOLET"}
 )
-
-func violetGreeting(charm int64) violetPortrait {
-	switch {
-	case charm >= violetLapCharm:
-		return violetWarm
-	case charm >= violetWinkCharm:
-		return violetAmused
-	default:
-		return violetGuarded
-	}
-}
 
 func (g *Game) violetReaction(receptive bool) {
 	if g.illustratedLayout() {
-		g.showLocation(pick(receptive, violetWarm, violetGuarded).location)
+		g.showLocation(pick(receptive, violetDelighted, violetDismissive))
 	}
 }
 
@@ -52,7 +36,7 @@ func (g *Game) violetMenu(cue string) screen.Menu {
 			{Key: 'P', Label: "Try a kiss"},
 			{Key: 'S', Label: "Pull her onto your lap"},
 			{Key: 'G', Label: "Grab her backside"},
-			{Key: 'C', Label: "Carry her upstairs", Disabled: g.Settings.CleanMode},
+			{Key: 'C', Label: "Invite her upstairs", Disabled: g.Settings.CleanMode},
 			{Key: 'M', Label: "Propose marriage"},
 			{Key: 'R', Label: "Return to the inn"},
 		},
