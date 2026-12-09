@@ -124,3 +124,47 @@ func documentTestGame(t *testing.T, keys string, out io.Writer) *Game {
 	g.buildTxtIndex()
 	return g
 }
+
+func TestStoryOpensAboutAndReturnsToTitle(t *testing.T) {
+	var out bytes.Buffer
+	g := documentTestGame(t, "S2\x1b\x1bQ", &out)
+	g.state = &State{}
+	if ch := g.introMenu(); ch != "Q" {
+		t.Fatalf("title selection = %q", ch)
+	}
+	output := out.String()
+	for _, want := range []string{
+		"Halloween", "By Seth A. Robinson, 1994", "About LORD", "Go edition",
+		"\x1b]8;;https://github.com/pridkett/lord\x07",
+	} {
+		if !strings.Contains(output, want) {
+			t.Errorf("title navigation did not render %q", want)
+		}
+	}
+	if strings.Contains(output, "You have pressed") {
+		t.Fatal("story displayed the old introductory prompt")
+	}
+}
+
+func TestMarkdownDocumentReferences(t *testing.T) {
+	doc := markdownReading("Reader", "# Read me\n\n**Bold**, *emphasis*, and `code`.\\\n"+
+		"Second line.\n\n1. First\n2. Second\n\n> Quoted text\n\n"+
+		"[Jump][contents] [Instructions](lord:instructions) [Code repository](https://github.com/pridkett/lord)\n\n"+
+		"## Contents\n\n[contents]: #contents\n")
+	if doc.Title != "Read me" || len(doc.links) != 3 || doc.headings["contents"] == 0 {
+		t.Fatalf("document title, links or anchor missing: %+v", doc)
+	}
+	want := []string{"Bold, emphasis, and code.", "Second line.", "1. First", "2. Second", "> Quoted text"}
+	var output strings.Builder
+	for _, line := range doc.Wrap(76) {
+		output.WriteString(line.String() + "\n")
+	}
+	for _, text := range want {
+		if !strings.Contains(output.String(), text) {
+			t.Errorf("Markdown did not render %q: %s", text, output.String())
+		}
+	}
+	if externalDocumentURL("javascript:alert(1)") != "" || externalDocumentURL("https://example.com/\x1b") != "" {
+		t.Fatal("accepted an invalid terminal hyperlink")
+	}
+}

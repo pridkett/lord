@@ -31,8 +31,8 @@ import (
 	"github.com/pridkett/lord/internal/rip"
 )
 
-// Version is lord.js's `ver`.
-const Version = "5.02 JS"
+// Version identifies this Go edition, based on Synchronet's LORD 5.02.
+const Version = "5.02 Go"
 
 // Game holds lord.js's global state for one caller.
 type Game struct {

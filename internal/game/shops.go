@@ -13,17 +13,18 @@ import (
 // kingArthurs is king_arthurs(): the weapons shop.
 func (g *Game) kingArthurs() {
 	defer g.location(weaponsmith)()
+	if g.interactiveEquipment() {
+		g.equipmentMenu(weaponShop, g.kingArthursBuyWeapon, g.kingArthursSellWeapon)
+		return
+	}
 	over := false
 	var ch string
 	p := g.player
-	illustrated := g.illustratedLayout()
-	if illustrated {
-		defer g.sclrscr()
-	}
+
 	choices := []rip.Action{command("B", "Buy weapon"), command("S", "Sell weapon"), command("R", "Return"), command("L", "Price list"), command("Y", "Your stats")}
 
 	menu := func() {
-		if !illustrated && !p.Expert {
+		if !p.Expert {
 			if g.rip {
 				g.lrdrip("BUYWEP")
 			} else {
@@ -47,16 +48,10 @@ func (g *Game) kingArthurs() {
 	menu()
 
 	for {
-		if illustrated {
-			g.sclrscr()
-			g.sln("")
-			g.lln("  `2Current weapon: `%" + p.Weapon)
-		} else {
-			prompt()
-			g.commandPrompt()
-		}
+		prompt()
+		g.commandPrompt()
 		ch = strings.ToUpper(g.illustratedKey(choices...))
-		if !g.rip && !illustrated {
+		if !g.rip {
 			g.sln(ch)
 		}
 		switch ch {
@@ -65,14 +60,9 @@ func (g *Game) kingArthurs() {
 				g.lrdrip("ARTHUR3")
 			} else {
 				g.sclrscr()
-				if !illustrated {
-					g.lrdfile("BUYWEP")
-				}
+				g.lrdfile("BUYWEP")
 			}
 			g.kingArthursDisplayWeapons()
-			if illustrated {
-				g.moreNomail()
-			}
 		case "Y":
 			g.showStats()
 			menu()
@@ -96,10 +86,6 @@ func (g *Game) kingArthurs() {
 			over = true
 		// DIFF (lord.js): ' ' would cycle, but not call prompt()...
 		case "?":
-			if illustrated {
-				g.chooseSceneAction(choices)
-				break
-			}
 			if p.Expert {
 				// lord.js shows ARTHUR whether or not rip is set.
 				g.lrdfile("ARTHUR")
@@ -114,15 +100,6 @@ func (g *Game) kingArthurs() {
 
 // kingArthursDisplayWeapons is king_arthurs' display_weapons().
 func (g *Game) kingArthursDisplayWeapons() {
-	if g.illustratedLayout() {
-		g.sln("")
-		g.lln("  `% No.  Weapon                                     Price")
-		for i := int64(1); i < 16; i++ {
-			w := g.getWeapon(i)
-			g.lln(fmt.Sprintf("  `2%3d   %-34s `$%12s", i, dispStr(w.Name), prettyInt(w.Price)))
-		}
-		return
-	}
 	// This screen places text at fixed rows across the full terminal.
 	if g.kitty != nil && g.con.scene != nil {
 		g.closeKitty()
@@ -236,14 +213,13 @@ func (g *Game) kingArthursStrNeeded(weap int64) int64 {
 func (g *Game) kingArthursBuyWeapon() {
 	p := g.player
 
+	var n int64
+	modern := g.interactiveEquipment()
 	g.sclrscr()
-	if g.illustratedLayout() {
-		g.kingArthursDisplayWeapons()
-		g.sln("")
-		g.lw("  `%Enter a weapon number (0 to return): ")
+	if modern {
+		n = g.equipmentCatalog(weaponShop, true)
 	} else {
 		if !p.Expert {
-			g.sclrscr()
 			if !g.rip {
 				g.lrdfile("BUYWEP")
 			}
@@ -253,44 +229,48 @@ func (g *Game) kingArthursBuyWeapon() {
 		g.sln("")
 		g.lln("  `2(`0Gold: `%" + prettyInt(p.Gold) + "`2)  (`00 to exit`2)")
 		g.lw("  `0Number Of Weapon `2: `%")
+		n, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 2, Integer: true}))
 	}
-	n, ok := jsParseInt(g.consoleGetstr(GetStrOpts{Len: 2, Integer: true}))
-	if !ok {
-		n = 0
-	}
-	if n > 0 && n < 16 {
+	if n > 0 && n <= equipmentCount {
 		oldw := g.getWeapon(p.WeaponNum)
 		neww := g.getWeapon(n)
 		need := g.kingArthursStrNeeded(n)
 		g.sclrscr()
-		if !g.illustratedLayout() {
-			g.sln("")
-			g.sln("")
-			g.foreground(15)
-			g.sln("  King Arthurs Weapons")
-			g.foreground(2)
-			if g.rip {
-				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-")
-			} else {
-				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		ich := "N"
+		if modern {
+			if g.confirmEquipmentPurchase(weaponShop, n) {
+				ich = "Y"
 			}
-		}
-		g.sln("")
-		g.lln("  `2\"`0Hmmm I will sell you my FAVORITE `%" + neww.Name + "`0 for `%" + prettyInt(neww.Price) + " `0gold!`2\"")
-		g.sln("")
-		g.sln("")
-		g.lln("  `2Note: It takes `%" + prettyInt(need) + " `2strength points to weild this weapon.")
-		g.lln("  `2You currently have `%" + prettyInt(p.Str-oldw.Num) + " `2strength points.")
-		g.sln("")
-		if !g.illustratedLayout() {
-			g.lw("  `2Buy it?  [`0N`2] : `%")
-		}
-		ich := strings.ToUpper(g.illustratedKey(command("Y", "Buy weapon"), command("N", "Cancel")))
-		if ich != "Y" {
-			ich = "N"
-		}
-		if !g.rip && !g.illustratedLayout() {
-			g.sln(ich)
+		} else {
+			if !g.illustratedLayout() {
+				g.sln("")
+				g.sln("")
+				g.foreground(15)
+				g.sln("  King Arthurs Weapons")
+				g.foreground(2)
+				if g.rip {
+					g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-")
+				} else {
+					g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+				}
+			}
+			g.sln("")
+			g.lln("  `2\"`0Hmmm I will sell you my FAVORITE `%" + neww.Name + "`0 for `%" + prettyInt(neww.Price) + " `0gold!`2\"")
+			g.sln("")
+			g.sln("")
+			g.lln("  `2Note: It takes `%" + prettyInt(need) + " `2strength points to weild this weapon.")
+			g.lln("  `2You currently have `%" + prettyInt(p.Str-oldw.Num) + " `2strength points.")
+			g.sln("")
+			if !g.illustratedLayout() {
+				g.lw("  `2Buy it?  [`0N`2] : `%")
+			}
+			ich = strings.ToUpper(g.illustratedKey(command("Y", "Buy weapon"), command("N", "Cancel")))
+			if ich != "Y" {
+				ich = "N"
+			}
+			if !g.rip && !g.illustratedLayout() {
+				g.sln(ich)
+			}
 		}
 		if ich == "N" {
 			g.sln("")
@@ -344,6 +324,10 @@ func (g *Game) kingArthursBuyWeapon() {
 // abdulsArmour is abduls_armour(): the armour shop.
 func (g *Game) abdulsArmour() {
 	defer g.location(armourer)()
+	if g.interactiveEquipment() {
+		g.equipmentMenu(armourShop, g.abdulsArmourBuyArmour, g.abdulsArmourSellArmour)
+		return
+	}
 	over := false
 	var ch string
 	p := g.player
@@ -466,53 +450,63 @@ func (g *Game) abdulsArmourDefNeeded(arm int64) int64 {
 func (g *Game) abdulsArmourBuyArmour() {
 	p := g.player
 
-	if !p.Expert {
-		if !g.rip {
-			g.sclrscr()
-			g.lrdfile("BUYARM")
+	var n int64
+	modern := g.interactiveEquipment()
+	if modern {
+		n = g.equipmentCatalog(armourShop, true)
+	} else {
+		if !p.Expert {
+			if !g.rip {
+				g.sclrscr()
+				g.lrdfile("BUYARM")
+			}
+			g.background(0)
+			g.abdulsArmourDisplayArmour()
 		}
-		g.background(0)
-		g.abdulsArmourDisplayArmour()
+		g.sln("")
+		g.sln("")
+		g.lln("`2  (`0Gold: `%" + prettyInt(p.Gold) + "`2)  (`00 to Exit`2) ")
+		g.lw("  `0Number Of Armour `2: `%")
+		n, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 2, Integer: true}))
 	}
-	g.sln("")
-	g.sln("")
-	g.lln("`2  (`0Gold: `%" + prettyInt(p.Gold) + "`2)  (`00 to Exit`2) ")
-	g.lw("  `0Number Of Armour `2: `%")
-	n, ok := jsParseInt(g.consoleGetstr(GetStrOpts{Len: 2, Integer: true}))
-	if !ok {
-		n = 0
-	}
-	if n > 0 && n < 16 {
+	if n > 0 && n <= equipmentCount {
 		newa := g.getArmour(n)
 		olda := g.getArmour(p.ArmNum)
 		need := g.abdulsArmourDefNeeded(n)
 		g.sclrscr()
-		g.sln("")
-		g.sln("")
-		g.foreground(15)
-		g.sln("  Abduls Armour Shop")
-		g.foreground(2)
-		if g.rip {
-			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		ich := "N"
+		if modern {
+			if g.confirmEquipmentPurchase(armourShop, n) {
+				ich = "Y"
+			}
 		} else {
-			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-		}
-		g.sln("")
-		g.lln("  \"`0Hmmm I will sell you a nice `%" + newa.Name + "`0 for `%" + prettyInt(newa.Price) + "`0.")
-		g.lln("   Agreed, friend?`2\"")
-		g.sln("")
-		g.sln("")
-		g.foreground(2)
-		g.lln("  Note: It takes `%" + prettyInt(need) + "`2 defense points to wear this armor.")
-		g.lln("  `2You currently have `%" + prettyInt(p.Def-olda.Num) + " `2defense points.")
-		g.sln("")
-		g.lw("   `2Buy it?  [`0N`2] : `%")
-		ich := strings.ToUpper(g.getkey())
-		if ich != "Y" {
-			ich = "N"
-		}
-		if !g.rip {
-			g.sln(ich)
+			g.sln("")
+			g.sln("")
+			g.foreground(15)
+			g.sln("  Abduls Armour Shop")
+			g.foreground(2)
+			if g.rip {
+				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+			} else {
+				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+			}
+			g.sln("")
+			g.lln("  \"`0Hmmm I will sell you a nice `%" + newa.Name + "`0 for `%" + prettyInt(newa.Price) + "`0.")
+			g.lln("   Agreed, friend?`2\"")
+			g.sln("")
+			g.sln("")
+			g.foreground(2)
+			g.lln("  Note: It takes `%" + prettyInt(need) + "`2 defense points to wear this armor.")
+			g.lln("  `2You currently have `%" + prettyInt(p.Def-olda.Num) + " `2defense points.")
+			g.sln("")
+			g.lw("   `2Buy it?  [`0N`2] : `%")
+			ich = strings.ToUpper(g.getkey())
+			if ich != "Y" {
+				ich = "N"
+			}
+			if !g.rip {
+				g.sln(ich)
+			}
 		}
 		g.sln("")
 		switch {
@@ -551,13 +545,15 @@ func (g *Game) abdulsArmourSellArmour() {
 	var price int64
 
 	g.sclrscr()
-	g.foreground(15)
-	g.sln("  Abduls Armour Shop")
-	g.foreground(2)
-	if g.rip {
-		g.sln("-=-=-=-=-=-=-=-=-=-=-=-")
-	} else {
-		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	if !g.illustratedLayout() {
+		g.foreground(15)
+		g.sln("  Abduls Armour Shop")
+		g.foreground(2)
+		if g.rip {
+			g.sln("-=-=-=-=-=-=-=-=-=-=-=-")
+		} else {
+			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		}
 	}
 	g.sln("")
 	if p.ArmNum == 0 {
@@ -581,13 +577,15 @@ func (g *Game) abdulsArmourSellArmour() {
 	g.lln("  `2\"`0Hmmm I will buy your `%" + p.Arm + " `0for `%" + prettyInt(price) + "`0 gold.")
 	g.lln("  Agreed, friend?`2\"")
 	g.sln("")
-	g.lw("  `2Sell it?  [`0N`2] : `%")
-	ich := strings.ToUpper(g.getkey())
+	if !g.illustratedLayout() {
+		g.lw("  `2Sell it?  [`0N`2] : `%")
+	}
+	ich := strings.ToUpper(g.illustratedKey(command("Y", "Sell armour"), command("N", "Keep armour")))
 	// DIFF (lord.js): This was after the print...
 	if ich != "Y" {
 		ich = "N"
 	}
-	if !g.rip {
+	if !g.rip && !g.illustratedLayout() {
 		g.sln(ich)
 	}
 	if ich == "N" {
