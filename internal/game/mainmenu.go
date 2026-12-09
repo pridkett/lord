@@ -204,16 +204,15 @@ func (g *Game) mainDoQuit() bool {
 	g.sln("")
 	if g.rip {
 		g.lw("  Quitting Game...")
+	} else if g.illustratedLayout() {
+		g.lln("`2  Quit game?")
 	} else {
 		g.lw("`2  Quit game?  [`0Y`2] : ")
 	}
-	ch := strings.ToUpper(g.illustratedKey(command("Y", "Quit game"), command("N", "Keep playing")))
-	if ch != "N" {
-		ch = "Y"
-	}
+	ch := g.yesNoKey("Y", "Quit game", "Keep playing")
 	if g.rip {
 		g.sln("")
-	} else {
+	} else if !g.illustratedLayout() {
 		g.sln(ch)
 	}
 	return ch == "Y"

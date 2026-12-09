@@ -49,6 +49,7 @@ type Illustration struct {
 	name, section, title string
 	plate                *image.Paletted
 	Choices              []Action
+	ChoiceFocus          int // -1 when the rail has no keyboard selection
 	Hover                int
 	MenuHint             string
 }
@@ -60,7 +61,7 @@ func NewIllustration() *Illustration {
 	r.Palette[20] = color.RGBA{255, 135, 137, 255}
 	r.Window = TextWindow{Bounds: writingBounds, Cell: image.Pt(8, 10), Wrap: true}
 	r.Paletted = image.NewPaletted(image.Rect(0, 0, Width, IllustratedHeight), r.Palette)
-	return &Illustration{Text: r, Hover: -1}
+	return &Illustration{Text: r, ChoiceFocus: -1, Hover: -1}
 }
 
 // SetLocation keeps the writing surface intact while the location plate changes.
@@ -191,6 +192,10 @@ func (s *Illustration) Display(menu *ActionMenu, editing bool, hud IllustrationH
 			}
 			s.drawButton(&view, i, action)
 		}
+		if s.ChoiceFocus >= 0 {
+			view.text(image.Pt(328, 421), "Arrows / Tab  Move", vellum, 1)
+			view.text(image.Pt(328, 433), "Enter  Select    Esc  No", vellum, 1)
+		}
 	}
 	if menu != nil {
 		drawIllustratedMenu(&view, menu)
@@ -214,7 +219,7 @@ func drawShortcut(view *Renderer, pos image.Point, keys string, index int) int {
 func (s *Illustration) drawButton(view *Renderer, i int, action Action) {
 	b := s.button(i)
 	surface, ink := deepGreen, vellum
-	if i == 0 {
+	if i == s.ChoiceFocus || (s.ChoiceFocus < 0 && i == 0) {
 		surface = scarlet
 	}
 	if i == s.Hover {

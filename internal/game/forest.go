@@ -399,12 +399,7 @@ func (g *Game) forestLookToKill() {
 			g.sln("  you would direct him to the Inn.  You know that if you do,")
 			g.sln("  you will lose time for one fight today.")
 			g.sln("")
-			g.lw("  Do you take the old man? [`0Y`2] : ")
-			ich = strings.ToUpper(g.getkey())
-			if ich != "N" {
-				ich = "Y"
-			}
-			g.sln(ich)
+			ich = g.yesNoPrompt("  Do you take the old man?", " [`0Y`2] : ", "Y")
 			g.sln("")
 			if ich == "Y" {
 				g.sln("")
@@ -442,12 +437,7 @@ func (g *Game) forestLookToKill() {
 				g.lln("  heal you warrior!\"`2 she screeches.")
 			}
 			g.sln("")
-			g.lw("  Give her the gem? [`0N`2] : ")
-			ich = strings.ToUpper(g.getkey())
-			if ich != "Y" {
-				ich = "N"
-			}
-			g.sln(ich)
+			ich = g.yesNoPrompt("  Give her the gem?", " [`0N`2] : ", "N")
 			g.sln("")
 			if ich == "Y" {
 				if g.player.Gem < 1 {

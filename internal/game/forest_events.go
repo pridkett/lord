@@ -390,13 +390,7 @@ func (g *Game) forestFlowerGarden() {
 	}
 	g.more()
 	g.lln("  `0You notice the flowers seem to be arranged.")
-	g.lw("  Study them? [`%Y`2] : `%")
-	ich = strings.ToUpper(g.getkey())
-	// DIFF: This wasn't done originally...
-	if ich != "N" {
-		ich = "Y"
-	}
-	g.sln(ich)
+	ich = g.yesNoPrompt("  Study them?", " [`%Y`2] : `%", "Y")
 	if ich == "Y" {
 		g.sclrscr()
 		g.sln("")
@@ -418,12 +412,7 @@ func (g *Game) forestFlowerGarden() {
 		g.displayFile(fname, true, false)
 		g.rfmutex(fname)
 		g.sln("")
-		g.lw("  `0Arrange them yourself? [`%N`2] : `%")
-		ich = strings.ToUpper(g.getkey())
-		if ich != "Y" {
-			ich = "N"
-		}
-		g.sln(ich)
+		ich = g.yesNoPrompt("  `0Arrange them yourself?", " [`%N`2] : `%", "N")
 		if ich == "Y" {
 			g.lln("  `2What would you like them to symbolize?")
 			g.sw("  ")
@@ -504,10 +493,7 @@ func (g *Game) forestTradeHorses() {
 			}
 			g.sln("")
 			g.lw("  `2\"`0Buy one of my horses for`% " + prettyInt(tmp) + "`0?`2\" ")
-			ich = strings.ToUpper(g.illustratedKey(command("Y", "Yes"), command("N", "No")))
-			if ich != "N" {
-				ich = "Y"
-			}
+			ich = g.yesNoKey("Y", "Yes", "No")
 			if !g.illustratedLayout() {
 				g.sln(ich)
 			}
@@ -541,10 +527,7 @@ func (g *Game) forestTradeHorses() {
 			tmp = g.player.Level * 5000
 			g.sln("")
 			g.lw("  `2\"`0Sell your horse for`% " + itoa(tmp) + "`0?`2\" ")
-			ich = strings.ToUpper(g.illustratedKey(command("Y", "Yes"), command("N", "No")))
-			if ich != "N" {
-				ich = "Y"
-			}
+			ich = g.yesNoKey("Y", "Yes", "No")
 			if !g.illustratedLayout() {
 				g.sln(ich)
 			}

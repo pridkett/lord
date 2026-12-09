@@ -322,12 +322,7 @@ func (g *Game) chooseProfession(dhTavern bool) int64 {
 func (g *Game) findPlayer() int64 {
 	return g.findPlayerByName(func(op *Player) bool {
 		g.sln("")
-		g.lw("  `2You mean \"`0" + op.Name + "\"? `2[`%Y`2] `: ")
-		ch := strings.ToUpper(g.getkey())
-		if ch != "N" {
-			ch = "Y"
-		}
-		g.sln(ch)
+		ch := g.yesNoPrompt("  `2You mean \"`0"+op.Name+"\"?", " `2[`%Y`2] `: ", "Y")
 		return ch == "Y"
 	})
 }

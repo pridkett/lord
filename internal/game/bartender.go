@@ -118,12 +118,7 @@ func (g *Game) talkWithBartender() {
 			}
 			g.lln("  " + p.Name + " `5the " + cn + " does sound kinda funny..")
 			g.sw("  it would cost ya " + prettyInt(p.Level*500) + " gold... Deal?\"")
-			g.lw("  `2Change your name?  [`0N`2] : ")
-			ch = strings.ToUpper(g.getkey())
-			if ch != "Y" {
-				ch = "N"
-			}
-			g.sln(ch)
+			ch = g.yesNoPrompt("  `2Change your name? ", " [`0N`2] : ", "N")
 			if ch != "Y" {
 				g.foreground(5)
 				g.sln("  \"Fine.. Keep your stupid name.. See if I care..\"")
@@ -166,12 +161,7 @@ func (g *Game) talkWithBartender() {
 					g.sln("  You think yer pretty damn smart, don't ya.  Ha!")
 					g.sln("")
 				} else if uniqueName(tmp) && g.checkName(tmp) {
-					g.lw("  `5\"" + nname + "`5?  That's kinda flaky, you sure?\"  `2[`0Y`2] : `%")
-					ch = strings.ToUpper(g.getkey())
-					if ch != "N" {
-						ch = "Y"
-					}
-					g.sln(ch)
+					ch = g.yesNoPrompt("  `5\""+nname+"`5?  That's kinda flaky, you sure?\" ", " `2[`0Y`2] : `%", "Y")
 					if ch == "Y" {
 						break
 					}
@@ -198,12 +188,7 @@ func (g *Game) talkWithBartender() {
 			g.sln("  \"Ahh.. Bribe.. Now you are speaking my language friend!")
 			g.sln("  I will let you borrow my room keys.. on one condition..")
 			g.sw("  That ya pay me " + prettyInt(p.Level*1600) + " gold!!\"")
-			g.lw("   `2Deal?  [`0N`2] : `%")
-			ch = strings.ToUpper(g.getkey())
-			if ch != "Y" {
-				ch = "N"
-			}
-			g.sln(ch)
+			ch = g.yesNoPrompt("   `2Deal? ", " [`0N`2] : `%", "N")
 			if ch == "N" {
 				g.sln("")
 				g.foreground(5)

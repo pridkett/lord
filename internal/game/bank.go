@@ -291,12 +291,7 @@ func (g *Game) yeOldBank() {
 				g.lln("  I have no use for it. I'll sell it to you - only " + strconv.FormatInt(amt, 10) + " gold`2\"")
 				g.sln("")
 				g.sln("")
-				g.lw("  `2Buy the Amulet? `2[`0N`2] : ")
-				ch = strings.ToUpper(g.getkey())
-				if ch != "Y" {
-					ch = "N"
-				}
-				g.sln(ch)
+				ch = g.yesNoPrompt("  `2Buy the Amulet?", " `2[`0N`2] : ", "N")
 				if ch == "Y" {
 					switch {
 					case p.Gold < amt:

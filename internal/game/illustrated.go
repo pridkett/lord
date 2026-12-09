@@ -142,6 +142,9 @@ func (g *Game) handleIllustratedMouse(k door.Key) bool {
 	if i != s.Hover {
 		s.Hover = i
 		g.con.sceneDirty = true
+		if s.ChoiceFocus >= 0 && i >= 0 {
+			s.ChoiceFocus = i
+		}
 	}
 	if click && wheel == 0 && i >= 0 {
 		if g.con.editing {
@@ -156,6 +159,16 @@ func (g *Game) handleIllustratedMouse(k door.Key) bool {
 }
 
 func command(key, label string) rip.Action { return rip.Action{Keys: key, Label: label} }
+
+func (g *Game) showIllustratedChoices(choices []rip.Action) func() {
+	scene := g.illustration
+	scene.Choices = choices
+	g.con.sceneDirty = true
+	return func() {
+		scene.Choices, scene.ChoiceFocus, scene.Hover = nil, -1, -1
+		g.con.sceneDirty = true
+	}
+}
 
 // illustratedKey binds mouse and keyboard actions only for the active prompt.
 // RIP sections supply their own fields and keep their original input behavior.

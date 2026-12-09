@@ -93,6 +93,10 @@ text area, live health and gold, and clickable commands. Use Tab or the
 arrow keys to open all commands, or type the regular LORD shortcuts. The
 illustrations are embedded in the binary.
 
+Confirmation prompts such as renting a room at the Inn put their choices in
+the command bar. Click an answer, press Y or N, or move the highlight with
+the arrows or Tab and press Enter. Esc declines.
+
 The Renegade browser offers **Illustrated Kitty**, **Classic RIP**, and **ANSI**
 in its LORD selector. Classic RIP converts the original RIPscrip sections
 and icons to Kitty, with their original text windows and buttons. ANSI uses

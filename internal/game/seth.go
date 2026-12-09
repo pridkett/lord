@@ -754,12 +754,7 @@ func (g *Game) talkToBardMarried() {
 	g.lln("  he turns away.  You see a shiny new `0ring `2on")
 	g.sln("  his hand. ")
 	g.sln("")
-	g.lw("  Attempt to seduce him anyway? `![`0N`!] : ")
-	ch := strings.ToUpper(g.getkey())
-	if ch != "Y" {
-		ch = "N"
-	}
-	g.sln(ch)
+	ch := g.yesNoPrompt("  Attempt to seduce him anyway?", " `![`0N`!] : ", "N")
 	g.sln("")
 	if ch != "Y" {
 		return

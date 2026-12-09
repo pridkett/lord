@@ -305,5 +305,5 @@ func (g *Game) confirmEquipmentPurchase(shop equipmentShop, n int64) bool {
 	for _, line := range details {
 		g.sln("  " + line)
 	}
-	return strings.EqualFold(g.illustratedKey(command("Y", "Buy "+shop.item), command("N", "Keep my gold")), "Y")
+	return g.yesNoKey("N", "Buy "+shop.item, "Keep my gold") == "Y"
 }

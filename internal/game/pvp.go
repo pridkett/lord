@@ -147,12 +147,15 @@ func (g *Game) attackPlayer(op *Player, inn bool) {
 					if op.WeaponNum > player.WeaponNum {
 						g.sln("")
 						g.lln("  `2Do you wish to trade your " + player.Weapon + " `2for " + pronoun)
-						g.lln("  `%" + op.Weapon + "`2? `0[N] : `%")
-						ch := strings.ToUpper(g.getkey())
-						if ch != "Y" {
-							ch = "N"
+						question := "  `%" + op.Weapon + "`2?"
+						if !g.illustratedLayout() {
+							question += " `0[N] : `%"
 						}
-						g.sln(ch)
+						g.lln(question)
+						ch := g.yesNoKey("N", "Trade", "Keep weapon")
+						if !g.illustratedLayout() {
+							g.sln(ch)
+						}
 						if ch == "Y" {
 							// DIFF: lord.js calls get_weapon(op.weapon) with the
 							// weapon's name, which throws; use its number.
@@ -273,12 +276,7 @@ func (g *Game) attackInInn() {
 				g.lln("  Are you sure you want to attack her?")
 			}
 			g.sln("")
-			g.lw("  `2Attack `5" + op.Name + " `2[`0Y`2] :`0")
-			ch = strings.ToUpper(g.getkey())
-			if ch != "N" {
-				ch = "Y"
-			}
-			g.sln(ch)
+			ch = g.yesNoPrompt("  `2Attack `5"+op.Name, " `2[`0Y`2] :`0", "Y")
 			if ch == "N" {
 				if g.rip {
 					g.lrdrip("WARINN")
@@ -459,12 +457,7 @@ func (g *Game) slaughterOthers() {
 						}
 						g.lln(" is brandishing a dangerous looking " + enemy.Weapon + ".")
 						g.sln("")
-						g.lw("  `2Attack `5" + enemy.Name + " `2[`0Y`2] : `%")
-						ch = strings.ToUpper(g.getkey())
-						if ch != "N" {
-							ch = "Y"
-						}
-						g.sln(ch)
+						ch = g.yesNoPrompt("  `2Attack `5"+enemy.Name, " `2[`0Y`2] : `%", "Y")
 						g.foreground(2)
 					}
 					pause = false

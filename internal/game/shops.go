@@ -160,10 +160,7 @@ func (g *Game) kingArthursSellWeapon() {
 	if !g.illustratedLayout() {
 		g.lw("   Sell it?  [`0N`2] : `%")
 	}
-	ich := strings.ToUpper(g.illustratedKey(command("Y", "Sell weapon"), command("N", "Keep weapon")))
-	if ich != "Y" {
-		ich = "N"
-	}
+	ich := g.yesNoKey("N", "Sell weapon", "Keep weapon")
 	if !g.rip && !g.illustratedLayout() {
 		g.sln(ich)
 	}
@@ -264,10 +261,7 @@ func (g *Game) kingArthursBuyWeapon() {
 			if !g.illustratedLayout() {
 				g.lw("  `2Buy it?  [`0N`2] : `%")
 			}
-			ich = strings.ToUpper(g.illustratedKey(command("Y", "Buy weapon"), command("N", "Cancel")))
-			if ich != "Y" {
-				ich = "N"
-			}
+			ich = g.yesNoKey("N", "Buy weapon", "Cancel")
 			if !g.rip && !g.illustratedLayout() {
 				g.sln(ich)
 			}
@@ -499,12 +493,11 @@ func (g *Game) abdulsArmourBuyArmour() {
 			g.lln("  Note: It takes `%" + prettyInt(need) + "`2 defense points to wear this armor.")
 			g.lln("  `2You currently have `%" + prettyInt(p.Def-olda.Num) + " `2defense points.")
 			g.sln("")
-			g.lw("   `2Buy it?  [`0N`2] : `%")
-			ich = strings.ToUpper(g.getkey())
-			if ich != "Y" {
-				ich = "N"
+			if !g.illustratedLayout() {
+				g.lw("   `2Buy it?  [`0N`2] : `%")
 			}
-			if !g.rip {
+			ich = g.yesNoKey("N", "Buy armour", "Cancel")
+			if !g.rip && !g.illustratedLayout() {
 				g.sln(ich)
 			}
 		}
@@ -580,11 +573,7 @@ func (g *Game) abdulsArmourSellArmour() {
 	if !g.illustratedLayout() {
 		g.lw("  `2Sell it?  [`0N`2] : `%")
 	}
-	ich := strings.ToUpper(g.illustratedKey(command("Y", "Sell armour"), command("N", "Keep armour")))
-	// DIFF (lord.js): This was after the print...
-	if ich != "Y" {
-		ich = "N"
-	}
+	ich := g.yesNoKey("N", "Sell armour", "Keep armour")
 	if !g.rip && !g.illustratedLayout() {
 		g.sln(ich)
 	}

@@ -15,12 +15,7 @@ func (g *Game) announce() bool {
 	g.sln("  Are you sure you want to announce something?  It will appear to")
 	g.sln("  EVERYONE in the daily happenings.")
 	g.sln("")
-	g.lw("  Make Announcement? [`0Y`2] :`% ")
-	ch := strings.ToUpper(g.getkey())
-	if ch != "N" {
-		ch = "Y"
-	}
-	g.sln(ch)
+	ch := g.yesNoPrompt("  Make Announcement?", " [`0Y`2] :`% ", "Y")
 	if ch == "N" {
 		return false
 	}
