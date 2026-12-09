@@ -36,7 +36,7 @@ type Settings struct {
 	DKBoost         bool   `ini:"DeathKnightBoost"`      // Make death knight attack multiple 3.3 instead of 3.
 	NewUglyStick    bool   `ini:"NewUglyStick"`          // Fair ugly stick means the new one, old one was always 5 pretty/1 ugly
 	NoLEnemyBin     bool   `ini:"NoLEnemy"`              // Never use the lenemy file
-	NoIGMsAllowed   bool   `ini:"NoIGMs"`                // Never allow any IGMs (always true here: IGMs are not supported)
+	NoIGMsAllowed   bool   `ini:"NoIGMs"`                // Disable Other Places and module hooks
 }
 
 // DefaultSettings are lord.js's defaults.
@@ -46,7 +46,6 @@ func DefaultSettings() Settings {
 		TransfersPerDay: 2, TransferAmount: 2000000, PvPFightsPerDay: 3,
 		ForestFights: 15, ResDays: 3, SafeNode: true, UseFancyMore: true,
 		Olivia: true, FunkyFlowers: true, ShopLimit: true, OldSteal: true,
-		NoIGMsAllowed: true,
 	}
 }
 
@@ -170,8 +169,8 @@ func (g *Game) readINI() {
 	bl("WakeUpDragon", &s.SleepDragon)
 	bl("NewUglyStick", &s.NewUglyStick)
 	bl("NoLEnemy", &s.NoLEnemyBin)
-	// GameServer, GameUser, GamePassword (the remote server) and NoIGMs
-	// are not used: neither feature is supported.
+	bl("NoIGMs", &s.NoIGMsAllowed)
+	// GameServer, GameUser and GamePassword are reserved for remote realms.
 
 	t := &g.Tournament
 	// DIFF: lord.js stores the [Tournament] values into `settings` instead

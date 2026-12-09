@@ -2,6 +2,7 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"os"
 	"strings"
 
@@ -12,11 +13,12 @@ import (
 
 // options are the command-line settings.
 type options struct {
-	cmd    string // the command word: play, reset, init
-	dir    string // world directory (--dir, LORD_DIR, ".")
-	prefix string // -P: lord.js's game data prefix
-	menu   string // -M: lord.js's menu directory
-	igm    bool   // +IGM / -IGM given (not supported)
+	cmd        string // the command word: play, reset, init
+	dir        string // world directory (--dir, LORD_DIR, ".")
+	prefix     string // -P: lord.js's game data prefix
+	menu       string // -M: lord.js's menu directory
+	igm        string // module executable for +IGM or -IGM
+	installIGM bool
 }
 
 func newApp(o *options) *cli.App {
@@ -25,6 +27,7 @@ func newApp(o *options) *cli.App {
 	fs.StringVar(&o.prefix, "P", "", "legacy game data prefix")
 	fs.StringVar(&o.menu, "M", "", "legacy menu directory")
 	door.AddFlags(fs)
+	moduleArg := false
 	return &cli.App{
 		Name:    "lord",
 		Title:   "Legend of the Red Dragon " + game.Version + " — Go port of Synchronet's LORD",
@@ -60,11 +63,16 @@ logs and the flower garden are kept.`},
 			"lord reset                             start over in the world in .",
 		},
 		Notes: `lord.js's own arguments still work: RESET (any case), -P PREFIX (game
-data prefix) and -M DIR (menu directory).  +IGM and -IGM are accepted
-but in-game modules (JavaScript add-ons) are not supported.`,
+data prefix) and -M DIR (menu directory). Use +IGM PATH to register a
+native in-game module and -IGM PATH to remove it.`,
 		Passthrough: func(arg string) bool {
+			if moduleArg {
+				moduleArg = false
+				return true
+			}
 			switch strings.ToUpper(arg) {
 			case "+IGM", "-IGM":
+				moduleArg = true
 				return true
 			}
 			return false
@@ -80,7 +88,14 @@ func parseArgs(args []string) (o options, code int, ok bool) {
 	if err != nil {
 		return o, cli.ExitCode(err), false
 	}
-	o.igm = len(res.Passthrough) > 0
+	if len(res.Passthrough) > 0 {
+		if len(res.Passthrough) != 2 || res.Command.Name != "play" {
+			fmt.Fprintln(os.Stderr, "lord: use +IGM PATH or -IGM PATH with the world flags")
+			return o, 2, false
+		}
+		o.igm = res.Passthrough[1]
+		o.installIGM = strings.EqualFold(res.Passthrough[0], "+IGM")
+	}
 	o.cmd = res.Command.Name
 	if o.dir == "" {
 		o.dir = os.Getenv("LORD_DIR")

@@ -751,8 +751,10 @@ func (g *Game) start() {
 	// it can't (declining exits), but guard anyway.
 	if g.player != nil && g.player.OnNow {
 		if !g.player.Dead && g.player.HP > 0 {
-			// IGM resume (out<n>.lrd) is not supported.
-			g.main()
+			g.resumeIGM()
+			if !g.player.Dead && g.player.HP > 0 {
+				g.main()
+			}
 		}
 
 		g.player.OnNow = false

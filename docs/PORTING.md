@@ -38,9 +38,6 @@ same prompts, same order of output, same random rolls, same rules.
   SyncTERM icon cache are in `rip.go`.
 * psock (remote game server): drop every `psock !== undefined` branch and
   keep the local-file branch.
-* IGMs (in-game modules) are not supported: drop `handle_igm`, the `out*.lrd`
-  IGM command lines, `3rdparty.lrd`/`3rdalt.lrd` "other places" lists
-  (show the menu as if no IGMs were installed).
 * JS bugs: keep the observable behaviour and add a `// BUG (lord.js): ...`
   comment.  Fix only clear crashes/NaN corruption, with a `// DIFF: ...`
   comment.  One known pattern: `fmutex(name)` creates `name+'.lock'`, so a
@@ -101,3 +98,49 @@ to its own file(s).  Functions another group calls are already declared in
 `stubs_<group>.go` with the signature to keep; the owner deletes its stub
 file when its real implementations exist.  A function only used inside a
 group may get any signature the owner likes.
+
+
+## Other Places
+
+Synchronet LORD calls `js.exec` with `INSTALL` and expects the script to set
+`install.desc`. It writes the command and description on successive lines
+of `3rdparty.lrd`. The second line of `out<record>.lrd` records the command
+to resume on the player's next login. The reference leaves the daily
+maintenance hook unfinished (see `cmdline`, `handle_igm`, and `create_log`
+in the bundled `ref/synchronet/lord.js`).
+
+The Go edition keeps the paired-line registry, optional `3rdalt.lrd` menu
+and `igmsec.lrd` access threshold. Modules use a native executable or a
+script with its own interpreter. Synchronet JavaScript modules need a
+wrapper that supplies their runtime and implements the executable contract
+below. Register only programs you trust to run with the door's permissions.
+
+```sh
+lord --dir WORLD +IGM ./modules/grove
+lord --dir WORLD -IGM ./modules/grove
+```
+
+The executable path is relative to the world directory or absolute.
+A manually configured command can append whitespace-separated arguments.
+LORD replaces `*` with the active node number in those arguments.
+
+| First argument | Contract |
+|---|---|
+| `INSTALL` | Print a single menu description and exit successfully. |
+| `PLAY` | Enter from Other Places. Read keystrokes from stdin and write CP437 text to stdout. |
+| `RESUME` | Reopen an interrupted visit with the same warrior. |
+| `MAINT` | Run once after LORD's daily maintenance. This hook runs without a caller's input, with a 15-second limit. |
+
+`LORD_WORLD`, `LORD_NODE`, and `LORD_PLAYER_FILE` identify the active realm.
+In `PLAY` and `RESUME`, `LORD_PLAYER_RECORD` supplies the zero-based warrior
+record and `LORD_OUT_FILE` points to the visit marker. LORD saves the warrior
+before launch and reloads that same record when the module returns. Modules
+that edit binary player records should take the usual record lock and write
+in place. Use the marker or module-owned files for progress that must
+survive interruption. LORD removes the marker on successful return. A module
+can request an exit to the BBS by putting `QUIT` on the marker's second line
+and exiting successfully.
+
+Set `NoIGMs=true` in the realm's `lord.ini` to disable launch, resume and
+maintenance. A realm without registered modules shows undeveloped land
+under Other Places.

@@ -6,8 +6,8 @@
 // name of the original (forest() is (*Game).forest, check_mail() is
 // (*Game).checkMail).  ref/synchronet holds the source that was ported.
 //
-// The remote game server (lordsrv.js / psock) and Synchronet JavaScript
-// in-game modules (IGMs) require separate compatibility support.
+// Other Places supports native in-game modules through an executable
+// interface. See docs/PORTING.md for Synchronet compatibility details.
 package game
 
 import (

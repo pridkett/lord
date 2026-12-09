@@ -3,6 +3,7 @@ package game
 import (
 	"fmt"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -256,12 +257,54 @@ func (g *Game) mainMenu() {
 	}
 }
 
-// mainOtherPlacesMenu is main()'s other_places_menu(), as shown with no
-// IGMs installed (3rdalt.lrd/3rdparty.lrd are IGM lists).
-func (g *Game) mainOtherPlacesMenu() {
-	g.lln(" `%`r0`c  Other Options")
-	g.lln("`2-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-	g.lln("  `0(`2Currently Undeveloped Land`0)")
+// otherPlaces lists the realm's installed modules and launches a selection.
+func (g *Game) otherPlaces() {
+	places := g.igmPlaces()
+	g.foreground(10)
+	g.background(0)
+	if g.rip {
+		g.lrdrip("W1")
+	}
+	draw := func() {
+		if alt := g.gamedir("3rdalt.lrd"); len(places) > 0 && fileExists(alt) {
+			g.displayFile(alt, false, false)
+			return
+		}
+		g.lln(" `%`r0`c  Other Options")
+		g.lln("`2-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+		if len(places) == 0 {
+			g.lln("  `0(`2Currently Undeveloped Land`0)")
+		}
+		for i, place := range places {
+			g.lln(fmt.Sprintf("  `2(`0%d`2) %s", i+1, place.description))
+		}
+	}
+	for {
+		draw()
+		g.checkMail()
+		g.sln("")
+		g.lw("  `2What's your pleasure? [`0Q`2] (`0? for menu`2) : `%")
+		var choice string
+		if len(places) < 10 {
+			choice = strings.ToUpper(g.getkey())
+		} else {
+			choice = strings.ToUpper(strings.TrimSpace(g.consoleGetstr(GetStrOpts{Len: len(strconv.Itoa(len(places)))})))
+		}
+		if choice == "Q" || choice == "\r" || choice == "" {
+			break
+		}
+		if i, err := strconv.Atoi(choice); err == nil && i > 0 && i <= len(places) && g.igmAccess() {
+			g.visitIGM(places[i-1], "PLAY")
+			if g.player.Dead || g.player.HP <= 0 {
+				break
+			}
+		}
+	}
+	g.sln("")
+	g.sln("")
+	if g.rip {
+		g.mainMenu()
+	}
 }
 
 // main is main(): the Town Square.
@@ -367,44 +410,8 @@ func (g *Game) main() {
 				g.mainMenu()
 			}
 		case "O":
-			g.foreground(10)
-			g.background(0)
-			// IGMs are not supported: there are no other places.
-			if g.player.Expert {
-				g.sclrscr()
-				g.sln("")
-				g.sln("")
-			} else {
-				if g.rip {
-					g.lrdrip("W1")
-				}
-				g.mainOtherPlacesMenu()
-			}
-			g.checkMail()
-			for {
-				g.sln("")
-				g.lw("  `2What's your pleasure? [`0Q`2] (`0? for menu`2) : `%")
-				ch = strings.ToUpper(g.getkey())
-				if ch == "\r" {
-					ch = "Q"
-				}
-				if digitsRE.MatchString(ch) {
-					// No place number is valid without IGMs.
-					g.mainOtherPlacesMenu()
-					g.checkMail()
-				} else if ch == "?" {
-					g.mainOtherPlacesMenu()
-					g.checkMail()
-				}
-				if ch == "Q" {
-					break
-				}
-			}
-			g.sln("")
-			g.sln("")
-			if g.rip {
-				g.mainMenu()
-			}
+			g.otherPlaces()
+			quit = g.player.Dead || g.player.HP <= 0
 		case "F":
 			g.forest()
 			if g.player.Dead {
