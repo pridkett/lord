@@ -83,10 +83,6 @@ func (g *Game) equipmentMenu(shop equipmentShop, buy, sell func()) {
 	}
 }
 
-func (g *Game) interactiveEquipment() bool {
-	return g.illustratedLayout() || g.lightbars()
-}
-
 // equipmentCatalog returns the item to inspect, or zero to leave the counter.
 // The numbered entry is retained alongside keyboard and pointer selection.
 func (g *Game) equipmentCatalog(shop equipmentShop, buying bool) int64 {

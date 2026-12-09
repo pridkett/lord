@@ -12,7 +12,7 @@ import (
 func TestIllustratedLocationArt(t *testing.T) {
 	scene := rip.NewIllustration()
 	for _, place := range []illustratedLocation{
-		realmGate, recruit, townSquare, forestPath, forestTrader, forestCave, oliviaPortrait, forestFight, dragonLair,
+		realmGate, recruit, townSquare, duelingField, forestPath, forestTrader, forestCave, oliviaPortrait, forestFight, dragonLair,
 		redDragonInn, weaponsmith, armourer, bankVault, healersHut, trainingYard,
 		chronicle, correspond, warriorFolio, darkTavern, cardTable, memorial,
 	} {
@@ -171,7 +171,7 @@ func illustratedFlow(t *testing.T, keys string) (*Game, *[]illustratedFrame) {
 	g.con.refreshScene = func() {
 		profile := g.sess.ScreenProfile()
 		g.sceneCols, g.sceneRows = profile.Cols, profile.Rows
-		if !g.con.sceneDirty || len(g.illustration.Choices) == 0 {
+		if !g.con.sceneDirty || (len(g.illustration.Choices) == 0 && g.illustration.MenuHint == "") {
 			return
 		}
 		var keys []string
@@ -247,13 +247,79 @@ func TestIllustratedArmourShop(t *testing.T) {
 }
 
 func TestIllustratedTrainingYard(t *testing.T) {
-	g, frames := illustratedFlow(t, "q\rr")
+	// Select the Question lightbar from the visible list, read the answer,
+	// then return by keyboard.
+	g, frames := illustratedFlow(t, "\x1b[<0;8;12M\rr")
 	g.turgons()
 
-	screen := findIllustratedFrame(t, *frames, trainingYard, "Q,A,R,V")
-	expectIllustratedRow(t, screen.image, 0, 184, "  Training with Halder")
+	menu := findIllustratedFrame(t, *frames, trainingYard, "")
+	expectIllustratedRow(t, menu.image, 16, 184, "Training with Halder")
+	expectIllustratedRow(t, menu.image, 16, 214, " [Q] Question master")
+	expectIllustratedRow(t, menu.image, 200, 214, "Get advice on the next level")
 	findIllustratedFrame(t, *frames, trainingYard, "\r")
 	if g.illustratedAt != townSquare {
 		t.Fatalf("training left location=%s", g.illustratedAt.title)
+	}
+}
+
+func TestIllustratedTownRedisplaysAfterReturning(t *testing.T) {
+	// Click the Inn, return, click the player-fight field, examine the dirt,
+	// then return again. No question-mark shortcut is sent.
+	keys := "\x1b[<0;8;12Mr\x1b[<0;8;18Me\rrqy"
+	g, frames := illustratedFlow(t, keys)
+	func() {
+		defer func() {
+			if got := recover(); got != (exitSignal{0}) {
+				t.Fatalf("unexpected town exit: %v", got)
+			}
+		}()
+		g.main()
+	}()
+
+	var townVisits int
+	seenInn, seenField := false, false
+	for _, frame := range *frames {
+		switch {
+		case frame.place == townSquare && frame.keys == "":
+			expectIllustratedRow(t, frame.image, 16, 184, " [F] Forest")
+			expectIllustratedRow(t, frame.image, 16, 204, " [I] Red Dragon Inn")
+			expectIllustratedRow(t, frame.image, 320, 184, " [D] Daily news")
+			townVisits++
+		case frame.place == redDragonInn:
+			seenInn = true
+		case frame.place == duelingField && frame.keys == "":
+			expectIllustratedRow(t, frame.image, 16, 184, "Player fights left today: 0")
+			expectIllustratedRow(t, frame.image, 16, 224, " [S] Find a warrior")
+			expectIllustratedRow(t, frame.image, 200, 224, "Search by full or partial name")
+			seenField = true
+		}
+	}
+	if townVisits != 3 || !seenInn || !seenField {
+		t.Fatalf("town visits=%d, Inn=%v, player-fight field=%v", townVisits, seenInn, seenField)
+	}
+}
+
+func TestIllustratedFieldTargetCanBeCanceled(t *testing.T) {
+	g, frames := illustratedFlow(t, "sRival\rynr")
+	g.player = g.playerNew(false)
+	g.player.Name = "Caller"
+	g.player.Put()
+	rival := g.playerNew(false)
+	rival.Name = "Rival"
+	rival.Put()
+	fights := g.player.PvPFights
+
+	g.slaughterOthers()
+
+	var sawAttackChoice bool
+	for _, frame := range *frames {
+		if frame.place == duelingField && frame.keys == "" &&
+			hasIllustratedRow(frame.image, 16, 224, " [N] Back to the field") {
+			sawAttackChoice = true
+		}
+	}
+	rival.ReLoad()
+	if !sawAttackChoice || g.player.PvPFights != fights || rival.Dead {
+		t.Fatalf("attack choice visible=%v, player fights=%d, rival dead=%v", sawAttackChoice, g.player.PvPFights, rival.Dead)
 	}
 }

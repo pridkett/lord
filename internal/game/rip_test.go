@@ -4,6 +4,7 @@ import (
 	"crypto/md5"
 	"encoding/base64"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"strings"
 	"sync"
@@ -249,4 +250,56 @@ func TestKittyDailyHappeningsClicks(t *testing.T) {
 		}
 	}
 	g.closeKitty()
+}
+
+func TestClassicRIPRoomButtons(t *testing.T) {
+	for _, tc := range []struct {
+		scene, keys string
+		enter       func(*Game)
+	}{
+		{"TURGON", "QAVR", (*Game).turgons},
+		{"WAR", "LSEWR", (*Game).slaughterOthers},
+	} {
+		t.Run(tc.scene, func(t *testing.T) {
+			term := newFakeTerm(false)
+			g, done := detectSession(t, term)
+			defer done()
+			g.player = &Player{Level: 1}
+			g.rip = true
+			g.kitty = rip.New(assets.Read)
+			g.buildRipIndex()
+			g.lrdrip(tc.scene)
+			g.con.Flush()
+
+			var keys strings.Builder
+			for _, action := range g.kitty.Actions {
+				keys.WriteString(strings.ToUpper(action.Keys))
+			}
+			for _, key := range tc.keys {
+				if !strings.ContainsRune(keys.String(), key) {
+					t.Errorf("RIP scene missing %c button", key)
+				}
+			}
+			click := ""
+			for y := 1; y <= g.sceneRows && click == ""; y++ {
+				for x := 1; x <= g.sceneCols; x++ {
+					actions := g.kitty.ButtonsAt(g.scenePoint(x, y))
+					if len(actions) == 1 && strings.EqualFold(actions[0].Keys, "R") {
+						click = fmt.Sprintf("\x1b[<0;%d;%dM", x, y)
+						break
+					}
+				}
+			}
+			if click == "" {
+				t.Fatal("Return is not clickable")
+			}
+			term.mu.Lock()
+			term.reply(click + "Z")
+			term.mu.Unlock()
+			tc.enter(g)
+			if k := g.getkey(); k != "Z" {
+				t.Fatalf("Return click consumed the following key: %q", k)
+			}
+		})
+	}
 }

@@ -320,6 +320,19 @@ func (g *Game) chooseProfession(dhTavern bool) int64 {
 // findPlayer is find_player(): pick a player by full or partial name;
 // -1 if none was chosen.
 func (g *Game) findPlayer() int64 {
+	return g.findPlayerByName(func(op *Player) bool {
+		g.sln("")
+		g.lw("  `2You mean \"`0" + op.Name + "\"? `2[`%Y`2] `: ")
+		ch := strings.ToUpper(g.getkey())
+		if ch != "N" {
+			ch = "Y"
+		}
+		g.sln(ch)
+		return ch == "Y"
+	})
+}
+
+func (g *Game) findPlayerByName(accept func(*Player) bool) int64 {
 	g.sln("")
 	g.lln("  `2(full or `0PARTIAL`2 name)")
 	g.lw("  NAME: `%")
@@ -332,18 +345,9 @@ func (g *Game) findPlayer() int64 {
 			continue
 		}
 		tname := strings.ToUpper(dispStr(op.Name))
-		if strings.Contains(tname, ucname) {
+		if strings.Contains(tname, ucname) && accept(op) {
 			g.sln("")
-			g.lw("  `2You mean \"`0" + op.Name + "\"? `2[`%Y`2] `: ")
-			ch := strings.ToUpper(g.getkey())
-			if ch != "N" {
-				ch = "Y"
-			}
-			g.sln(ch)
-			if ch == "Y" {
-				g.sln("")
-				return int64(op.Record)
-			}
+			return int64(op.Record)
 		}
 	}
 	return -1

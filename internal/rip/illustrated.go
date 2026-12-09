@@ -50,6 +50,7 @@ type Illustration struct {
 	plate                *image.Paletted
 	Choices              []Action
 	Hover                int
+	MenuHint             string
 }
 
 func NewIllustration() *Illustration {
@@ -178,6 +179,8 @@ func (s *Illustration) Display(menu *ActionMenu, editing bool, hud IllustrationH
 		y := w.Bounds.Min.Y + (w.Cursor.Y+1)*w.Cell.Y - 1
 		view.bar(image.Rect(x, y, x+w.Cell.X, y+1), rule)
 		s.drawButton(&view, 0, Action{Label: "Submit", Keys: "\r"})
+	} else if s.MenuHint != "" {
+		view.text(image.Pt(15, 427), s.MenuHint, vellum, 1)
 	} else if len(s.Choices) == 0 {
 		view.text(image.Pt(15, 427), "Keyboard input", dimGold, 1)
 	} else {

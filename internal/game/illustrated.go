@@ -16,6 +16,7 @@ var (
 	recruit        = illustratedLocation{"training", "THE REALM / ARRIVAL", "NEW WARRIOR"}
 	memorial       = illustratedLocation{"dragon", "THE REALM / FATE", "FALLEN WARRIOR"}
 	townSquare     = illustratedLocation{"town", "THE REALM / TOWN", "TOWN SQUARE"}
+	duelingField   = illustratedLocation{"dueling-field", "THE REALM / OUTSKIRTS", "THE DUELING|FIELD"}
 	forestPath     = illustratedLocation{"forest", "THE WILDS / FOREST", "THE FOREST"}
 	forestTrader   = illustratedLocation{"forest", "THE WILDS / CLEARING", "HORSE TRADER"}
 	forestCave     = illustratedLocation{"cave", "THE WILDS / CAVE", "CREEPY EVENT"}
@@ -116,7 +117,8 @@ func (g *Game) illustratedStatus() rip.IllustrationHUD {
 		hud.Rows[0][0] = "Enemy HP " + prettyInt(max(0, op.HP))
 	}
 	if op != nil || g.illustratedAt == forestPath || g.illustratedAt == forestTrader ||
-		g.illustratedAt == forestCave || g.illustratedAt == oliviaPortrait || g.illustratedAt == weaponsmith {
+		g.illustratedAt == forestCave || g.illustratedAt == oliviaPortrait || g.illustratedAt == weaponsmith ||
+		g.illustratedAt == townSquare || g.illustratedAt == trainingYard || g.illustratedAt == duelingField {
 		seconds := max(0, g.secondsRemaining()-30)
 		hud.Rows[3][1] = fmt.Sprintf("Time %d:%02d", seconds/60, seconds%60)
 	}
