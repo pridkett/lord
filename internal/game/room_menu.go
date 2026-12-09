@@ -166,11 +166,15 @@ func (g *Game) drawRoomChoice(item screen.Item, col, row, width int, focus bool)
 		attr = 0x6f
 	}
 	label := fmt.Sprintf(" [%c] %s", item.Key, item.Label)
-	if item.Detail == "" {
-		c.viewportText(col, row, width, attr, fmt.Sprintf("%-*s", width, label))
-		return
+	labelWidth := width
+	if item.Detail != "" {
+		labelWidth = min(width, 23)
+		c.viewportText(col+labelWidth, row, width-labelWidth, pick(focus, attr, 7), fmt.Sprintf("%-*s", width-labelWidth, item.Detail))
 	}
-	const labelWidth = 23
 	c.viewportText(col, row, labelWidth, attr, fmt.Sprintf("%-*s", labelWidth, label))
-	c.viewportText(col+labelWidth, row, width-labelWidth, pick(focus, attr, 7), fmt.Sprintf("%-*s", width-labelWidth, item.Detail))
+	// Keep the shortcut on a dark surface so its cyan brackets and gold
+	// letter retain their contrast when the rest of the row turns amber.
+	c.viewportText(col+1, row, 1, 11, "[")
+	c.viewportText(col+2, row, 1, 14, string(item.Key))
+	c.viewportText(col+3, row, 1, 11, "]")
 }
