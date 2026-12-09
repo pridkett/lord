@@ -369,7 +369,8 @@ func (g *Game) innFileCopy(src, dst string) bool {
 
 // converse is converse(): the conversation at the bar (darkhorse: the
 // Dark Cloak Tavern's).
-func (g *Game) converse(darkhorse bool) {
+// converse reports a rejected entry so a full-screen caller can show the error.
+func (g *Game) converse(darkhorse bool) bool {
 	p := g.player
 	fname := g.gamedir(pick(darkhorse, "darkbar.lrd", "bar.lrd"))
 
@@ -416,12 +417,12 @@ func (g *Game) converse(darkhorse bool) {
 		if len(l) < 2 {
 			g.sln("  You decide not to speak..You really don't have anything to say.")
 			g.sln("  (ENTRY NOT ENTERED)")
-			return
+			return true
 		}
 		if len(l) > 75 {
 			g.sln("  You talk so long, that it bores the other warriors!")
 			g.sln("  (ENTRY NOT ENTERED)")
-			return
+			return true
 		}
 		g.fmutex(fname)
 		all, ok := readLines(fname)
@@ -447,4 +448,5 @@ func (g *Game) converse(darkhorse bool) {
 
 		g.rfmutex(fname)
 	}
+	return false
 }

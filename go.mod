@@ -4,7 +4,7 @@ go 1.26.5
 
 require (
 	github.com/charmbracelet/x/ansi v0.12.0
-	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261209011935-0f2190561b69
+	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261209045134-356c1b640658
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/text v0.43.0
 )

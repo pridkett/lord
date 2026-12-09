@@ -86,15 +86,11 @@ func (g *Game) loadReading(id string) (readingDocument, bool) {
 	default:
 		return readingDocument{}, false
 	}
-	start, ok := g.txtindex[section]
-	if !ok {
+	lines := g.textSection(section)
+	if lines == nil {
 		return readingDocument{}, false
 	}
-	end := start
-	for end < len(g.txt) && !strings.HasPrefix(g.txt[end], "@#") {
-		end++
-	}
-	return parseReading(title, g.txt[start:end]), true
+	return parseReading(title, lines), true
 }
 
 type readingVisit struct {
