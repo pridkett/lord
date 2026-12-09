@@ -34,9 +34,10 @@ func (g *Game) menuKey(menu screen.Menu, cancel string) string {
 
 var introChoices = screen.Menu{Title: "Legend of the Red Dragon", Theme: screen.Amber, Items: []screen.Item{
 	{Key: 'E', Label: "Enter realm"},
+	{Key: 'S', Label: "Story"},
 	{Key: 'I', Label: "Instructions"},
 	{Key: 'L', Label: "List warriors"},
-	{Key: 'S', Label: "Story"},
+	{Key: 'A', Label: "About the Go edition"},
 	{Key: 'Q', Label: "Quit back to the BBS"},
 }}
 

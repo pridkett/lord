@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // turgons is turgons(): Turgon's Warrior Training.
@@ -13,12 +15,19 @@ func (g *Game) turgons() {
 	var trainer *Player
 	var ch string
 	p := g.player
+	illustrated := g.illustratedLayout()
+	choices := []rip.Action{
+		command("Q", "Question master"), command("A", "Challenge"), command("R", "Return to town"), command("V", "Hall of Fame"),
+	}
+	if illustrated {
+		defer g.sclrscr()
+	}
 
 	menu := func() {
 		g.sclrscr()
 		if g.rip {
 			g.lrdrip("TURGON")
-		} else {
+		} else if !illustrated {
 			g.lrdfile("TURGON")
 		}
 	}
@@ -29,9 +38,22 @@ func (g *Game) turgons() {
 		} else {
 			trainer = g.getTrainer(11)
 		}
-		g.lln("  `3`2Your master is `%" + trainer.Name + "`2.")
-		g.sln("")
-		g.lln("  `5Turgon's Warrior Training`2")
+		if illustrated {
+			g.sclrscr()
+			g.sln("")
+			g.lln("  `%Training with " + trainer.Name)
+			g.sln("")
+			if p.Level < 12 {
+				g.lln("  `2Experience: `%" + prettyInt(p.Exp) + " `2/ `%" + prettyInt(trainer.Need))
+				if p.SeenMaster {
+					g.sln("  Your next challenge is tomorrow.")
+				}
+			}
+		} else {
+			g.lln("  `3`2Your master is `%" + trainer.Name + "`2.")
+			g.sln("")
+			g.lln("  `5Turgon's Warrior Training`2")
+		}
 
 		if p.Level > 11 {
 			g.sln("")
@@ -42,7 +64,7 @@ func (g *Game) turgons() {
 			g.more()
 			return true
 		}
-		if !g.rip {
+		if !g.rip && !illustrated {
 			g.lln("`2  (Q,A,V,R)  (`0? for menu`2)")
 		}
 		return false
@@ -54,9 +76,11 @@ func (g *Game) turgons() {
 			return
 		}
 
-		g.commandPrompt()
-		ch = strings.ToUpper(g.illustratedKey(command("Q", "Question"), command("A", "Challenge"), command("R", "Return"), command("V", "View master")))
-		if !g.rip {
+		if !illustrated {
+			g.commandPrompt()
+		}
+		ch = strings.ToUpper(g.illustratedKey(choices...))
+		if !g.rip && !illustrated {
 			g.sln(ch)
 		}
 		switch ch {
@@ -72,9 +96,16 @@ func (g *Game) turgons() {
 				menu()
 			}
 		case "?":
-			menu()
+			if illustrated {
+				g.chooseSceneAction(choices)
+			} else {
+				menu()
+			}
 		// DIFF (lord.js): Removed space which just skipped prompt.
 		case "V":
+			if illustrated {
+				g.sclrscr()
+			}
 			if g.rip {
 				g.lrdrip("W1")
 			}
@@ -327,5 +358,8 @@ func (g *Game) turgonsAttackMaster(trainer *Player) {
 		g.raiseClass()
 		p.SeenMaster = false
 		g.tournamentCheck()
+		if g.illustratedLayout() {
+			g.moreNomail()
+		}
 	}
 }

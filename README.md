@@ -99,10 +99,21 @@ and icons to Kitty, with their original text windows and buttons. ANSI uses
 the text interface even on a Kitty-capable terminal. SyncTERM can negotiate
 native RIP when no Kitty host or explicit browser choice is present.
 
-Open **Instructions** with **I** at the LORD entrance. Use the arrow keys or
-mouse wheel to scroll by line, Page Up and Page Down to move by page, and
-Home and End to jump. Illustrated Kitty also has clickable page buttons.
-Press Esc or Enter to return to the entrance.
+At the entrance, **S** opens the Story, **I** opens Instructions, and **A**
+opens About. Scroll with the arrows, wheel, or page keys. Click an in-game
+link or press its displayed number. Esc returns to the previous page.
+Click the repository link in About to open it in your browser.
+
+Sysops can author Markdown in the `@#STORY` and `@#HINTS` sections of
+`lordtxt.lrd` by starting each section with a top-level heading. A world can
+also override the built-in About page by supplying `about.md`. Documents
+support headings, emphasis, lists, quotes, code, hard line breaks, heading
+anchors, and HTTP(S) links. Use `lord:story`, `lord:instructions`, and
+`lord:about` to link between pages. The reader renders text in CP437.
+
+The two equipment shops use arrow keys, item numbers, and clickable
+inventory rows. Review the price and equipment requirements before
+confirming a purchase.
 
 For direct terminal play, the host can confirm Kitty support with
 `RENEGADE_KITTY_GRAPHICS=1`. Set `LORD_GRAPHICS=ansi`, `rip`, or

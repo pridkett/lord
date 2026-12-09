@@ -575,13 +575,22 @@ func (g *Game) introMenu() string {
 			g.lln("                         `2(`0E`2)nter the realm of the Dragon")
 			g.lln("                         `2(`0I`2)nstructions")
 			g.lln("                         `2(`0L`2)ist Warriors")
+			g.lln("                         `2(`0S`2)tory")
+			g.lln("                         `2(`0A`2)bout the Go edition")
 			g.lln("                         `2(`0Q`2)uit back to BBS")
 		}
 		if g.illustrated {
-			g.lw("  Your choice, warrior? [E]: ")
+			g.sclrscr()
+			g.sln("")
+			g.lln("  `%LORD " + Version)
+			g.sln("")
+			g.lln("  `2Inactive warriors leave after `%" + itoa(g.Settings.DeleteDays) + " `2days.")
+			g.sln("")
+			g.showAlone()
 			ch = g.illustratedMenuKey(introChoices)
 		} else if g.lightbars() {
 			menu := introChoices
+			menu.Subtitle = "LORD " + Version
 			menu.Info = []string{"Day " + itoa(g.state.Days) + " in the realm", "Inactive warriors leave after " + itoa(g.Settings.DeleteDays) + " days."}
 			ch = g.menuKey(menu, "Q")
 		} else {
@@ -589,7 +598,7 @@ func (g *Game) introMenu() string {
 				g.sln("")
 				g.lw("                         `2Your choice, warrior? [`0E`2]: `%")
 				ch = strings.ToUpper(g.getkey())
-				if !strings.Contains("SE\rILQ1234567890", ch) {
+				if !strings.Contains("ASE\rILQ1234567890", ch) {
 					g.sln("")
 					g.sln("")
 					g.lln(center("`2Try entering a valid option, it might actually do something."))
@@ -622,20 +631,18 @@ func (g *Game) introMenu() string {
 			g.lrdfile("ACCESSD")
 		case "Q":
 			g.quitMsg()
-		case "S":
-			if g.rip {
-				g.lrdrip("W1")
+		case "S", "A", "I":
+			switch ch {
+			case "S":
+				g.story()
+			case "I":
+				g.instructions()
+			case "A":
+				g.readDocuments("about")
 			}
-			g.lln("`c  `2You have pressed the `0S`2 key.  `0S`2 is for story.")
-			g.sln("")
-			g.moreNomail()
-			g.lrdfile("STORY", true)
-			g.moreNomail()
 			if g.rip {
-				g.sln("")
 				g.lrdrip("LOGON")
 			}
-			g.sln("")
 		case "L":
 			if !fileExists(g.gamedir("player.bin")) {
 				g.sln("")
@@ -660,11 +667,6 @@ func (g *Game) introMenu() string {
 				}
 				g.sln("")
 				g.sln("")
-			}
-		case "I":
-			g.instructions()
-			if g.rip {
-				g.lrdrip("LOGON")
 			}
 		}
 		if (g.lightbars() || g.illustrated) && len(ch) == 1 && ch[0] >= '0' && ch[0] <= '9' {
@@ -775,10 +777,8 @@ func (g *Game) start() {
 	}
 	g.getState(false)
 	g.sweepOffline()
-	if !g.rip {
-		if !g.illustrated {
-			g.lln(center("`2The current game has been running `0" + itoa(g.state.Days) + "`2 days."))
-		}
+	if !g.rip && !g.illustrated {
+		g.lln(center("`2The current game has been running `0" + itoa(g.state.Days) + "`2 days."))
 		g.lln(center("`2Players are deleted after `0" + itoa(g.Settings.DeleteDays) + "`2 days of inactivity."))
 		g.showAlone()
 	}

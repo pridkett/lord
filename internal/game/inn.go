@@ -1,6 +1,10 @@
 package game
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/pridkett/lord/internal/rip"
+)
 
 // announce is announce(): put a message in the daily happenings.
 func (g *Game) announce() {
@@ -490,11 +494,20 @@ func (g *Game) flirtWithViolet() bool {
 func (g *Game) redDragonInn() {
 	defer g.location(redDragonInn)()
 	p := g.player
+	illustrated := g.illustratedLayout()
+	choices := []rip.Action{
+		command("T", "Bartender"), command("H", "Hear a song"), command("R", "Return to town"),
+		command("C", "Talk with patrons"), command("F", "Flirt"), command("G", "Get a room"),
+		command("D", "Daily news"), command("V", "View stats"), command("M", "Announce"), command("W", "Write mail"),
+	}
+	if illustrated {
+		defer g.sclrscr()
+	}
 	done := false
 	justArrived := true
 
 	menu := func() {
-		if !p.Expert {
+		if !illustrated && !p.Expert {
 			if g.rip {
 				// TODO (lord.js): RDI is ANSI, RDIF is lordtext!
 				g.lrdrip("RDI")
@@ -517,24 +530,40 @@ func (g *Game) redDragonInn() {
 	g.sclrscr()
 	menu()
 
+	if illustrated {
+		g.sln("")
+		g.lln("  `%At the hearth")
+		g.sln("")
+		g.lln("  `2The fire crackles, and the smell of spiced cider")
+		g.sln("  hangs over the common room. The bartender keeps an")
+		g.sln("  ear on the tables while Seth Able tunes his lute.")
+	}
+
 	for !done {
 		g.checkMail()
 		g.foreground(5)
-		if !g.rip {
+		if !g.rip && !illustrated {
 			g.sln("")
 			g.lln("  The Red Dragon Inn   `8(? for menu)")
 			g.sln("  (C,D,F,T,G,V,H,M,R)")
 			g.commandPrompt()
 		}
-		ch := strings.ToUpper(g.illustratedKey(command("F", "Flirt"), command("D", "Daily news"), command("R", "Return"), command("C", "Conversation"), command("T", "Bartender"), command("G", "Get a room"), command("V", "View stats"), command("H", "Hear a song"), command("M", "Announce"), command("W", "Write mail")))
-		if !g.rip {
+		ch := strings.ToUpper(g.illustratedKey(choices...))
+		if !g.rip && !illustrated {
 			g.sln(ch)
+		}
+		if illustrated && len(ch) == 1 && strings.Contains("VYWGDTCHMF", ch) {
+			g.sclrscr()
 		}
 		switch ch {
 		case "R", "Q", "\r":
 			done = true
 		case "?":
-			menu()
+			if illustrated {
+				g.chooseSceneAction(choices)
+			} else {
+				menu()
+			}
 		case "V", "Y":
 			g.showStats()
 			if g.rip {

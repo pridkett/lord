@@ -117,18 +117,37 @@ func TestForestPortraits(t *testing.T) {
 }
 
 func TestIllustratedWeaponsShop(t *testing.T) {
-	// List prices, buy a Stick with the Yes button, then return to town.
-	g, frames := illustratedFlow(t, "l\rb1\r\x1b[<0;10;24M\rr")
+	// Click the second item, confirm with the Yes button, and return to town.
+	g, frames := illustratedFlow(t, "l\rb\x1b[<0;10;13M\x1b[<0;10;24M\rr")
 	g.kingArthurs()
 
 	menu := findIllustratedFrame(t, *frames, weaponsmith, "B,S,R,L,Y")
 	expectIllustratedRow(t, menu.image, 0, 184, "  Current weapon: Fists")
-	list := findIllustratedFrame(t, *frames, weaponsmith, "\r")
-	expectIllustratedRow(t, list.image, 0, 184, "   No.  Weapon")
-	expectIllustratedRow(t, list.image, 0, 334, "   15   Death Sword")
+	list := findIllustratedFrame(t, *frames, weaponsmith, "R")
+	expectIllustratedRow(t, list.image, 16, 174, "KING ARTHUR'S WEAPONS  /  PRICE LIST")
 	findIllustratedFrame(t, *frames, weaponsmith, "Y,N")
-	if g.player.Weapon != "Stick" || g.player.Gold != 19800 || g.illustratedAt != townSquare {
+	if g.player.Weapon != "Dagger" || g.player.Gold != 19000 || g.illustratedAt != townSquare {
 		t.Fatalf("shopping left weapon=%q, gold=%d and place=%s", g.player.Weapon, g.player.Gold, g.illustratedAt.title)
+	}
+}
+
+func TestIllustratedInnPreservesBartenderReply(t *testing.T) {
+	g, frames := illustratedFlow(t, "tr")
+	g.player.Name = "Test Warrior"
+	g.redDragonInn()
+
+	choices := "T,H,R,C,F,G,D,V,M,W"
+	room := findIllustratedFrame(t, *frames, redDragonInn, choices)
+	expectIllustratedRow(t, room.image, 0, 184, "  At the hearth")
+	found := false
+	for _, frame := range *frames {
+		if frame.place == redDragonInn && frame.keys == choices &&
+			hasIllustratedRow(frame.image, 0, 224, "  \"I don't recall ever hearing the name") {
+			found = true
+		}
+	}
+	if !found || g.illustratedAt != townSquare {
+		t.Fatalf("bartender reply visible=%v, final location=%s", found, g.illustratedAt.title)
 	}
 }
 
@@ -207,5 +226,34 @@ func forestRoll(encounter int64, special bool) *rand.Rand {
 		if (rng.Int64N(5) == 1) == special && rng.Int64N(pick(special, int64(15), 10)) == encounter {
 			return rand.New(rand.NewPCG(seed, 0))
 		}
+	}
+}
+
+func TestIllustratedArmourShop(t *testing.T) {
+	g, frames := illustratedFlow(t, "b\x1b[<0;10;12M\x1b[<0;10;24M\rr")
+	g.player.Arm = "Nothing!"
+	g.abdulsArmour()
+
+	menu := findIllustratedFrame(t, *frames, armourer, "B,S,R,L,Y")
+	expectIllustratedRow(t, menu.image, 0, 184, "  Current armour: Nothing!")
+	catalog := findIllustratedFrame(t, *frames, armourer, "R,\r")
+	expectIllustratedRow(t, catalog.image, 16, 174, "ABDUL'S ARMOUR  /  BUY")
+	findIllustratedFrame(t, *frames, armourer, "Y,N")
+	first := g.getArmour(1)
+	if g.player.Arm != first.Name || g.player.Def != first.Num ||
+		g.player.Gold != 20000-first.Price || g.illustratedAt != townSquare {
+		t.Fatalf("armour=%q defense=%d gold=%d location=%s", g.player.Arm, g.player.Def, g.player.Gold, g.illustratedAt.title)
+	}
+}
+
+func TestIllustratedTrainingYard(t *testing.T) {
+	g, frames := illustratedFlow(t, "q\rr")
+	g.turgons()
+
+	screen := findIllustratedFrame(t, *frames, trainingYard, "Q,A,R,V")
+	expectIllustratedRow(t, screen.image, 0, 184, "  Training with Halder")
+	findIllustratedFrame(t, *frames, trainingYard, "\r")
+	if g.illustratedAt != townSquare {
+		t.Fatalf("training left location=%s", g.illustratedAt.title)
 	}
 }
