@@ -775,7 +775,6 @@ func cleanStr(str string) string {
 			i++
 		}
 	}
-	// TODO (lord.js): This is where badwords replacements should happen...
 	return b.String()
 }
 

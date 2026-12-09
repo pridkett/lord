@@ -17,7 +17,7 @@ func (g *Game) romance(prompt string, mopts, fopts []string, to int64, shorttxt,
 		line = fopts[g.random(int64(len(fopts)))]
 	}
 
-	line = cleanStr(g.getstr(0, 0, 53, 1, 15, line, GetStrOpts{}))
+	line = g.cleanPlayerText(g.getstr(0, 0, 53, 1, 15, line, GetStrOpts{}))
 	g.sln("")
 	g.sln("")
 
@@ -283,7 +283,7 @@ func (g *Game) haveBaby() {
 		g.foreground(2)
 		g.sln("  What would you like to name this child?")
 		g.sw("  Name :")
-		nm := strings.TrimSpace(cleanStr(g.getstr(0, 0, 40, 1, 15, "", GetStrOpts{})))
+		nm := strings.TrimSpace(g.cleanPlayerText(g.getstr(0, 0, 40, 1, 15, "", GetStrOpts{})))
 		mstr := "  `0" + p.Name + " `2gives birth to a boy!  His name is `%" + nm + "`2."
 		if p.MarriedTo > -1 {
 			op = g.playerGet(p.MarriedTo)
@@ -314,7 +314,7 @@ func (g *Game) haveBaby() {
 		g.foreground(2)
 		g.sln("  What would you like to name this child?")
 		g.lw("  `2Name :")
-		nm := strings.TrimSpace(cleanStr(g.getstr(0, 0, 40, 1, 15, "", GetStrOpts{})))
+		nm := strings.TrimSpace(g.cleanPlayerText(g.getstr(0, 0, 40, 1, 15, "", GetStrOpts{})))
 		mstr := "  `0" + p.Name + " `2gives birth to a girl!  Her name is `%" + nm + "`2."
 		if p.MarriedTo > -1 {
 			op = g.playerGet(p.MarriedTo)

@@ -537,7 +537,7 @@ func (g *Game) forestDarkhorseChance() {
 		} else if ich == "P" {
 			g.lln("  `0\"Ok, enter your practice line.\"")
 			g.lw("  `2Text `0: `%")
-			line := cleanStr(g.consoleGetstr(GetStrOpts{Len: 69}))
+			line := g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 69}))
 			g.sln("")
 			g.lln("  `0\"Here is what that would look like.\"")
 			g.lln("`2  `%" + line)
@@ -617,7 +617,7 @@ func (g *Game) forestDarkhorseOldMan() {
 			g.lln("  `0\"What do you want me to remember about you?\"")
 			g.lw(" `2-> `%")
 			// TODO: Is a different string input than everything else...
-			l = cleanStr(g.consoleGetstr(GetStrOpts{Len: 70}))
+			l = g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 70}))
 			if l != "" {
 				g.player.Des1 = l
 				// DIFF: lord.js sets player.des, which isn't a
@@ -625,7 +625,7 @@ func (g *Game) forestDarkhorseOldMan() {
 				// Man never repeated what you told him.
 				g.player.HasDes = true
 				g.lw(" `2-> `%")
-				l = cleanStr(g.consoleGetstr(GetStrOpts{Len: 70}))
+				l = g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 70}))
 				g.player.Des2 = l
 				g.sln("")
 				g.lln("  `2\"`0It has been noted..`2\"")

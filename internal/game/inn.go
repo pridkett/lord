@@ -30,7 +30,7 @@ func (g *Game) announce() bool {
 	g.sln("  Enter message now..Blank line quits!")
 	for {
 		g.lw(" `2>`% ")
-		l := "  `%" + cleanStr(g.consoleGetstr(GetStrOpts{Len: 75}))
+		l := "  `%" + g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 75}))
 		if l == "  `%" {
 			break
 		}

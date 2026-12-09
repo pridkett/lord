@@ -431,7 +431,7 @@ func (g *Game) forestFlowerGarden() {
 			if g.Settings.FunkyFlowers {
 				message = strings.ReplaceAll(message, "``", "")
 			} else {
-				message = cleanStr(message)
+				message = g.cleanPlayerText(message)
 			}
 			g.sln("")
 			g.sln("")

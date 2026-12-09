@@ -51,9 +51,10 @@ type Game struct {
 	player    *Player
 	state     *State
 
-	customText bool           // operator-supplied text menus use their original layout
-	txt        []string       // lordtxt.lrd
-	txtindex   map[string]int // @#NAME -> index of the line after it
+	wordReplacements map[string]string
+	customText       bool           // operator-supplied text menus use their original layout
+	txt              []string       // lordtxt.lrd
+	txtindex         map[string]int // @#NAME -> index of the line after it
 
 	whichCastle  int64
 	curlinenum   int

@@ -83,9 +83,8 @@ func (g *Game) writeMail(to int64, quote bool) {
 			break
 		}
 		lines++
-		l = cleanStr("`.`%  " + l)
-		mf = append(mf, l)
-		if len(l) < 5 {
+		mf = append(mf, "`%  "+g.cleanPlayerText(l))
+		if cleanStr(l) == "" {
 			break
 		}
 	}
