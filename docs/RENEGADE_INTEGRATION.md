@@ -110,3 +110,23 @@ display modes. The bundled Synchronet port left key `3` as an unfinished
 ANSI command. The Go edition retires that key. Choose the graphics mode at
 launch with `RENEGADE_LORD_GRAPHICS` or the BBS door settings. The time display
 works with the chosen graphics mode.
+
+### Replace words in player-entered text
+
+Place a CP437 `BADWORDS.DAT` in the realm's data directory. The
+[LORD 4.07 distribution][lord407] includes an example. The Go edition loads
+the file on login. Use one `word|replacement` per line, with semicolon
+comments. For example, `mist|fog` changes “MIST” to “fog” and leaves “misty”
+as written.
+
+Rules match entire words, ignoring case and LORD color codes. Replacement
+text can include color codes. A color change embedded in a matched word
+takes effect after its replacement. Duplicate rules use the last entry,
+and replacements are applied once. Blank lines and invalid entries are
+ignored. Missing configuration leaves the standard color-code filter in place.
+
+The rules affect mail written by the player, inn and tavern conversation,
+garden messages, announcements, combat sayings and messages, warrior and
+child names, and player-entered romantic messages. They also apply to the
+tavern's practice line. Existing messages, generated text, recipient
+lookups, and gameplay commands keep their original behavior.

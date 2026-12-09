@@ -151,7 +151,7 @@ func (g *Game) talkWithBartender() {
 				nname = g.consoleGetstr(GetStrOpts{Len: 50})
 				g.sln("")
 				nname = strings.TrimSpace(nname)
-				nname = cleanStr(nname)
+				nname = g.cleanPlayerText(nname)
 				tmp := strings.TrimSpace(dispStr(nname))
 				if len(nname) > 18 {
 					g.foreground(4)
@@ -413,7 +413,7 @@ func (g *Game) converse(darkhorse bool) bool {
 		g.sln("                                                                       Max")
 		g.sln("                                                                         ^")
 		g.lw(" `0>`2")
-		l := cleanStr(g.consoleGetstr(GetStrOpts{}))
+		l := g.cleanPlayerText(g.consoleGetstr(GetStrOpts{}))
 		if len(l) < 2 {
 			g.sln("  You decide not to speak..You really don't have anything to say.")
 			g.sln("  (ENTRY NOT ENTERED)")

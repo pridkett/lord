@@ -792,7 +792,7 @@ func (g *Game) customSaying() string {
 		g.sln("                                              ^")
 		g.lw("  `0\"`2")
 		ret = g.consoleGetstr(GetStrOpts{})
-		ret = cleanStr(ret)
+		ret = g.cleanPlayerText(ret)
 		if len(ret) > 50 {
 			g.sln("")
 			g.lln("  `2The press thinks you are boring and leaves!")

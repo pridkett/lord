@@ -333,7 +333,7 @@ func (g *Game) chooseWarriorName() string {
 		}
 		g.foreground(10)
 		name = strings.TrimSpace(name)
-		name = cleanStr(name)
+		name = g.cleanPlayerText(name)
 		if len(name) > 18 {
 			g.sln("  Try a shorter name!")
 			g.sln("")
@@ -669,6 +669,7 @@ func (g *Game) checkGameover() {
 // start is start(): the door's entry point after cmdline().
 func (g *Game) start() {
 	g.checkLockout()
+	g.loadWordReplacements()
 	g.buildTxtIndex()
 	g.buildRipIndex()
 	g.detectRip()
