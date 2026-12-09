@@ -11,8 +11,11 @@ Her first look reflects the caller's Charm. A level stare suggests a gentle
 opening. A crooked smile gives a little encouragement. When she sets down her
 tankard and leans in, she's enjoying the company. The more relaxed looks also
 open up the neckline of her tavern outfit. After a choice, she can turn the
-caller down or laugh and raise a toast. She wears the plum lace corset
-upstairs when she accepts that invitation.
+caller down or laugh and raise a toast. When she accepts an upstairs
+invitation, the caller's Charm determines which outfit appears. The plum
+lace corset is the first look. At 50 Charm she wears emerald velvet and a
+flower choker. At 80 Charm she wears a sapphire riding corset and carries a
+riding crop.
 
 ## Seth Able
 
@@ -25,9 +28,10 @@ he has given the caller his full attention.
 ## Portrait production
 
 Built-in ImageGen produced the guarded portrait of each character first.
-The variants use the guarded portraits as references, with two successive
-edits for Violet's collar and neckline. The game uses indexed 316 × 158
-plates with at most 192 colors under `internal/rip/illustrations`.
+The bar and stage variants use the guarded portraits as references. The
+emerald and sapphire outfits use the plum upstairs portrait as their
+reference. The game uses indexed 316 × 158 plates with at most 192 colors
+under `internal/rip/illustrations`.
 
 ### Violet, guarded
 
@@ -56,6 +60,14 @@ New reaction plate for the adult woman Violet shown in this reference. Preserve 
 ### Violet, upstairs
 
 Create a 2:1 landscape character illustration for a cheeky retro fantasy adventure game. Adult Violet, age 32, is the same hazel-eyed freckled woman with a chestnut side braid and violet-flower silver brooch from the reference. She has chosen to meet the player upstairs. Show her seated upright on an oak window bench in a private tavern room, one arm casually draped on its back, with a direct, confident, knowingly playful smile. She wears a dramatic deep-plunging plum satin corset dress with black lace trim, embroidered violet flowers, daring low sweetheart neckline and pronounced visible cleavage, inspired by ornate Victorian boudoir wear, with an opaque fully covering corset, long skirt and slightly dropped sheer sleeves. Preserve full coverage of intimate areas, no nudity, no sexual act. Bust to waist portrait with her face equally prominent. Candlelight and cool moonlight, painted late-1990s fantasy adventure art. No other characters, text or border.
+
+### Violet, upstairs in emerald
+
+Create a new 2:1 landscape dialogue plate for a cheeky retro fantasy adventure game, using the supplied portrait as the character and room reference. Preserve adult Violet's recognizable hazel eyes, freckled face, chestnut side braid, and silver violet flower motif. Keep the same private inn room, carved oak bench, gold candlelight and blue evening window, painterly late-1990s adventure-game aesthetic. Keep face large, near center and recognizable at 316×158. Her outfit is fully on and covers intimate areas. No other people, no text, no border. Reimagine the outfit as a distinctly emerald-green velvet corset dress with copper-colored front lacing, a low scalloped neckline, ivory billowing sleeves, and a deep green skirt. Add a slim black velvet choker with a tiny silver violet blossom at its center. Violet sits sideways at the end of the bench, holding a single playing card at her shoulder, eyebrows raised, with a conspiratorial sideways smile as if she has just taken the last trick. Show enough of the corset bodice for the style and color to read clearly. No nudity, no sexual act.
+
+### Violet, upstairs in sapphire
+
+Create a new 2:1 landscape dialogue plate for a cheeky retro fantasy adventure game, using the supplied portrait as the character and room reference. Preserve adult Violet's recognizable hazel eyes, freckled face, chestnut side braid, and silver violet flower motif. Keep the same private inn room, carved oak bench, gold candlelight and blue evening window, painterly late-1990s adventure-game aesthetic. Keep face large, near center and recognizable at 316×158. Her outfit is fully on and covers intimate areas. No other people, no text, no border. Give her a completely different midnight-blue and ivory riding corset dress: dark sapphire fabric, warm brass clasps, gold braid, tailored short riding bolero at her shoulders, sweetheart neckline and long navy skirt. Add a silver hair comb and dark blue velvet ribbon at the throat. She sits straight on the bench, one ankle crossed over the other if visible, with a knowing, daring grin. In a relaxed hand she casually holds a slender brown leather riding crop with a looped tip resting at an angle across her skirt, a playful equestrian accessory. The crop is held relaxed and isn't being used. Emphasize the sharply tailored riding silhouette, navy palette and readable brass details. No nudity, no sexual act.
 
 ### Seth, guarded
 

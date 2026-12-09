@@ -266,7 +266,7 @@ func (g *Game) singleVioletCarry() {
 	} else if p.Cha > 32 {
 		if g.random(3) == 1 {
 			if illustrated {
-				g.showLocation(violetUpstairs)
+				g.showLocation(violetUpstairsPortrait(p.Cha))
 			}
 			g.lln("  `0She smiles invitingly...  ")
 			g.mswait(1500)

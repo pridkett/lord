@@ -18,7 +18,20 @@ var (
 	violetDismissive = illustratedLocation{"violet-dismissive", "RED DRAGON INN / BAR", "VIOLET"}
 	violetDelighted  = illustratedLocation{"violet-delighted", "RED DRAGON INN / BAR", "VIOLET"}
 	violetUpstairs   = illustratedLocation{"violet-upstairs", "RED DRAGON INN / UPSTAIRS", "VIOLET"}
+	violetEmerald    = illustratedLocation{"violet-upstairs-emerald", "RED DRAGON INN / UPSTAIRS", "VIOLET"}
+	violetSapphire   = illustratedLocation{"violet-upstairs-sapphire", "RED DRAGON INN / UPSTAIRS", "VIOLET"}
 )
+
+func violetUpstairsPortrait(charm int64) illustratedLocation {
+	switch {
+	case charm >= 80:
+		return violetSapphire
+	case charm >= 50:
+		return violetEmerald
+	default:
+		return violetUpstairs
+	}
+}
 
 func (g *Game) violetReaction(receptive bool) {
 	if g.illustratedLayout() {

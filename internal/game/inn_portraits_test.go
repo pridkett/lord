@@ -63,15 +63,19 @@ func TestIllustratedVioletUpstairsFollowsActualOutcome(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
 		roll     int64
+		charm    int64
 		reaction illustratedLocation
 		laid     int64
 	}{
-		{"declines", 0, violetDismissive, 0},
-		{"accepts", 1, violetUpstairs, 1},
+		{"declines at high Charm", 0, 80, violetDismissive, 0},
+		{"plum at 49", 1, 49, violetUpstairs, 1},
+		{"emerald at 50", 1, 50, violetEmerald, 1},
+		{"emerald at 79", 1, 79, violetEmerald, 1},
+		{"sapphire at 80", 1, 80, violetSapphire, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, frames := illustratedFlow(t, "fc\rr")
-			g.player.Sex, g.player.Cha, g.player.MarriedTo = "M", 33, -1
+			g.player.Sex, g.player.Cha, g.player.MarriedTo = "M", tc.charm, -1
 			// Gameplay starts with today's log already created.
 			if err := writeLines(g.gamedir("lognow.lrd"), "The Daily Happenings"); err != nil {
 				t.Fatal(err)
@@ -84,9 +88,12 @@ func TestIllustratedVioletUpstairsFollowsActualOutcome(t *testing.T) {
 			}
 			g.redDragonInn()
 			findIllustratedFrame(t, *frames, tc.reaction, "\r")
-			for _, frame := range *frames {
-				if tc.roll == 0 && frame.place == violetUpstairs {
-					t.Fatal("rejected invitation displayed the upstairs portrait")
+			if tc.roll == 0 {
+				for _, frame := range *frames {
+					switch frame.place {
+					case violetUpstairs, violetEmerald, violetSapphire:
+						t.Fatal("rejected invitation displayed an upstairs portrait")
+					}
 				}
 			}
 			if g.player.Laid != tc.laid {
