@@ -72,6 +72,7 @@ func (g *Game) registerWarrior(name, sex string, class int64) registrationResult
 
 	// Clear anything left by a deleted warrior before publishing the record.
 	g.killmail(slot)
+	fileRemove(g.gamedir("out" + itoa(slot) + ".lrd"))
 	if g.state.MarriedToSeth == int64(slot) {
 		g.state.MarriedToSeth = -1
 	}

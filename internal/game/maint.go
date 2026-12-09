@@ -530,12 +530,12 @@ func (g *Game) createLog(havelock bool) {
 		g.fatalf("Unable to open %s", f)
 	}
 	g.state.LogDate = tday
-	// TODO: IGM Maint and out check things.
 	if !havelock {
 		g.rfmutex(f)
 	}
 	g.dailyMaint()
 	g.putState()
+	g.maintainIGMs()
 }
 
 // logLine is log_line(): add an entry to today's happenings.

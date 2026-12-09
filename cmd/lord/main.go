@@ -30,9 +30,14 @@ func run(args []string) int {
 		fmt.Fprintln(os.Stderr, "lord:", err)
 		return 1
 	}
-	if o.igm {
-		fmt.Fprintln(os.Stderr, "lord: in-game modules (IGMs) are not supported by this port")
-		return 1
+	if o.igm != "" {
+		g := game.New(dir, nil)
+		g.LoadSettings(o.prefix, o.menu)
+		if err := g.ManageIGM(o.igm, o.installIGM); err != nil {
+			fmt.Fprintln(os.Stderr, "lord:", err)
+			return 1
+		}
+		return 0
 	}
 	switch o.cmd {
 	case "init":

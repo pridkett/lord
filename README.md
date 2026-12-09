@@ -128,8 +128,8 @@ RENEGADE_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
 * **RIPscrip:** native clients can use the SyncTERM icon cache or download
   missing icons with YMODEM-g over a binary-transparent link. See
   [RIP support](docs/RIP.md).
-* **Not ported:** the remote game server (`lordsrv.js`) and in-game modules
-  (IGMs are JavaScript add-ons).  "Other Places" shows no add-ons.
+* **Other Places:** register native in-game modules with `+IGM PATH`. See
+  [the module contract](docs/PORTING.md#other-places).
 * **Disconnects:** Renegade kills a door when the caller drops, so lord.js's
   exit handler can't run.  Sessions hold OS locks that the kernel releases
   when the process dies; the next session clears the stale "online" flag and

@@ -20,3 +20,15 @@ func TestPlayContext(t *testing.T) {
 		t.Fatalf("%+v, %v", ctx, err)
 	}
 }
+
+func TestModuleFlags(t *testing.T) {
+	for _, action := range []string{"+IGM", "-igm"} {
+		o, code, ok := parseArgs([]string{"--dir", "/tmp/realm", action, "test module"})
+		if !ok || code != 0 || o.igm != "test module" || o.installIGM != (action == "+IGM") {
+			t.Fatalf("%s parsed as %+v (%d, %t)", action, o, code, ok)
+		}
+	}
+	if _, code, ok := parseArgs([]string{"+IGM"}); ok || code != 2 {
+		t.Fatal("accepted module registration with no executable")
+	}
+}
