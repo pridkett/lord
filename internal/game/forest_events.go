@@ -462,3 +462,115 @@ func (g *Game) forestFlowerGarden() {
 		}
 	}
 }
+
+func (g *Game) forestTradeHorses() {
+	defer g.location(forestTrader)()
+	for {
+		tmp := g.player.Level * 10000
+		if g.illustratedLayout() {
+			g.sclrscr()
+			g.sln("")
+		} else {
+			g.lln("`c  `%Event In The Forest`0")
+			g.lln("`l")
+			g.sln("")
+		}
+		g.lln("  `2Walking through the forest, you stumble across a clearing in the woods.")
+		g.sln("  Looking around, you see a small man and a lot of horses. The man walks up")
+		g.lln("  to you and asks you, \"`0What can I do for you, mmhmm?`2\"")
+		g.sln("")
+		if !g.illustratedLayout() {
+			g.lln("  `2(`0B`2)uy a horse")
+			g.lln("  `2(`0S`2)ell your horse")
+			g.lln("  `2(`0G`2)o back to the forest")
+			g.sln("")
+			g.lw("  `0Your command `2[`0GBS`2] : ")
+		}
+		ich := strings.ToUpper(g.illustratedKey(command("B", "Buy a horse"), command("S", "Sell your horse"), command("G", "Back to the forest")))
+		if !strings.Contains("GBS", ich) {
+			ich = "G"
+		}
+		if !g.illustratedLayout() {
+			g.sln(ich)
+		}
+		switch ich {
+		case "B":
+			if g.player.Horse {
+				g.sln("")
+				g.lln("  `2\"`0Now, now. You already have a horse and I cannot sell you another.`2\"")
+				g.sln("")
+				g.moreNomail()
+				break
+			}
+			g.sln("")
+			g.lw("  `2\"`0Buy one of my horses for`% " + prettyInt(tmp) + "`0?`2\" ")
+			ich = strings.ToUpper(g.illustratedKey(command("Y", "Yes"), command("N", "No")))
+			if ich != "N" {
+				ich = "Y"
+			}
+			if !g.illustratedLayout() {
+				g.sln(ich)
+			}
+			if ich == "N" {
+				g.lln("  `2\"`0Okay, mmhmm, maybe some other time.`2\"")
+				g.moreNomail()
+				break
+			}
+			if g.player.Gold < tmp {
+				g.lln("  `2Chuckling, the hairyfoot says to you `2\"`0I am sorry, mmhmm, but I cannot")
+				g.lln("  make a deal with someone that does not have enough money.`2\"")
+				g.sln("")
+				g.moreNomail()
+				break
+			}
+			g.player.Gold -= tmp
+			g.player.Horse = true
+			g.sln("")
+			g.lln("  `2\"`0Good deal! Mmhmm, there you are.`2\"")
+			g.sln("")
+			g.moreNomail()
+		case "S":
+			if !g.player.Horse {
+				g.sln("")
+				g.lln("  `2The happy look on the gnome's face goes sour. \"`0I am sorry, mmhmm,")
+				g.lln("  but I cannot make a deal with someone that does not have a horse.`2\"")
+				g.sln("")
+				g.moreNomail()
+				break
+			}
+			tmp = g.player.Level * 5000
+			g.sln("")
+			g.lw("  `2\"`0Sell your horse for`% " + itoa(tmp) + "`0?`2\" ")
+			ich = strings.ToUpper(g.illustratedKey(command("Y", "Yes"), command("N", "No")))
+			if ich != "N" {
+				ich = "Y"
+			}
+			if !g.illustratedLayout() {
+				g.sln(ich)
+			}
+			if ich == "N" {
+				g.sln("")
+				g.lln("  `2\"`0Okay.. Maybe some other time..`2\"")
+				g.sln("")
+				g.moreNomail()
+				break
+			}
+			g.player.Gold += tmp
+			g.player.Horse = false
+			g.sln("")
+			g.lln("  `2\"`0Thank you, kind person. Here is the `%" + itoa(tmp) + "`0 gold I promised.`2\"")
+			g.sln("")
+			if g.illustratedLayout() {
+				g.moreNomail()
+			}
+		case "G":
+			g.sln("")
+			g.lln("  `0\"Good day, kind person. May the Beast not play a deadly part in")
+			g.lln("  your future, mmhmm.\"")
+			g.sln("")
+			g.moreNomail()
+			g.sclrscr()
+			return
+		}
+	}
+}

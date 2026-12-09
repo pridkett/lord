@@ -142,6 +142,9 @@ func (g *Game) enemyAttack(op *Player, pfight bool) {
 
 // battlePrompt is battle_prompt().
 func (g *Game) battlePrompt(op *Player) {
+	if g.illustratedLayout() {
+		return
+	}
 	player := g.player
 	g.sln("")
 	g.lln("  `2Your Hitpoints : `0" + prettyInt(player.HP))
@@ -619,6 +622,9 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 	if pfight {
 		defer g.location(forestFight)()
 	}
+	previous := g.illustratedOpponent
+	g.illustratedOpponent = op
+	defer func() { g.illustratedOpponent = previous }()
 	player := g.player
 	mail := ""
 
@@ -654,7 +660,7 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 		if ch == "\r" {
 			ch = "A"
 		}
-		if !g.rip {
+		if !g.rip && !g.illustratedLayout() {
 			g.sw(ch)
 		}
 		switch ch {
@@ -740,13 +746,13 @@ func (g *Game) battleActions() []rip.Action {
 		actions = append(actions, command("H", "Heal"))
 	}
 	if p.LevelW > 0 {
-		actions = append(actions, command("D", "Death Knight"))
+		actions = append(actions, command("D", "Death Knight ("+itoa(p.LevelW)+")"))
 	}
 	if p.LevelM > 0 {
-		actions = append(actions, command("M", "Mystical skill"))
+		actions = append(actions, command("M", "Mystical skill ("+itoa(p.LevelM)+")"))
 	}
 	if p.LevelT > 0 {
-		actions = append(actions, command("T", "Thieving skill"))
+		actions = append(actions, command("T", "Thieving skill ("+itoa(p.LevelT)+")"))
 	}
 	return actions
 }

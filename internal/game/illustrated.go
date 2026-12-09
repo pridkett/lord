@@ -1,7 +1,9 @@
 package game
 
 import (
+	"fmt"
 	"os"
+	"strings"
 
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/lord/internal/rip"
@@ -10,25 +12,45 @@ import (
 type illustratedLocation struct{ art, section, title string }
 
 var (
-	realmGate    = illustratedLocation{"gate", "THE REALM", "LEGEND OF THE|RED DRAGON"}
-	recruit      = illustratedLocation{"training", "THE REALM / ARRIVAL", "NEW WARRIOR"}
-	memorial     = illustratedLocation{"dragon", "THE REALM / FATE", "FALLEN WARRIOR"}
-	townSquare   = illustratedLocation{"town", "THE REALM / TOWN", "TOWN SQUARE"}
-	forestPath   = illustratedLocation{"forest", "THE WILDS / FOREST", "THE FOREST"}
-	forestFight  = illustratedLocation{"battle", "THE WILDS / ENCOUNTER", "IN COMBAT"}
-	dragonLair   = illustratedLocation{"dragon", "THE WILDS / LAIR", "THE RED DRAGON"}
-	redDragonInn = illustratedLocation{"inn", "TOWN / HOSPITALITY", "RED DRAGON INN"}
-	weaponsmith  = illustratedLocation{"forge", "TOWN / EQUIPMENT", "KING ARTHUR'S|WEAPONS"}
-	armourer     = illustratedLocation{"forge", "TOWN / EQUIPMENT", "ABDUL'S ARMOUR"}
-	bankVault    = illustratedLocation{"bank", "TOWN / TREASURY", "YE OLDE BANK"}
-	healersHut   = illustratedLocation{"healer", "THE REALM / REMEDIES", "HEALER'S HUT"}
-	trainingYard = illustratedLocation{"training", "TOWN / TRAINING", "TURGON'S|TRAINING"}
-	chronicle    = illustratedLocation{"ledger", "THE REALM / CHRONICLE", "DAILY NEWS"}
-	correspond   = illustratedLocation{"ledger", "THE REALM / POST", "CORRESPONDENCE"}
-	warriorFolio = illustratedLocation{"ledger", "THE REALM / RECORDS", "WARRIOR RECORD"}
-	cardTable    = illustratedLocation{"tavern", "THE WILDS / WAGER", "BLACKJACK"}
-	darkTavern   = illustratedLocation{"tavern", "THE WILDS / HOSPITALITY", "DARKCLOAK TAVERN"}
+	realmGate      = illustratedLocation{"gate", "THE REALM", "LEGEND OF THE|RED DRAGON"}
+	recruit        = illustratedLocation{"training", "THE REALM / ARRIVAL", "NEW WARRIOR"}
+	memorial       = illustratedLocation{"dragon", "THE REALM / FATE", "FALLEN WARRIOR"}
+	townSquare     = illustratedLocation{"town", "THE REALM / TOWN", "TOWN SQUARE"}
+	forestPath     = illustratedLocation{"forest", "THE WILDS / FOREST", "THE FOREST"}
+	forestTrader   = illustratedLocation{"forest", "THE WILDS / CLEARING", "HORSE TRADER"}
+	forestCave     = illustratedLocation{"cave", "THE WILDS / CAVE", "CREEPY EVENT"}
+	oliviaPortrait = illustratedLocation{"olivia", "THE WILDS / CAVE", "OLIVIA"}
+	forestFight    = illustratedLocation{"battle", "THE WILDS / ENCOUNTER", "IN COMBAT"}
+	dragonLair     = illustratedLocation{"dragon", "THE WILDS / LAIR", "THE RED DRAGON"}
+	redDragonInn   = illustratedLocation{"inn", "TOWN / HOSPITALITY", "RED DRAGON INN"}
+	weaponsmith    = illustratedLocation{"forge", "TOWN / EQUIPMENT", "KING ARTHUR'S|WEAPONS"}
+	armourer       = illustratedLocation{"forge", "TOWN / EQUIPMENT", "ABDUL'S ARMOUR"}
+	bankVault      = illustratedLocation{"bank", "TOWN / TREASURY", "YE OLDE BANK"}
+	healersHut     = illustratedLocation{"healer", "THE REALM / REMEDIES", "HEALER'S HUT"}
+	trainingYard   = illustratedLocation{"training", "TOWN / TRAINING", "TURGON'S|TRAINING"}
+	chronicle      = illustratedLocation{"ledger", "THE REALM / CHRONICLE", "DAILY NEWS"}
+	correspond     = illustratedLocation{"ledger", "THE REALM / POST", "CORRESPONDENCE"}
+	warriorFolio   = illustratedLocation{"ledger", "THE REALM / RECORDS", "WARRIOR RECORD"}
+	cardTable      = illustratedLocation{"tavern", "THE WILDS / WAGER", "BLACKJACK"}
+	darkTavern     = illustratedLocation{"tavern", "THE WILDS / HOSPITALITY", "DARKCLOAK TAVERN"}
 )
+
+// Named portraits also work with an operator's monster table when it uses
+// the same display names. Other encounters use the standard combat plate.
+func forestEncounter(op *Player) illustratedLocation {
+	place := forestFight
+	switch strings.ToLower(strings.TrimSpace(dispStr(op.Name))) {
+	case "bran the warrior":
+		place.art = "bran"
+	case "small bear", "huge black bear":
+		place.art = "bear"
+	case "white bear of lore":
+		place.art = "white-bear"
+	case "small thief":
+		place.art = "thief"
+	}
+	return place
+}
 
 func graphicsPreference() string {
 	if mode := os.Getenv("RENEGADE_LORD_GRAPHICS"); mode != "" {
@@ -71,17 +93,33 @@ func (g *Game) showLocation(place illustratedLocation) {
 	g.con.sceneDirty = true
 }
 
-func (g *Game) illustratedStatus() (string, string, int) {
+// illustratedLayout leaves operator-supplied text in its original layout.
+func (g *Game) illustratedLayout() bool {
+	return g.illustrated && !g.customText
+}
+
+func (g *Game) illustratedStatus() rip.IllustrationHUD {
+	hud := rip.IllustrationHUD{Health: -1}
 	p := g.player
-	if p == nil && g.state == nil {
-		return "", "", -1
-	}
 	if p == nil {
-		return "Day " + itoa(g.state.Days), "", -1
+		if g.state != nil {
+			hud.Rows[1][0] = "Day " + itoa(g.state.Days)
+		}
+		return hud
 	}
-	hp := int(max(0, min(p.HP, p.HPMax)) * 100 / max(1, p.HPMax))
-	return "HP " + prettyInt(p.HP) + "/" + prettyInt(p.HPMax) + "   Level " + prettyInt(p.Level),
-		"Gold " + prettyInt(p.Gold) + "   Fights " + prettyInt(p.ForestFights), hp
+	hud.Health = int(max(0, min(p.HP, p.HPMax)) * 100 / max(1, p.HPMax))
+	hud.Rows[1] = [2]string{"HP " + prettyInt(p.HP) + "/" + prettyInt(p.HPMax), "Level " + prettyInt(p.Level)}
+	hud.Rows[2] = [2]string{"Gold " + prettyInt(p.Gold), "Gems " + prettyInt(p.Gem)}
+	hud.Rows[3][0] = "Fights " + prettyInt(p.ForestFights)
+	switch g.illustratedAt {
+	case forestPath, forestFight, forestTrader, forestCave, oliviaPortrait, weaponsmith:
+		seconds := max(0, g.secondsRemaining()-30)
+		hud.Rows[3][1] = fmt.Sprintf("Time %d:%02d", seconds/60, seconds%60)
+	}
+	if op := g.illustratedOpponent; op != nil && g.illustratedAt != warriorFolio {
+		hud.Rows[0][0] = "Enemy HP " + prettyInt(max(0, op.HP))
+	}
+	return hud
 }
 
 func (g *Game) handleIllustratedMouse(k door.Key) bool {

@@ -67,6 +67,7 @@ type Game struct {
 	// Illustrated Kitty and RIPscrip sessions.
 	illustrated          bool
 	illustratedAt        illustratedLocation
+	illustratedOpponent  *Player
 	illustration         *rip.Illustration
 	kitty                *rip.Renderer
 	sceneCols, sceneRows int
