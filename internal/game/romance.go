@@ -41,7 +41,7 @@ func (g *Game) romance(prompt string, mopts, fopts []string, to int64, shorttxt,
 
 // composeMail is compose_mail(): write mail (or romantic mail) to another
 // player.
-func (g *Game) composeMail() {
+func (g *Game) composeMail() bool {
 	defer g.location(correspond)()
 	p := g.player
 	sent := false
@@ -53,7 +53,7 @@ func (g *Game) composeMail() {
 	if to == -1 {
 		g.foreground(15)
 		g.sln("  No matching names found.")
-		return
+		return false
 	}
 	op := g.playerGet(to)
 	if p.Sex != op.Sex && !p.Flirted {
@@ -215,6 +215,7 @@ func (g *Game) composeMail() {
 	if !sent {
 		g.writeMail(to, false)
 	}
+	return true
 }
 
 // haveBaby is have_baby().

@@ -6,8 +6,8 @@ import (
 	"github.com/pridkett/lord/internal/rip"
 )
 
-// announce is announce(): put a message in the daily happenings.
-func (g *Game) announce() {
+// announce posts to the daily happenings and reports whether a message was made.
+func (g *Game) announce() bool {
 	p := g.player
 	g.sln("")
 	g.sln("")
@@ -22,7 +22,7 @@ func (g *Game) announce() {
 	}
 	g.sln(ch)
 	if ch == "N" {
-		return
+		return false
 	}
 
 	msg := " \n  `0" + p.Name + "`2 Announces:`%"
@@ -39,6 +39,7 @@ func (g *Game) announce() {
 	g.logLine(msg)
 	g.sln("")
 	g.sln("  Announcement Made!")
+	return true
 }
 
 // singleViolet is single_violet(): a man flirting with an unmarried
@@ -580,7 +581,9 @@ func (g *Game) redDragonInn() {
 			if g.rip {
 				g.lrdrip("W3")
 			}
-			g.composeMail()
+			if !g.composeMail() && fixedANSI {
+				g.moreNomail()
+			}
 			if g.rip {
 				menu()
 			}
@@ -590,6 +593,8 @@ func (g *Game) redDragonInn() {
 			}
 			if g.getARoom() {
 				done = true
+			} else if fixedANSI {
+				g.moreNomail()
 			}
 			if g.rip {
 				menu()
@@ -602,12 +607,16 @@ func (g *Game) redDragonInn() {
 			if g.rip && p.Level == 1 {
 				g.getkey()
 				menu()
+			} else if fixedANSI && p.Level == 1 {
+				g.moreNomail()
 			}
 			if p.Dead {
 				done = true
 			}
 		case "C":
-			g.converse(false)
+			if g.converse(false) && fixedANSI {
+				g.moreNomail()
+			}
 			if g.rip {
 				menu()
 			}
@@ -620,13 +629,18 @@ func (g *Game) redDragonInn() {
 			if g.rip {
 				g.lrdrip("W5")
 			}
-			g.announce()
+			if g.announce() && fixedANSI {
+				g.moreNomail()
+			}
 			if g.rip {
 				menu()
 			}
 		case "F":
-			if g.flirtWithViolet() && g.rip {
+			redraw := g.flirtWithViolet()
+			if redraw && g.rip {
 				menu()
+			} else if fixedANSI && (!redraw || p.Sex == "F") {
+				g.moreNomail()
 			}
 		case "1":
 			if g.rip {
