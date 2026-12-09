@@ -15,7 +15,8 @@ caller down or laugh and raise a toast. When she accepts an upstairs
 invitation, the caller's Charm determines which outfit appears. The plum
 lace corset is the first look. At 50 Charm she wears emerald velvet and a
 flower choker. At 80 Charm she wears a sapphire riding corset and carries a
-riding crop.
+riding crop. At 100 Charm she wears a wine-red merry widow with garters
+and lace-topped stockings.
 
 ## Seth Able
 
@@ -29,9 +30,9 @@ he has given the caller his full attention.
 
 Built-in ImageGen produced the guarded portrait of each character first.
 The bar and stage variants use the guarded portraits as references. The
-emerald and sapphire outfits use the plum upstairs portrait as their
-reference. The game uses indexed 316 × 158 plates with at most 192 colors
-under `internal/rip/illustrations`.
+emerald, sapphire, and merry widow outfits use the plum upstairs portrait
+as their reference. The game uses indexed 316 × 158 plates with at most
+192 colors under `internal/rip/illustrations`.
 
 ### Violet, guarded
 
@@ -68,6 +69,10 @@ Create a new 2:1 landscape dialogue plate for a cheeky retro fantasy adventure g
 ### Violet, upstairs in sapphire
 
 Create a new 2:1 landscape dialogue plate for a cheeky retro fantasy adventure game, using the supplied portrait as the character and room reference. Preserve adult Violet's recognizable hazel eyes, freckled face, chestnut side braid, and silver violet flower motif. Keep the same private inn room, carved oak bench, gold candlelight and blue evening window, painterly late-1990s adventure-game aesthetic. Keep face large, near center and recognizable at 316×158. Her outfit is fully on and covers intimate areas. No other people, no text, no border. Give her a completely different midnight-blue and ivory riding corset dress: dark sapphire fabric, warm brass clasps, gold braid, tailored short riding bolero at her shoulders, sweetheart neckline and long navy skirt. Add a silver hair comb and dark blue velvet ribbon at the throat. She sits straight on the bench, one ankle crossed over the other if visible, with a knowing, daring grin. In a relaxed hand she casually holds a slender brown leather riding crop with a looped tip resting at an angle across her skirt, a playful equestrian accessory. The crop is held relaxed and isn't being used. Emphasize the sharply tailored riding silhouette, navy palette and readable brass details. No nudity, no sexual act.
+
+### Violet, upstairs in the merry widow
+
+Create a richly painted 2:1 landscape character portrait for an adult, cheeky retro fantasy adventure game, matching the supplied Violet artwork. Violet is 32, with the same face, hazel eyes, freckles, chestnut side braid, violet-flower jewelry and sly smile. Keep the recognizable upstairs room at the inn, a candlelit carved oak bench, moody blue evening window and warm gold accents. Her special outfit is a period-fantasy merry widow: an opaque wine-red longline satin corset with structured sweetheart cups, blush-rose embroidery, black velvet edging, a small black choker with a silver violet, matching opaque black high-waisted bottoms, and two clearly visible front garter straps clipped to lace-topped dark thigh-high stockings. Pose Violet seated upright on the bench in a mischievous three-quarter view, one hand casually on the bench, knees angled to the side. Frame from head to knees so her face, corset and garter clips all read clearly in the extremely small final 316×158 view. All intimate areas are fully covered. This is a confident costume portrait with no nudity, no sexual act, no other people, no lettering or interface.
 
 ### Seth, guarded
 

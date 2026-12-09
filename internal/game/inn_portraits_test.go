@@ -67,11 +67,13 @@ func TestIllustratedVioletUpstairsFollowsActualOutcome(t *testing.T) {
 		reaction illustratedLocation
 		laid     int64
 	}{
-		{"declines at high Charm", 0, 80, violetDismissive, 0},
+		{"declines at high Charm", 0, 100, violetDismissive, 0},
 		{"plum at 49", 1, 49, violetUpstairs, 1},
 		{"emerald at 50", 1, 50, violetEmerald, 1},
 		{"emerald at 79", 1, 79, violetEmerald, 1},
 		{"sapphire at 80", 1, 80, violetSapphire, 1},
+		{"sapphire at 99", 1, 99, violetSapphire, 1},
+		{"merry widow at 100", 1, 100, violetMerryWidow, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g, frames := illustratedFlow(t, "fc\rr")
@@ -91,7 +93,7 @@ func TestIllustratedVioletUpstairsFollowsActualOutcome(t *testing.T) {
 			if tc.roll == 0 {
 				for _, frame := range *frames {
 					switch frame.place {
-					case violetUpstairs, violetEmerald, violetSapphire:
+					case violetUpstairs, violetEmerald, violetSapphire, violetMerryWidow:
 						t.Fatal("rejected invitation displayed an upstairs portrait")
 					}
 				}

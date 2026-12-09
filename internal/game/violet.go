@@ -20,10 +20,13 @@ var (
 	violetUpstairs   = illustratedLocation{"violet-upstairs", "RED DRAGON INN / UPSTAIRS", "VIOLET"}
 	violetEmerald    = illustratedLocation{"violet-upstairs-emerald", "RED DRAGON INN / UPSTAIRS", "VIOLET"}
 	violetSapphire   = illustratedLocation{"violet-upstairs-sapphire", "RED DRAGON INN / UPSTAIRS", "VIOLET"}
+	violetMerryWidow = illustratedLocation{"violet-upstairs-merry-widow", "RED DRAGON INN / UPSTAIRS", "VIOLET"}
 )
 
 func violetUpstairsPortrait(charm int64) illustratedLocation {
 	switch {
+	case charm >= 100:
+		return violetMerryWidow
 	case charm >= 80:
 		return violetSapphire
 	case charm >= 50:
