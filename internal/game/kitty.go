@@ -43,8 +43,7 @@ func (g *Game) paintKitty() {
 	g.con.Raw(ansi.CursorHomePosition)
 	var frame image.Image
 	if g.illustration != nil {
-		status, inventory, hp := g.illustratedStatus()
-		frame = g.illustration.Display(g.actionMenu, g.con.editing, status, inventory, hp)
+		frame = g.illustration.Display(g.actionMenu, g.con.editing, g.illustratedStatus())
 	} else {
 		frame = g.kitty.Display(g.actionMenu, g.con.editing)
 	}

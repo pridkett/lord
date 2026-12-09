@@ -1,6 +1,9 @@
 package game
 
 import (
+	"image"
+	"math/rand/v2"
+	"strings"
 	"testing"
 
 	"github.com/pridkett/lord/internal/rip"
@@ -9,14 +12,14 @@ import (
 func TestIllustratedLocationArt(t *testing.T) {
 	scene := rip.NewIllustration()
 	for _, place := range []illustratedLocation{
-		realmGate, recruit, townSquare, forestPath, forestFight, dragonLair,
+		realmGate, recruit, townSquare, forestPath, forestTrader, forestCave, oliviaPortrait, forestFight, dragonLair,
 		redDragonInn, weaponsmith, armourer, bankVault, healersHut, trainingYard,
 		chronicle, correspond, warriorFolio, darkTavern, cardTable, memorial,
 	} {
 		if err := scene.SetLocation(place.art, place.section, place.title); err != nil {
 			t.Fatalf("%s: %v", place.title, err)
 		}
-		frame := scene.Display(nil, false, "HP 12/20", "Gold 300", 60)
+		frame := scene.Display(nil, false, rip.IllustrationHUD{Health: 60})
 		if got := frame.Bounds().Dy(); got != rip.IllustratedHeight {
 			t.Fatalf("%s: frame height = %d", place.title, got)
 		}
@@ -44,5 +47,165 @@ func TestIllustratedPromptConsumesOnlyItsOwnClicks(t *testing.T) {
 	}
 	if len(g.illustration.Choices) != 0 {
 		t.Fatal("previous prompt left its choices active")
+	}
+}
+
+func TestIllustratedForestEvents(t *testing.T) {
+	t.Run("horse trader", func(t *testing.T) {
+		g, frames := illustratedFlow(t, "l\t\rY\rS\x1b[<0;10;24M\rG\rR")
+		g.rng = forestRoll(8, true)
+		g.forest()
+
+		if g.player.Horse || g.player.Gold != 15000 {
+			t.Fatalf("buy and sell left horse=%t and gold=%d", g.player.Horse, g.player.Gold)
+		}
+		trader := findIllustratedFrame(t, *frames, forestTrader, "B,S,G")
+		expectIllustratedRow(t, trader.image, 0, 184, "  Walking through the forest")
+		findIllustratedFrame(t, *frames, forestTrader, "Y,N")
+		findIllustratedFrame(t, *frames, forestPath, "L,H,R,V")
+	})
+
+	t.Run("Olivia", func(t *testing.T) {
+		g, frames := illustratedFlow(t, "l\x1b[<0;10;24MI\r\rA\r\rR")
+		g.Settings.Olivia = true
+		g.rng = forestRoll(10, true)
+		g.forest()
+
+		if !g.player.Olivia {
+			t.Fatal("asking Olivia who she is did not record the meeting")
+		}
+		intro := findIllustratedFrame(t, *frames, forestCave, "\r")
+		expectIllustratedRow(t, intro.image, 0, 184, "  Your quest is interrupted")
+		findIllustratedFrame(t, *frames, forestCave, "I,G")
+		findIllustratedFrame(t, *frames, oliviaPortrait, "A,B")
+		for _, frame := range *frames {
+			if frame.place == oliviaPortrait && frame.keys == "\r" && hasIllustratedRow(frame.image, 0, 184, "  You sit next to the head") {
+				return
+			}
+		}
+		t.Fatal("missing Olivia's illustrated dialogue page")
+	})
+
+	t.Run("Bran", func(t *testing.T) {
+		g, frames := illustratedFlow(t, "lrrrrrrrr")
+		g.rng = forestRoll(7, false)
+		g.forest()
+		place := forestFight
+		place.art = "bran"
+		frame := findIllustratedFrame(t, *frames, place, "A,S,R")
+		if frame.hud.Rows[0][0] != "Enemy HP 15" || frame.hud.Rows[3][0] != "Fights 6" || !strings.HasPrefix(frame.hud.Rows[3][1], "Time ") {
+			t.Fatalf("wrong combat stats: %v", frame.hud.Rows)
+		}
+		findIllustratedFrame(t, (*frames)[1:], forestPath, "L,H,R,V")
+		if g.illustratedAt != townSquare || g.player.ForestFights != 6 {
+			t.Fatalf("Run and Return left place=%s and fights=%d", g.illustratedAt.title, g.player.ForestFights)
+		}
+	})
+}
+
+func TestForestPortraits(t *testing.T) {
+	scene := rip.NewIllustration()
+	for index, art := range map[int]string{0: "thief", 7: "bran", 9: "bear", 38: "bear", 114: "white-bear", 4: "battle"} {
+		place := forestEncounter(&monsterStats[index])
+		if place.art != art {
+			t.Fatalf("%s artwork = %s, want %s", monsterStats[index].Name, place.art, art)
+		}
+		if err := scene.SetLocation(place.art, place.section, place.title); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestIllustratedWeaponsShop(t *testing.T) {
+	// List prices, buy a Stick with the Yes button, then return to town.
+	g, frames := illustratedFlow(t, "l\rb1\r\x1b[<0;10;24M\rr")
+	g.kingArthurs()
+
+	menu := findIllustratedFrame(t, *frames, weaponsmith, "B,S,R,L,Y")
+	expectIllustratedRow(t, menu.image, 0, 184, "  Current weapon: Fists")
+	list := findIllustratedFrame(t, *frames, weaponsmith, "\r")
+	expectIllustratedRow(t, list.image, 0, 184, "   No.  Weapon")
+	expectIllustratedRow(t, list.image, 0, 334, "   15   Death Sword")
+	findIllustratedFrame(t, *frames, weaponsmith, "Y,N")
+	if g.player.Weapon != "Stick" || g.player.Gold != 19800 || g.illustratedAt != townSquare {
+		t.Fatalf("shopping left weapon=%q, gold=%d and place=%s", g.player.Weapon, g.player.Gold, g.illustratedAt.title)
+	}
+}
+
+type illustratedFrame struct {
+	place illustratedLocation
+	keys  string
+	hud   rip.IllustrationHUD
+	image *image.Paletted
+}
+
+func illustratedFlow(t *testing.T, keys string) (*Game, *[]illustratedFrame) {
+	t.Helper()
+	term := newFakeTerm(false)
+	g, done := detectSession(t, term)
+	t.Cleanup(done)
+	g.player = &Player{Level: 1, HP: 20, HPMax: 20, ForestFights: 7, Gold: 20000, Gem: 3, Sex: "F", Weapon: "Fists", Str: 10}
+	g.illustrated = true
+	g.showLocation(townSquare)
+	t.Cleanup(g.closeKitty)
+	var frames []illustratedFrame
+	g.con.refreshScene = func() {
+		profile := g.sess.ScreenProfile()
+		g.sceneCols, g.sceneRows = profile.Cols, profile.Rows
+		if !g.con.sceneDirty || len(g.illustration.Choices) == 0 {
+			return
+		}
+		var keys []string
+		for _, a := range g.illustration.Choices {
+			keys = append(keys, a.Keys)
+		}
+		hud := g.illustratedStatus()
+		frame := g.illustration.Display(g.actionMenu, g.con.editing, hud)
+		frames = append(frames, illustratedFrame{g.illustratedAt, strings.Join(keys, ","), hud, frame})
+		g.con.sceneDirty = false
+	}
+	term.mu.Lock()
+	term.reply(keys)
+	term.mu.Unlock()
+	return g, &frames
+}
+
+func expectIllustratedRow(t *testing.T, frame *image.Paletted, x, y int, text string) {
+	t.Helper()
+	if !hasIllustratedRow(frame, x, y, text) {
+		t.Fatalf("missing %q at (%d,%d)", text, x, y)
+	}
+}
+
+func hasIllustratedRow(frame *image.Paletted, x, y int, text string) bool {
+	reference := rip.NewIllustration()
+	reference.Text.WriteText(text, 15)
+	for dy := range 10 {
+		for dx := range len(text) * 8 {
+			if (frame.ColorIndexAt(x+dx, y+dy) != 16) != (reference.Text.ColorIndexAt(dx, 174+dy) != 16) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func findIllustratedFrame(t *testing.T, frames []illustratedFrame, place illustratedLocation, keys string) illustratedFrame {
+	t.Helper()
+	for _, frame := range frames {
+		if frame.place == place && frame.keys == keys {
+			return frame
+		}
+	}
+	t.Fatalf("no illustrated frame for %s with keys %q", place.title, keys)
+	return illustratedFrame{}
+}
+
+func forestRoll(encounter int64, special bool) *rand.Rand {
+	for seed := uint64(0); ; seed++ {
+		rng := rand.New(rand.NewPCG(seed, 0))
+		if (rng.Int64N(5) == 1) == special && rng.Int64N(pick(special, int64(15), 10)) == encounter {
+			return rand.New(rand.NewPCG(seed, 0))
+		}
 	}
 }

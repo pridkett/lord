@@ -24,6 +24,8 @@ const (
 	deepGreen
 	shadow
 	dimGold
+	sky
+	rose
 	firstArtColor
 )
 
@@ -35,6 +37,8 @@ var manuscript = color.Palette{
 	color.RGBA{25, 75, 59, 255},    // control surface
 	color.RGBA{14, 32, 29, 255},    // page
 	color.RGBA{180, 145, 91, 255},  // quiet labels
+	color.RGBA{168, 206, 250, 255}, // blue shortcut
+	color.RGBA{243, 164, 188, 255}, // rose shortcut
 }
 
 var writingBounds = image.Rect(0, 174, Width, 414)
@@ -106,14 +110,28 @@ func (s *Illustration) ButtonAt(p image.Point, editing bool) int {
 
 func (s *Illustration) MoreButton(i int) bool { return i == 3 && len(s.Choices) > 4 }
 
-func actionLabel(a Action) string {
-	if len(a.Keys) == 1 && a.Keys[0] > ' ' {
-		return strings.ToUpper(a.Keys) + "  " + a.Label
-	}
-	return a.Label
+// IllustrationHUD contains the two columns beneath the location title.
+type IllustrationHUD struct {
+	Rows   [4][2]string
+	Health int // 0–100, or -1 to hide the bar
 }
 
-func (s *Illustration) Display(menu *ActionMenu, editing bool, status, inventory string, hp int) *image.Paletted {
+func shortcutLabel(keys string) string {
+	switch keys {
+	case "\r":
+		return "Enter"
+	case "\t":
+		return "Tab"
+	case " ":
+		return "Space"
+	}
+	if len(keys) == 1 && keys[0] > ' ' {
+		return strings.ToUpper(keys)
+	}
+	return ""
+}
+
+func (s *Illustration) Display(menu *ActionMenu, editing bool, hud IllustrationHUD) *image.Paletted {
 	palette := append(color.Palette(nil), s.Text.Palette...)
 	palette = append(palette, manuscript...)
 	if s.plate != nil {
@@ -143,11 +161,14 @@ func (s *Illustration) Display(menu *ActionMenu, editing bool, status, inventory
 			view.glyph(image.Pt(23+16*j, 49+21*i), image.Pt(16, 17), line[j], vellum)
 		}
 	}
-	view.text(image.Pt(23, 104), status[:min(len(status), 33)], vellum, 1)
-	view.text(image.Pt(23, 119), inventory[:min(len(inventory), 33)], dimGold, 1)
-	if hp >= 0 {
-		view.bar(image.Rect(23, 137, 281, 143), scarlet)
-		view.bar(image.Rect(23, 137, 23+258*hp/100, 143), verdigris)
+	for i, pair := range hud.Rows {
+		y := 92 + 13*i
+		view.text(image.Pt(23, y), pair[0][:min(len(pair[0]), 19)], vellum, 1)
+		view.text(image.Pt(183, y), pair[1][:min(len(pair[1]), 15)], vellum, 1)
+	}
+	if hud.Health >= 0 {
+		view.bar(image.Rect(23, 149, 281, 155), scarlet)
+		view.bar(image.Rect(23, 149, 23+258*hud.Health/100, 155), verdigris)
 	}
 	view.bar(image.Rect(0, 170, Width, 172), rule)
 	view.bar(image.Rect(0, 414, Width, 415), rule)
@@ -156,16 +177,17 @@ func (s *Illustration) Display(menu *ActionMenu, editing bool, status, inventory
 		x := min(w.Cursor.X, w.Size().X-1) * w.Cell.X
 		y := w.Bounds.Min.Y + (w.Cursor.Y+1)*w.Cell.Y - 1
 		view.bar(image.Rect(x, y, x+w.Cell.X, y+1), rule)
-		s.drawButton(&view, 0, "Enter  Submit")
+		s.drawButton(&view, 0, Action{Label: "Submit", Keys: "\r"})
 	} else if len(s.Choices) == 0 {
-		view.text(image.Pt(15, 428), "Keyboard input", dimGold, 1)
-	}
-	for i := range s.visibleButtons() {
-		label := actionLabel(s.Choices[i])
-		if s.MoreButton(i) {
-			label = "Tab  All actions"
+		view.text(image.Pt(15, 427), "Keyboard input", dimGold, 1)
+	} else {
+		for i := range s.visibleButtons() {
+			action := s.Choices[i]
+			if s.MoreButton(i) {
+				action = Action{Label: "All actions", Keys: "\t"}
+			}
+			s.drawButton(&view, i, action)
 		}
-		s.drawButton(&view, i, label)
 	}
 	if menu != nil {
 		drawIllustratedMenu(&view, menu)
@@ -173,7 +195,20 @@ func (s *Illustration) Display(menu *ActionMenu, editing bool, status, inventory
 	return view.Paletted
 }
 
-func (s *Illustration) drawButton(view *Renderer, i int, label string) {
+var shortcutColors = [...]byte{rule, sky, verdigris, rose}
+
+func drawShortcut(view *Renderer, pos image.Point, keys string, index int) int {
+	key := shortcutLabel(keys)
+	if key == "" {
+		return pos.X
+	}
+	width := len(key)*8 + 6
+	view.bar(image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, 12))}, shortcutColors[index%len(shortcutColors)])
+	view.text(pos.Add(image.Pt(3, 2)), key, shadow, 1)
+	return pos.X + width + 6
+}
+
+func (s *Illustration) drawButton(view *Renderer, i int, action Action) {
 	b := s.button(i)
 	surface, ink := deepGreen, vellum
 	if i == 0 {
@@ -184,11 +219,20 @@ func (s *Illustration) drawButton(view *Renderer, i int, label string) {
 	}
 	view.bar(b, rule)
 	view.bar(b.Inset(1), surface)
-	const textWidth = 135
-	cellWidth := max(5, min(8, textWidth/max(1, len(label))))
-	for j := range min(len(label), textWidth/cellWidth) {
-		view.glyph(b.Min.Add(image.Pt(8+cellWidth*j, 8)), image.Pt(cellWidth, 8), label[j], ink)
+	x := drawShortcut(view, b.Min.Add(image.Pt(6, 5)), action.Keys, i)
+	label := action.Label
+	columns := (b.Max.X - 6 - x) / 8
+	if len(label) <= columns {
+		view.text(image.Pt(x, b.Min.Y+7), label, ink, 1)
+		return
 	}
+	split := strings.LastIndexByte(label[:columns+1], ' ')
+	if split <= 0 {
+		split = columns
+	}
+	view.text(image.Pt(x, b.Min.Y+3), label[:split], ink, 1)
+	rest := strings.TrimSpace(label[split:])
+	view.text(image.Pt(x, b.Min.Y+12), rest[:min(len(rest), columns)], ink, 1)
 }
 
 func drawIllustratedMenu(view *Renderer, m *ActionMenu) {
@@ -198,12 +242,11 @@ func drawIllustratedMenu(view *Renderer, m *ActionMenu) {
 	view.text(b.Min.Add(image.Pt(10, 7)), "CHOOSE AN ACTION", verdigris, 1)
 	for i, a := range m.Choices[m.First:min(m.First+ActionPage, len(m.Choices))] {
 		y := b.Min.Y + 22 + i*actionRowHeight
-		ink := vellum
 		if m.First+i == m.Selected {
 			view.bar(image.Rect(b.Min.X+5, y, b.Max.X-5, y+actionRowHeight), scarlet)
 		}
-		label := actionLabel(a)
-		view.text(image.Pt(b.Min.X+10, y+4), label[:min(len(label), (b.Dx()-20)/8)], ink, 1)
+		x := drawShortcut(view, image.Pt(b.Min.X+10, y+2), a.Keys, m.First+i)
+		view.text(image.Pt(x, y+4), a.Label[:min(len(a.Label), (b.Max.X-x-10)/8)], vellum, 1)
 	}
 	view.text(image.Pt(b.Min.X+10, b.Max.Y-12), "Arrows  Move    Enter  Select    Esc  Back", dimGold, 1)
 }

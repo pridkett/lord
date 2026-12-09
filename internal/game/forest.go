@@ -9,23 +9,31 @@ import (
 // forest is forest(): the forest menu and its events.
 func (g *Game) forest() {
 	defer g.location(forestPath)()
+	if g.illustratedLayout() {
+		defer g.sclrscr()
+	}
 	var ch string
 	over := false
-	choices := []rip.Action{command("L", "Seek a fight"), command("H", "Visit healer"), command("R", "Return to town"), command("V", "View stats")}
-	if g.player.Horse {
-		choices = append(choices, command("T", "Ride to tavern"))
-	}
-
 	g.sclrscr()
+	if g.illustratedLayout() {
+		g.sln("")
+		g.lln("  `2The murky forest stands before you.")
+	}
 	g.forestMenu()
 	for {
 		if g.rip && g.lastrip != "FOREST" {
 			g.lrdrip("FOREST")
 		}
-		g.forestPrompt()
-		g.commandPrompt()
+		if !g.illustratedLayout() {
+			g.forestPrompt()
+			g.commandPrompt()
+		}
+		choices := []rip.Action{command("L", "Seek a fight"), command("H", "Visit healer"), command("R", "Return to town"), command("V", "View stats")}
+		if g.player.Horse {
+			choices = append(choices, command("T", "Ride to tavern"))
+		}
 		ch = strings.ToUpper(g.illustratedKey(choices...))
-		if !g.rip && ch != "J" {
+		if !g.rip && !g.illustratedLayout() && ch != "J" {
 			g.sln(ch)
 		}
 		switch ch {
@@ -129,6 +137,10 @@ func (g *Game) forest() {
 				g.forestMenu(false)
 			}
 		case "?":
+			if g.illustratedLayout() {
+				g.chooseSceneAction(choices)
+				break
+			}
 			if g.player.Expert {
 				if g.rip {
 					g.lrdrip("FOREST")
@@ -368,7 +380,6 @@ func (g *Game) forestSaveForestGold(amt int64) {
 // forestLookToKill is forest()'s look_to_kill(): a forest event or a
 // monster.
 func (g *Game) forestLookToKill() {
-	defer g.location(forestFight)()
 	var mnum int64
 	var ich string
 	var tmp int64
@@ -561,99 +572,7 @@ func (g *Game) forestLookToKill() {
 			g.moreNomail()
 			g.sclrscr()
 		case 8:
-		inner:
-			for {
-				tmp = g.player.Level * 10000
-				g.lln("`c  `%Event In The Forest`0")
-				g.lln("`l")
-				g.sln("")
-				g.lln("  `2Walking through the forest, you stumble across a clearing in the woods.")
-				g.sln("  Looking around, you see a small man and a lot of horses. The man walks up")
-				g.lln("  to you and asks you, \"`0What can I do for you, mmhmm?`2\"")
-				g.sln("")
-				g.lln("  `2(`0B`2)uy a horse")
-				g.lln("  `2(`0S`2)ell your horse")
-				g.lln("  `2(`0G`2)o back to the forest")
-				g.sln("")
-				g.lw("  `0Your command `2[`0GBS`2] : ")
-				ich = strings.ToUpper(g.getkey())
-				if !strings.Contains("GBS", ich) {
-					ich = "G"
-				}
-				g.sln(ich)
-				switch ich {
-				case "B":
-					if g.player.Horse {
-						g.sln("")
-						g.lln("  `2\"`0Now, now. You already have a horse and I cannot sell you another.`2\"")
-						g.sln("")
-						g.moreNomail()
-						break
-					}
-					g.sln("")
-					g.lw("  `2\"`0Buy one of my horses for`% " + prettyInt(tmp) + "`0?`2\" ")
-					ich = strings.ToUpper(g.getkey())
-					if ich != "N" {
-						ich = "Y"
-					}
-					g.sln(ich)
-					if ich == "N" {
-						g.lln("  `2\"`0Okay, mmhmm, maybe some other time.`2\"")
-						g.moreNomail()
-						break
-					}
-					if g.player.Gold < tmp {
-						g.lln("  `2Chuckling, the hairyfoot says to you `2\"`0I am sorry, mmhmm, but I cannot")
-						g.lln("  make a deal with someone that does not have enough money.`2\"")
-						g.sln("")
-						g.moreNomail()
-						break
-					}
-					g.player.Gold -= tmp
-					g.player.Horse = true
-					g.sln("")
-					g.lln("  `2\"`0Good deal! Mmhmm, there you are.`2\"")
-					g.sln("")
-					g.moreNomail()
-				case "S":
-					if !g.player.Horse {
-						g.sln("")
-						g.lln("  `2The happy look on the gnome's face goes sour. \"`0I am sorry, mmhmm,")
-						g.lln("  but I cannot make a deal with someone that does not have a horse.`2\"")
-						g.sln("")
-						g.moreNomail()
-						break
-					}
-					tmp = g.player.Level * 5000
-					g.sln("")
-					g.lw("  `2\"`0Sell your horse for`% " + itoa(tmp) + "`0?`2\" ")
-					ich = strings.ToUpper(g.getkey())
-					if ich != "N" {
-						ich = "Y"
-					}
-					g.sln(ich)
-					if ich == "N" {
-						g.sln("")
-						g.lln("  `2\"`0Okay.. Maybe some other time..`2\"")
-						g.sln("")
-						g.moreNomail()
-						break
-					}
-					g.player.Gold += tmp
-					g.player.Horse = false
-					g.sln("")
-					g.lln("  `2\"`0Thank you, kind person. Here is the `%" + itoa(tmp) + "`0 gold I promised.`2\"")
-					g.sln("")
-				case "G":
-					g.sln("")
-					g.lln("  `0\"Good day, kind person. May the Beast not play a deadly part in")
-					g.lln("  your future, mmhmm.\"")
-					g.sln("")
-					g.moreNomail()
-					break inner
-				}
-			}
-			g.sclrscr()
+			g.forestTradeHorses()
 		case 9:
 			if g.rip {
 				g.lrdrip("W1")
@@ -824,12 +743,7 @@ func (g *Game) forestLookToKill() {
 			}
 		case 10:
 			if g.Settings.Olivia {
-				if g.rip {
-					g.lrdrip("W1")
-				}
-				g.lrdfile("CREEPY")
-				ich = g.getkey()
-				g.forestOlivia()
+				g.forestCreepyEvent()
 			}
 		case 11:
 			if g.rip {
@@ -919,14 +833,17 @@ func (g *Game) forestLookToKill() {
 		}
 	}
 	enemy := g.forestLoadMonster(mnum)
+	defer g.location(forestEncounter(enemy))()
 	g.player.ForestFights -= 1
 	if g.rip && g.lastrip != "FORFIGHT" {
 		g.lrdrip("FORFIGHT")
 	}
 	g.sln("")
-	g.sln("")
-	g.lln("  `2**`%FIGHT`2**")
-	g.sln("")
+	if !g.illustratedLayout() {
+		g.sln("")
+		g.lln("  `2**`%FIGHT`2**")
+		g.sln("")
+	}
 	g.lln("  You have encountered " + enemy.Name + "`2!!")
 	g.sln("")
 	g.battle(enemy, false, false)
@@ -1075,7 +992,7 @@ func (g *Game) forestMenu(special ...bool) {
 	if (len(special) == 0 || special[0]) && g.player.Weird {
 		g.forestSpecial()
 	}
-	if !g.player.Expert {
+	if !g.player.Expert && !g.illustratedLayout() {
 		if g.rip {
 			g.lrdrip("FOREST")
 		} else {

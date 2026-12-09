@@ -545,7 +545,7 @@ func (g *Game) moreNomail() {
 		g.lw("<Enter>")
 	} else if g.rip {
 		g.lw("<CLICK>")
-	} else {
+	} else if !g.illustratedLayout() {
 		g.lw("  `2<`0MORE`2>")
 	}
 	g.illustratedKey(command("\r", "Continue"))
@@ -580,7 +580,7 @@ func (g *Game) more() {
 		g.lw("<Enter>")
 	} else if g.rip {
 		g.lw("<CLICK>")
-	} else {
+	} else if !g.illustratedLayout() {
 		g.lw("  `2<`0MORE`2>")
 	}
 	g.illustratedKey(command("\r", "Continue"))

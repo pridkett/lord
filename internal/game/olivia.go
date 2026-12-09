@@ -2,24 +2,46 @@ package game
 
 import (
 	"strings"
+
+	"github.com/pridkett/lord/internal/rip"
 )
 
-// forestOliviaGetch is olivia()'s olivia_getch(): wait for one of chars
-// (Enter picks the first).
-func (g *Game) forestOliviaGetch(chars string) string {
-	var ich string
+func (g *Game) forestCreepyEvent() {
+	defer g.location(forestCave)()
+	if g.rip {
+		g.lrdrip("W1")
+	}
+	if g.illustratedLayout() {
+		g.sclrscr()
+		g.sln("")
+		g.lln("  `2Your quest is interrupted by a strange wailing noise.")
+		g.sln("")
+		g.sln("  The eerie howl seems to be coming from a nearby cave.")
+		g.illustratedKey(command("\r", "Continue"))
+		g.sclrscr()
+	} else {
+		g.lrdfile("CREEPY")
+		g.getkey()
+	}
+	g.forestOlivia()
+}
 
+// forestOliviaGetch waits for an available action. Enter picks the first.
+func (g *Game) forestOliviaGetch(choices ...rip.Action) string {
 	for {
-		ich = strings.ToUpper(g.getkey())
-		if ich == "\r" {
-			ich = chars[:1]
+		key := strings.ToUpper(g.illustratedKey(choices...))
+		if key == "\r" {
+			key = choices[0].Keys
 		}
-		if strings.Contains(chars, ich) {
-			break
+		for _, action := range choices {
+			if key == action.Keys {
+				if !g.illustratedLayout() {
+					g.sln(key)
+				}
+				return key
+			}
 		}
 	}
-	g.sln(ich)
-	return ich
 }
 
 // forestOliviaAsshole is olivia()'s asshole(): Olivia after you booted her.
@@ -27,7 +49,9 @@ func (g *Game) forestOliviaAsshole() {
 	var ich string
 	var cannot bool
 
-	g.lln("`c  `%THE WAILING GROWS LOUDER.")
+	if !g.illustratedLayout() {
+		g.lln("`c  `%THE WAILING GROWS LOUDER.")
+	}
 	g.sln("")
 	g.lln("  You investigate - only to find a womans head on the ground.")
 	g.lln("")
@@ -37,11 +61,13 @@ func (g *Game) forestOliviaAsshole() {
 		g.lln("  `0\"I see you, foolish girl.  Leave me alone!\" `2the head shouts.")
 	}
 	g.sln("")
-	g.lln("  `2(`0A`2)pologize for what you did last time")
-	g.lln("  `2(`0P`2)lay some \"head ball\"")
-	g.sln("")
-	g.lw("  `2Well? [`0A`2] `2: `0")
-	ich = g.forestOliviaGetch("AP")
+	if !g.illustratedLayout() {
+		g.lln("  `2(`0A`2)pologize for what you did last time")
+		g.lln("  `2(`0P`2)lay some \"head ball\"")
+		g.sln("")
+		g.lw("  `2Well? [`0A`2] `2: `0")
+	}
+	ich = g.forestOliviaGetch(command("A", "Apologize"), command("P", "Play head ball"))
 	g.sln("")
 	if ich == "P" {
 		// BUG (lord.js): there are only two "head ball" outcomes for
@@ -149,21 +175,28 @@ func (g *Game) forestOlivia() {
 	var och string
 	var tmp int64
 
+	if g.player.Olivia || g.player.OliviaAsshole {
+		defer g.location(oliviaPortrait)()
+	}
 	if g.player.OliviaAsshole {
 		g.forestOliviaAsshole()
 		return
 	}
 	if !g.player.Olivia {
-		g.lln("`c  `%THE WAILING GROWS LOUDER")
-		g.sln("")
+		if !g.illustratedLayout() {
+			g.lln("`c  `%THE WAILING GROWS LOUDER")
+			g.sln("")
+		}
 		g.lln("  `2You catch a glimpse of something moving in the mouth of the")
 		g.sln("  cave.")
 		g.sln("")
-		g.lln("  `2(`0I`2)nvestigate further")
-		g.lln("  `2(`0G`2)et smart and leave it alone")
-		g.sln("")
-		g.lw("  `2Well? [`0I`2] : `0")
-		och = g.forestOliviaGetch("IG")
+		if !g.illustratedLayout() {
+			g.lln("  `2(`0I`2)nvestigate further")
+			g.lln("  `2(`0G`2)et smart and leave it alone")
+			g.sln("")
+			g.lw("  `2Well? [`0I`2] : `0")
+		}
+		och = g.forestOliviaGetch(command("I", "Investigate"), command("G", "Leave the cave"))
 		if och == "G" {
 			g.sln("")
 			g.lln("  `2You hurry away from this evil place.")
@@ -178,6 +211,11 @@ func (g *Game) forestOlivia() {
 		g.lln("  `4YOU TRIP OVER SOMETHING!")
 		g.sln("")
 		g.moreNomail()
+		defer g.location(oliviaPortrait)()
+		if g.illustratedLayout() {
+			g.sclrscr()
+			g.sln("")
+		}
 		g.lln("  `2You blindly reach down `8- `2your fingers find something wet `8- `2You have")
 		g.lln("  put your hand inside the mouth of a severed head.  `0You scream like a child!")
 		g.sln("")
@@ -190,11 +228,13 @@ func (g *Game) forestOlivia() {
 			g.lln("  `2You stare at the head in shock.")
 		}
 		g.sln("")
-		g.lln("  `2(`0A`2)sk the head who she is")
-		g.lln("  `2(`0B`2)oot her a distance")
-		g.sln("")
-		g.lln("  `2After careful consideration you.. [`0A`2] `8: `%")
-		och = g.forestOliviaGetch("AB")
+		if !g.illustratedLayout() {
+			g.lln("  `2(`0A`2)sk the head who she is")
+			g.lln("  `2(`0B`2)oot her a distance")
+			g.sln("")
+			g.lln("  `2After careful consideration you.. [`0A`2] `8: `%")
+		}
+		och = g.forestOliviaGetch(command("A", "Ask who she is"), command("B", "Boot her away"))
 		g.sln("")
 		if och == "B" {
 			g.lln("  `0\"C'mere you freak of nature!\" `2you taunt, grabbing her by the hair.")
@@ -212,10 +252,16 @@ func (g *Game) forestOlivia() {
 			return
 		}
 		g.player.Olivia = true
-		g.lrdfile("OLIVIA")
+		if g.illustratedLayout() {
+			g.forestOliviaStory()
+		} else {
+			g.lrdfile("OLIVIA")
+		}
 		return
 	}
-	g.lln("`c  `%WAIT A SEC!")
+	if !g.illustratedLayout() {
+		g.lln("`c  `%WAIT A SEC!")
+	}
 	g.sln("")
 	g.lln("  `2It's just your old pal `%Olivia `2the bodyless woman.")
 	g.sln("")
@@ -300,11 +346,13 @@ func (g *Game) forestOlivia() {
 				g.sln("  states bluntly.")
 				g.lln("")
 			}
-			g.lln("  `2(`0B`2)e pleasured by Olivia")
-			g.lln("  `2(`0T`2)urn her down.")
-			g.sln("")
-			g.lw("  What will it be? [`0B`2] `8:`% ")
-			och = g.forestOliviaGetch("BT")
+			if !g.illustratedLayout() {
+				g.lln("  `2(`0B`2)e pleasured by Olivia")
+				g.lln("  `2(`0T`2)urn her down.")
+				g.sln("")
+				g.lw("  What will it be? [`0B`2] `8:`% ")
+			}
+			och = g.forestOliviaGetch(command("B", "Accept"), command("T", "Turn her down"))
 			if och == "B" {
 				g.sln("")
 				g.lln("  `0You stroke her stump lovingly.")
@@ -444,19 +492,24 @@ func (g *Game) forestOlivia() {
 	if g.player.OliviaCount > 100 {
 		g.player.OliviaCount = 100
 	}
-	choices := "G"
-	g.lln("  `2(`0G`2)et inside her head")
+	choices := []rip.Action{command("G", "Ask what's on her mind")}
 	if g.player.Sex == "M" {
-		choices += "A"
-		g.lln("  `2(`0A`2)sk for a kiss.")
+		choices = append(choices, command("A", "Ask for a kiss"))
 	} else {
-		g.lln("  `2(`0C`2)onsole her.")
-		g.lln("  `2(`0D`2)o her hair.")
-		choices += "CD"
+		choices = append(choices, command("C", "Console her"), command("D", "Do her hair"))
 	}
-	g.sln("")
-	g.lw("  What will it be? [`0G`2] `8:`% ")
-	och = g.forestOliviaGetch(choices)
+	if !g.illustratedLayout() {
+		g.lln("  `2(`0G`2)et inside her head")
+		if g.player.Sex == "M" {
+			g.lln("  `2(`0A`2)sk for a kiss.")
+		} else {
+			g.lln("  `2(`0C`2)onsole her.")
+			g.lln("  `2(`0D`2)o her hair.")
+		}
+		g.sln("")
+		g.lw("  What will it be? [`0G`2] `8:`% ")
+	}
+	och = g.forestOliviaGetch(choices...)
 	g.player.OliviaCount += 1
 	g.player.Put()
 	switch och {
@@ -577,4 +630,32 @@ func (g *Game) forestOlivia() {
 	g.sln("  You travel back to the forest entrance.")
 	g.lln("")
 	g.more()
+}
+
+// The illustrated plate carries Olivia's portrait. Keep the two pages of
+// dialogue readable across the writing area, using the same two pauses.
+func (g *Game) forestOliviaStory() {
+	g.sclrscr()
+	g.sln("")
+	g.lln("  `7You sit next to the head to hear her story.")
+	g.sln("")
+	g.lln("  `#\"I was once a beautiful young woman and I..\"")
+	g.sln("")
+	g.lln("  `%\"You sure ain't now.\" `7you interrupt rudely.")
+	g.sln("")
+	g.lln("  `#\"Thanks for the update. Anyway, my name is `%Olivia`#.")
+	g.sln("  I was accused of a crime I didn't commit, and was beheaded unjustly!\"")
+	g.moreNomail()
+
+	g.sclrscr()
+	g.sln("")
+	g.lln("  `%\"I'll bet. So why are you still alive? Can I touch your stump?\"")
+	g.sln("")
+	g.lln("  `7Olivia looks annoyed. `#\"I'm alive because I wasn't ready to die.\"")
+	g.sln("")
+	g.lln("  `%\"Ahh. Thanks for that in depth explanation,\" `7you smile.")
+	g.sln("")
+	g.sln("  You convince her how busy you are, and since you are still kind of")
+	g.sln("  weirded out - you leave.")
+	g.moreNomail()
 }
