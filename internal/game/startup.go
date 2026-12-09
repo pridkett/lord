@@ -416,18 +416,7 @@ func (g *Game) chooseWarriorProfession(name string) (string, int64) {
 // loadPlayer is load_player(): find the caller's character; with create,
 // offer to make one.
 func (g *Game) loadPlayer(create bool) {
-	key := g.Ctx.PlayerKey()
-
-	plen := g.playerLength()
-	var found *Player
-	for i := 0; i < plen; i++ {
-		p := g.playerGet(int64(i))
-		// TODO: This should be user.number since real name isn't unique!
-		if p != nil && p.Name != "X" && p.RealName == key {
-			found = p
-			break
-		}
-	}
+	found := g.findAccount()
 	// DIFF: lord.js leaves `player` set to the last record it looked at
 	// when there is no match, so later code (the WEENIE exit in
 	// new_player, check_gameover, the exit handler) marks some other

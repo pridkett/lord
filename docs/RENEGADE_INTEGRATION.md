@@ -55,3 +55,29 @@ What a Renegade agent needs to add `lord-native` next to `bre-native` and
 6. Let the time limit run out: "GOD STRIKES YOU UNCONSCIOUS", back to the BBS.
 7. Once the browser terminal speaks RIP: the first login uploads the 28
    icons, the second uploads none, and the town and forest scenes draw.
+
+### Recover a warrior created before long account keys were supported
+
+LORD identifies a caller by the launch context's case-sensitive
+`board_id:player_id` key, independent of the player's BBS alias. Keys that fit
+in the 50-byte `RealName` field are stored verbatim. Longer keys use
+`sha256-` followed by the complete SHA-256 digest in unpadded base64url.
+The `player.bin` layout and warrior record numbers stay the same.
+
+Older builds wrote only the first 50 bytes of a long key. A prefix may belong
+to several callers, so verify the original board and account from the BBS and
+the exact warrior record from realm records or backups before reassigning it.
+Stop all nodes for the world and make a backup of its `player.bin`.
+Use a fixed-record editor with the bundled Synchronet `Player_Def` layout
+to replace the identified record's `real_name` field with the value below.
+Keep the warrior in the same record so its mail and relationships still point
+to it. After restarting the nodes, sign in as the verified account.
+
+```sh
+python3 - 'full-board-id' 123 <<'PY'
+import base64, hashlib, sys
+key = f"{sys.argv[1]}:{int(sys.argv[2])}".encode()
+digest = base64.urlsafe_b64encode(hashlib.sha256(key).digest()).rstrip(b"=")
+print((b"sha256-" + digest).decode())
+PY
+```

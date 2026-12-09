@@ -38,7 +38,7 @@ func (g *Game) registerWarrior(name, sex string, class int64) registrationResult
 	g.getState(true)
 	defer g.rfmutex(g.statefile.Name())
 
-	key := g.Ctx.PlayerKey()
+	key := playerAccount(g.Ctx.PlayerKey())
 	length := g.playerLength()
 	slot := length
 	nameTaken := false
