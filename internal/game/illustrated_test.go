@@ -93,7 +93,7 @@ func TestIllustratedForestEvents(t *testing.T) {
 		place := forestFight
 		place.art = "bran"
 		frame := findIllustratedFrame(t, *frames, place, "A,S,R")
-		if frame.hud.Rows[0][0] != "Enemy HP 15" || frame.hud.Rows[3][0] != "Fights 6" {
+		if frame.hud.Rows[0][0] != "Enemy HP 15" || frame.hud.Rows[3][0] != "Fights 6" || !strings.HasPrefix(frame.hud.Rows[3][1], "Time ") {
 			t.Fatalf("wrong combat stats: %v", frame.hud.Rows)
 		}
 		findIllustratedFrame(t, (*frames)[1:], forestPath, "L,H,R,V")

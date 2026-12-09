@@ -111,13 +111,14 @@ func (g *Game) illustratedStatus() rip.IllustrationHUD {
 	hud.Rows[1] = [2]string{"HP " + prettyInt(p.HP) + "/" + prettyInt(p.HPMax), "Level " + prettyInt(p.Level)}
 	hud.Rows[2] = [2]string{"Gold " + prettyInt(p.Gold), "Gems " + prettyInt(p.Gem)}
 	hud.Rows[3][0] = "Fights " + prettyInt(p.ForestFights)
-	switch g.illustratedAt {
-	case forestPath, forestFight, forestTrader, forestCave, oliviaPortrait, weaponsmith:
+	op := g.illustratedOpponent
+	if op != nil && g.illustratedAt != warriorFolio {
+		hud.Rows[0][0] = "Enemy HP " + prettyInt(max(0, op.HP))
+	}
+	if op != nil || g.illustratedAt == forestPath || g.illustratedAt == forestTrader ||
+		g.illustratedAt == forestCave || g.illustratedAt == oliviaPortrait || g.illustratedAt == weaponsmith {
 		seconds := max(0, g.secondsRemaining()-30)
 		hud.Rows[3][1] = fmt.Sprintf("Time %d:%02d", seconds/60, seconds%60)
-	}
-	if op := g.illustratedOpponent; op != nil && g.illustratedAt != warriorFolio {
-		hud.Rows[0][0] = "Enemy HP " + prettyInt(max(0, op.HP))
 	}
 	return hud
 }
