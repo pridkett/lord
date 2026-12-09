@@ -78,11 +78,17 @@ missing or changed ones, so after the first login nothing is sent.  The
 terminal should keep the cache across sessions (per BBS, e.g. in
 `localStorage`/IndexedDB for the browser).
 
-If the cache probe gets no answer within 10 s, lord.js falls back to RIP's
-file query (`!|1F030000NAME`) and a YMODEM upload.  The upload only exists
-under Synchronet, so the door then prints "Cache invalid, disabling RIP."
-and continues in ANSI.  A RIP terminal for Renegade therefore has to
-implement the cache commands.
+If the cache probe gets no answer within 10 seconds, LORD requests the icon's
+size and modification time using RIP's file query (`!|1F030000NAME`).
+Missing or stale icons are sent with single-file
+[YMODEM-g batches][ymodem], as in Synchronet LORD. The link needs to pass
+binary bytes unchanged in both directions. Use a direct or otherwise
+binary-transparent connection for a legacy native RIP client. The browser
+and other UTF-8 terminal bridges should use Kitty or the SyncTERM cache
+path. If the receiver cancels the transfer or stops responding, LORD exits
+transfer mode and continues in ANSI.
+
+[ymodem]: https://techheap.packetizer.com/communications/modems/xmodem-ymodem_reference.html
 
 ## 3. Scenes
 

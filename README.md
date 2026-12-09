@@ -125,9 +125,9 @@ RENEGADE_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
 
 ## Differences from lord.js
 
-* **RIPscrip:** scenes and icons work with terminals that implement
-  SyncTERM's icon cache (see `docs/RIP.md`); lord.js's YMODEM fallback is
-  Synchronet-only and not ported.
+* **RIPscrip:** native clients can use the SyncTERM icon cache or download
+  missing icons with YMODEM-g over a binary-transparent link. See
+  [RIP support](docs/RIP.md).
 * **Not ported:** the remote game server (`lordsrv.js`) and in-game modules
   (IGMs are JavaScript add-ons).  "Other Places" shows no add-ons.
 * **Disconnects:** Renegade kills a door when the caller drops, so lord.js's

@@ -6,9 +6,8 @@
 // name of the original (forest() is (*Game).forest, check_mail() is
 // (*Game).checkMail).  ref/synchronet holds the source that was ported.
 //
-// Left out on purpose: the remote game server (lordsrv.js / psock), the
-// YMODEM icon upload (Synchronet only), and JavaScript in-game modules
-// (IGMs), which can't run in Go.
+// The remote game server (lordsrv.js / psock) and Synchronet JavaScript
+// in-game modules (IGMs) require separate compatibility support.
 package game
 
 import (

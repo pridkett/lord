@@ -125,7 +125,7 @@ func (g *Game) readStr(timeout int, re *regexp.Regexp) string {
 	ret := ""
 	for g.con.WaitKey(timeout) {
 		ch := g.con.GetKey()
-		if ch == "\x1b" || len(ch) > 1 {
+		if ch == "" || ch == "\x1b" || len(ch) > 1 {
 			break
 		}
 		if re != nil && ch == "\r" {
@@ -146,6 +146,9 @@ func (g *Game) readAPC(timeout int) (string, bool) {
 	state := 0
 	for g.con.WaitKey(timeout) {
 		ch := g.con.GetKey()
+		if ch == "" {
+			break
+		}
 		switch state {
 		case 0:
 			if ch == "\x1b" {
@@ -172,8 +175,7 @@ func (g *Game) readAPC(timeout int) (string, bool) {
 
 // drainInput is lord.js's `while (dk.console.waitkey(0)) dk.console.getkey();`.
 func (g *Game) drainInput() {
-	for g.con.WaitKey(0) {
-		g.con.GetKey()
+	for g.con.WaitKey(0) && g.con.GetKey() != "" {
 	}
 }
 
@@ -208,11 +210,6 @@ func (g *Game) synctermUpload(fname string) bool {
 	g.drainInput()
 	return true
 }
-
-// ymodemUpload is ymodem_upload(): lord.js sends the icon with Synchronet's
-// file transfer, which only exists under Synchronet; it fails here as it
-// does in lord.js outside Synchronet.
-func (g *Game) ymodemUpload(string) bool { return false }
 
 // supportsSynctermCache is supports_syncterm_cache(): probe the cache and
 // read the list of cached icons (name TAB md5).
@@ -258,7 +255,7 @@ func (g *Game) upload(fname string) bool {
 	return ret
 }
 
-var ripFileStat = regexp.MustCompile(`[01]\.[0-9]+\.[0-9]{2}/[0-9]{2}/[0-9]{2}\.[0-9]{2}:[0-9]{2}:[0-9]{2}`)
+var ripFileStat = regexp.MustCompile(`^0$|1\.[0-9]+\.[0-9]{2}/[0-9]{2}/[0-9]{2}\.[0-9]{2}:[0-9]{2}:[0-9]{2}`)
 var ripFileStatParts = regexp.MustCompile(`^1\.([0-9]+)\.([0-9]{2})/([0-9]{2})/([0-9]{2})\.([0-9]{2}):([0-9]{2}):([0-9]{2})$`)
 
 // uploadIfNewer is upload_if_newer(): make sure the terminal has the
@@ -297,8 +294,7 @@ func (g *Game) uploadIfNewer(fname string) bool {
 		if yr < time.Now().UTC().Year()-50 {
 			yr += 100
 		}
-		// BUG (lord.js): setUTCMonth gets the 1-based month as is.
-		rdate := time.Date(yr, time.Month(n(2)+1), n(3), n(5), n(6), n(7), 0, time.UTC)
+		rdate := time.Date(yr, time.Month(n(2)), n(3), n(5), n(6), n(7), 0, time.UTC)
 		if rdate.Before(g.iconDate(fname)) {
 			need = true
 		}
@@ -340,7 +336,6 @@ func (g *Game) detectRip() {
 		return
 	}
 	g.rip = true
-	g.ripCapable = true
 	g.sln("")
 	g.foreground(2)
 	g.sln("  RIP support detected, checking RIP icon cache...")
@@ -352,6 +347,7 @@ func (g *Game) detectRip() {
 	if !g.rip {
 		g.sln("  Cache invalid, disabling RIP.")
 	} else {
+		g.ripCapable = true
 		g.sln("  RIP Enabled.")
 	}
 	g.drainInput()
