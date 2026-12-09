@@ -146,6 +146,10 @@ func (g *Game) onExit() {
 		g.player.OnNow = false
 		g.player.Put()
 	}
+	if g.online != nil {
+		_ = g.online.Close()
+		g.online = nil
+	}
 	for len(g.cleanupFiles) > 0 {
 		_ = os.Remove(g.cleanupFiles[0])
 		g.releaseMutex(g.cleanupFiles[0])
