@@ -4,7 +4,7 @@ go 1.26.5
 
 require (
 	github.com/charmbracelet/x/ansi v0.12.0
-	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261208233244-e8e4a2bc2888
+	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261209011030-215eb25f169a
 )
 
 require (

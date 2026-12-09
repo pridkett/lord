@@ -72,11 +72,11 @@ func TestInstructionsKittyNavigation(t *testing.T) {
 	}
 }
 
-func TestInstructionsClassicRIPNavigation(t *testing.T) {
+func TestDocumentClassicRIPNavigation(t *testing.T) {
 	frames := forestFrames(t, "W1", "\x1b[6~\x1b[5~\r", func(g *Game) {
-		title, body := parseDocument(strings.Split("# Manual\n\n"+
+		doc := parseInstructions(strings.Split("# Manual\n\n"+
 			strings.Repeat("First section.\n\n", 20)+strings.Repeat("Final section.\n\n", 15), "\n"))
-		g.viewDocument(title, body)
+		g.viewDocument(doc)
 	})
 	if len(frames) != 3 {
 		t.Fatalf("got %d RIP frames, want 3", len(frames))
@@ -90,11 +90,11 @@ func TestInstructionsClassicRIPNavigation(t *testing.T) {
 }
 
 func TestInstructionsReadOperatorText(t *testing.T) {
-	title, lines := parseDocument([]string{"`.  `2The `0custom `2rules"})
-	if title != "Instructions" || len(lines) != 1 {
-		t.Fatalf("custom document: %q, %v", title, lines)
+	doc := parseInstructions([]string{"`.  `2The `0custom `2rules"})
+	if doc.Title != "Instructions" || len(doc.Lines) != 1 {
+		t.Fatalf("custom document: %+v", doc)
 	}
-	wrapped := wrapDocument(lines, 9)
+	wrapped := doc.Wrap(9)
 	var out bytes.Buffer
 	sess, err := door.Open(door.Local("Reader"), strings.NewReader(""), &out, door.Options{})
 	if err != nil {
