@@ -487,22 +487,31 @@ func (g *Game) buildTxtIndex() {
 // lrdfile is lrdfile(): show section fname of lordtxt.lrd.  more enables
 // the <MORE> prompts (default false).
 func (g *Game) lrdfile(fname string, more ...bool) {
-	idx, ok := g.txtindex[fname]
-	if !ok {
+	lines := g.textSection(fname)
+	if lines == nil {
 		return
 	}
 	mc := g.morechk
 	if len(more) == 0 || !more[0] {
 		g.morechk = false
 	}
-	for i := idx; i < len(g.txt); i++ {
-		if strings.HasPrefix(g.txt[i], "@#") {
-			break
-		}
-		g.lln(g.txt[i])
+	for _, line := range lines {
+		g.lln(line)
 	}
 	g.morechk = mc
 	g.curlinenum = 1
+}
+
+func (g *Game) textSection(name string) []string {
+	start, ok := g.txtindex[name]
+	if !ok {
+		return nil
+	}
+	end := start
+	for end < len(g.txt) && !strings.HasPrefix(g.txt[end], "@#") {
+		end++
+	}
+	return g.txt[start:end]
 }
 
 // itoa formats an int (record numbers in file names).

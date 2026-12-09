@@ -495,6 +495,7 @@ func (g *Game) redDragonInn() {
 	defer g.location(redDragonInn)()
 	p := g.player
 	illustrated := g.illustratedLayout()
+	fixedANSI := !p.Expert && g.lightbars()
 	choices := []rip.Action{
 		command("T", "Bartender"), command("H", "Hear a song"), command("R", "Return to town"),
 		command("C", "Talk with patrons"), command("F", "Flirt"), command("G", "Get a room"),
@@ -507,7 +508,7 @@ func (g *Game) redDragonInn() {
 	justArrived := true
 
 	menu := func() {
-		if !illustrated && !p.Expert {
+		if !illustrated && !fixedANSI && !p.Expert {
 			if g.rip {
 				// TODO (lord.js): RDI is ANSI, RDIF is lordtext!
 				g.lrdrip("RDI")
@@ -540,16 +541,22 @@ func (g *Game) redDragonInn() {
 	}
 
 	for !done {
-		g.checkMail()
+		if g.checkMail() && fixedANSI {
+			g.moreNomail()
+		}
 		g.foreground(5)
-		if !g.rip && !illustrated {
+		var ch string
+		switch {
+		case fixedANSI:
+			ch = g.menuKey(g.innMenu(), "R")
+		case g.rip || illustrated:
+			ch = strings.ToUpper(g.illustratedKey(choices...))
+		default:
 			g.sln("")
 			g.lln("  The Red Dragon Inn   `8(? for menu)")
 			g.sln("  (C,D,F,T,G,V,H,M,R)")
 			g.commandPrompt()
-		}
-		ch := strings.ToUpper(g.illustratedKey(choices...))
-		if !g.rip && !illustrated {
+			ch = strings.ToUpper(g.getkey())
 			g.sln(ch)
 		}
 		if illustrated && len(ch) == 1 && strings.Contains("VYWGDTCHMF", ch) {
