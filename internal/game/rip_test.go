@@ -303,3 +303,38 @@ func TestClassicRIPRoomButtons(t *testing.T) {
 		})
 	}
 }
+
+func TestKittyForestMouseRegionsInActionMenu(t *testing.T) {
+	g, done := keySession(t, "\t1"+"2"+"\t3")
+	defer done()
+	g.rip = true
+	g.kitty = rip.New(assets.Read)
+	defer g.closeKitty()
+	g.buildRipIndex()
+	g.lrdrip("FOREST")
+
+	for _, want := range []rip.Action{
+		{Label: "Look at the vulture", Keys: "1"},
+		{Label: "Inspect the trunk", Keys: "2"},
+		{Label: "Look at the roots", Keys: "3"},
+	} {
+		count := 0
+		for _, action := range g.kitty.Actions {
+			if action == want {
+				count++
+			}
+		}
+		if count != 1 {
+			t.Errorf("forest action %+v listed %d times", want, count)
+		}
+		if got := g.getkey(); got != want.Keys {
+			t.Errorf("received %q, want %q", got, want.Keys)
+		}
+	}
+	g.lrdrip("BATTLE")
+	for _, action := range g.kitty.Actions {
+		if strings.Contains("123", action.Keys) {
+			t.Errorf("battle inherited forest action %+v", action)
+		}
+	}
+}

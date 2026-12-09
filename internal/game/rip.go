@@ -51,6 +51,19 @@ var ripIcons = []string{
 	"LORDHEAD.ICN",
 }
 
+// The shipped scenes use these host keys on standalone 1M regions. The
+// renderer handles ^M (Continue) and (null) (no host command) directly.
+var ripMouseLabels = map[string]map[string]string{
+	"DEAD":     {"C": "Continue"},
+	"INTRO":    {"S": "Show story"},
+	"MAIN":     {"1": "Game statistics", "Q": "Quit to the fields", "L": "List warriors"},
+	"FOREST":   {"1": "Look at the vulture", "2": "Inspect the trunk", "3": "Look at the roots"},
+	"HEAL":     {"1": "Inspect the pot", "2": "Look at the eye", "3": "Inspect the bones"},
+	"BANK":     {"1": "Inspect the rock", "2": "Examine the lock", "3": "Look for a genie", "W": "Withdraw gold"},
+	"HER~MENU": {"2": "Look at the guitar"},
+	"HIS~MENU": {"1": "Look at Violet", "2": "Look at the guitar", "F": "Flirt with Violet"},
+}
+
 // lrdrip is lrdrip(): play scene fname of lordrip.lrd.  update (default
 // true) records it as the scene on screen for checkRip.
 func (g *Game) lrdrip(fname string, update ...bool) {
@@ -67,7 +80,7 @@ func (g *Game) lrdrip(fname string, update ...bool) {
 		for end < len(g.riplines) && !strings.HasPrefix(g.riplines[end], "@#") {
 			end++
 		}
-		g.kitty.Draw(g.riplines[idx:end])
+		g.kitty.Draw(g.riplines[idx:end], ripMouseLabels[fname])
 		g.showKitty()
 		g.curlinenum = 1
 		return

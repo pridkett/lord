@@ -79,7 +79,11 @@ func (a args) rect() image.Rectangle {
 
 // Draw decodes escaped separators and physical line continuations before
 // dispatching commands. Terminal queries and host commands stay local.
-func (r *Renderer) Draw(lines []string) {
+func (r *Renderer) Draw(lines []string, mouseLabels ...map[string]string) {
+	var labels map[string]string
+	if len(mouseLabels) > 0 {
+		labels = mouseLabels[0]
+	}
 	var cmd strings.Builder
 	continued := false
 	for _, line := range lines {
@@ -94,7 +98,7 @@ func (r *Renderer) Draw(lines []string) {
 		for i := 0; i < len(line); i++ {
 			switch line[i] {
 			case '|':
-				r.command(cmd.String())
+				r.command(cmd.String(), labels)
 				cmd.Reset()
 			case '\\':
 				if i+1 == len(line) {
@@ -108,13 +112,13 @@ func (r *Renderer) Draw(lines []string) {
 			}
 		}
 		if !continued {
-			r.command(cmd.String())
+			r.command(cmd.String(), labels)
 			cmd.Reset()
 		}
 	}
 }
 
-func (r *Renderer) command(cmd string) {
+func (r *Renderer) command(cmd string, mouseLabels map[string]string) {
 	if cmd == "" {
 		return
 	}
@@ -197,7 +201,12 @@ func (r *Renderer) command(cmd string) {
 		switch cmd[1] {
 		case 'M':
 			if len(a) > 17 {
-				r.addField(a[2:10].rect(), "", string(a[17:]))
+				host := string(a[17:])
+				label := mouseLabels[strings.ToUpper(host)]
+				if strings.EqualFold(host, "^M") {
+					label = "Continue"
+				}
+				r.addField(a[2:10].rect(), label, host)
 			}
 		case 'K':
 			r.ClearActions()

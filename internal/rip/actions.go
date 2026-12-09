@@ -2,6 +2,7 @@ package rip
 
 import (
 	"image"
+	"slices"
 	"strings"
 )
 
@@ -59,7 +60,12 @@ func (r *Renderer) addField(bounds image.Rectangle, label, command string) {
 		return
 	}
 	r.fields = append(r.fields, mouseField{bounds, choices})
-	if choices[0].Label != "" {
-		r.Actions = append(r.Actions, choices...)
+	for _, choice := range choices {
+		if choice.Label == "" || slices.ContainsFunc(r.Actions, func(existing Action) bool {
+			return strings.EqualFold(existing.Keys, choice.Keys)
+		}) {
+			continue
+		}
+		r.Actions = append(r.Actions, choice)
 	}
 }
