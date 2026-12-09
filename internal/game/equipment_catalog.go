@@ -235,15 +235,18 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 		w := shop.stock(g, int64(n))
 		name := dispStr(w.Name)
 		price := prettyInt(w.Price)
-		attr := 7
+		attr, priceAttr := 7, 7
 		cursor := " "
-		if n == selected {
-			attr, cursor = 0x6f, ">"
-		} else if w.Price > g.player.Gold {
-			attr = 8
+		if w.Price <= g.player.Gold {
+			priceAttr = 14
 		}
-		// Keep every price readable even when the name must be clipped.
-		line(catalogTop+(n-first)*stride, attr, fmt.Sprintf("%s%2d %-*s %12s", cursor, n, nameWidth, name[:min(nameWidth, len(name))], price))
+		if n == selected {
+			attr, priceAttr, cursor = 0x6f, 0x6f, ">"
+		}
+		row := catalogTop + (n-first)*stride
+		// Keep prices aligned and legible even when names must be clipped.
+		line(row, attr, fmt.Sprintf("%s%2d %-*s ", cursor, n, nameWidth, name[:min(nameWidth, len(name))]))
+		c.viewportText(catalogLeft+width-12, row, 12, priceAttr, fmt.Sprintf("%12s", price))
 	}
 	w := shop.stock(g, int64(selected))
 	detail := fmt.Sprintf("%+d %s", w.Num, shop.bonus)
