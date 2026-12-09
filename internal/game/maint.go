@@ -96,6 +96,10 @@ func (g *Game) tournamentOver() {
 
 // killmail is killmail(): throw away a player's waiting mail.
 func (g *Game) killmail(to int) {
+	if g.remote != nil {
+		g.remote.ok("KillMail " + itoa(to))
+		return
+	}
 	fileRemove(g.gamedir("mail" + itoa(to) + ".lrd"))
 }
 
@@ -376,7 +380,7 @@ func (g *Game) dailyMaint() {
 	}
 	g.sw(".")
 	// NPC talks to last person who chatted in the bar...
-	if bar := g.gamedir("bar.lrd"); fileExists(bar) {
+	if bar := g.gamedir("bar.lrd"); g.remote == nil && fileExists(bar) {
 		g.fmutex(bar)
 		if st.LastBar != -1 {
 			if tp := g.playerGet(st.LastBar); tp != nil {
@@ -389,10 +393,9 @@ func (g *Game) dailyMaint() {
 
 	g.sln(".")
 	// this is the start of the actual player maintenance
-	plen := g.playerLength()
-	for i := 0; i < plen; i++ {
-		pl := g.playerGet(int64(i))
-		if pl == nil {
+	players := g.allPlayers()
+	for i, pl := range players {
+		if pl == nil || (pl.remote != nil && !pl.remoteOwned) {
 			continue
 		}
 		if !pl.OnNow {
@@ -446,11 +449,11 @@ func (g *Game) dailyMaint() {
 	}
 
 	g.sln("")
-	plen = g.playerLength()
+	plen := len(players)
 	if st.MarriedToSeth > -1 {
 		if st.MarriedToSeth > int64(plen) {
 			g.divorceSeth()
-		} else if tp := g.playerGet(st.MarriedToSeth); tp != nil {
+		} else if tp := g.playerGet(st.MarriedToSeth); tp != nil && (tp.remote == nil || tp.remoteOwned) {
 			// DIFF: lord.js throws when married_to_seth == player_length()
 			// (player_get returns null); nothing happens here.
 			if tp.Name == "X" {
@@ -463,7 +466,7 @@ func (g *Game) dailyMaint() {
 	if st.MarriedToViolet > -1 {
 		if st.MarriedToViolet > int64(plen) {
 			g.divorceViolet()
-		} else if tp := g.playerGet(st.MarriedToViolet); tp != nil {
+		} else if tp := g.playerGet(st.MarriedToViolet); tp != nil && (tp.remote == nil || tp.remoteOwned) {
 			// DIFF: as above for married_to_violet == player_length().
 			if tp.Name == "X" {
 				g.divorceViolet()
@@ -498,6 +501,15 @@ var happenings = []string{
 // createLog is create_log(): start today's lognow.lrd (moving yesterday's
 // to logold.lrd) and run the daily maintenance once per day.
 func (g *Game) createLog(havelock bool) {
+	if g.remote != nil {
+		g.getState(true)
+		if day := g.tday(); g.state.LogDate != day {
+			g.dailyMaint()
+			g.state.LogDate = day
+		}
+		g.putState()
+		return
+	}
 	f := g.gamedir("lognow.lrd")
 	tday := g.tday()
 
@@ -545,6 +557,10 @@ func (g *Game) createLog(havelock bool) {
 // there that calls log_line again waited for that mutex and failed after
 // 15 seconds.  A nested call reuses the lock.
 func (g *Game) logLine(text string) {
+	if g.remote != nil {
+		g.remote.putData("LogEntry", text)
+		return
+	}
 	f := g.gamedir("lognow.lrd")
 
 	nested := g.mutexes[f+".lock"] != nil

@@ -36,7 +36,11 @@ type Settings struct {
 	DKBoost         bool   `ini:"DeathKnightBoost"`      // Make death knight attack multiple 3.3 instead of 3.
 	NewUglyStick    bool   `ini:"NewUglyStick"`          // Fair ugly stick means the new one, old one was always 5 pretty/1 ugly
 	NoLEnemyBin     bool   `ini:"NoLEnemy"`              // Never use the lenemy file
-	NoIGMsAllowed   bool   `ini:"NoIGMs"`                // Disable Other Places and module hooks
+	GameServer      string
+	GameUser        string
+	GamePassword    string
+	GameServerCA    string
+	NoIGMsAllowed   bool `ini:"NoIGMs"` // Disable Other Places and module hooks
 }
 
 // DefaultSettings are lord.js's defaults.
@@ -170,7 +174,10 @@ func (g *Game) readINI() {
 	bl("NewUglyStick", &s.NewUglyStick)
 	bl("NoLEnemy", &s.NoLEnemyBin)
 	bl("NoIGMs", &s.NoIGMsAllowed)
-	// GameServer, GameUser and GamePassword are reserved for remote realms.
+	str("GameServer", &s.GameServer)
+	str("GameUser", &s.GameUser)
+	str("GamePassword", &s.GamePassword)
+	str("GameServerCA", &s.GameServerCA)
 
 	t := &g.Tournament
 	// DIFF: lord.js stores the [Tournament] values into `settings` instead

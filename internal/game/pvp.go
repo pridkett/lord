@@ -318,6 +318,11 @@ func (g *Game) confirmFieldChoice(text, yes, no string) bool {
 
 // slaughterOthers is slaughter_others(): the player-fight menu.
 func (g *Game) slaughterOthers() {
+	if g.remote != nil {
+		g.sln("  Player duels are unavailable in this shared realm.")
+		g.moreNomail()
+		return
+	}
 	defer g.location(duelingField)()
 	player := g.player
 	legacy := g.rip || g.customText

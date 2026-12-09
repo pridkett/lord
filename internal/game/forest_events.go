@@ -1,6 +1,7 @@
 package game
 
 import (
+	"errors"
 	"os"
 	"strings"
 
@@ -15,10 +16,19 @@ func (g *Game) forestFindLostGold() {
 	if left < 100 {
 		left = 100
 	}
-	g.getState(true)
-	found = g.state.ForestGold
-	g.state.ForestGold = left
-	g.putState()
+	if g.remote != nil {
+		value, ok := strings.CutPrefix(g.remote.line("GetForestGold "+itoa(left)), "ForestGold ")
+		n, valid := jsParseInt(value)
+		if !ok || !valid {
+			g.remote.fail("GetForestGold", errors.New("invalid gold response"))
+		}
+		found = n
+	} else {
+		g.getState(true)
+		found = g.state.ForestGold
+		g.state.ForestGold = left
+		g.putState()
+	}
 	if found < 100 {
 		found = 100
 	}

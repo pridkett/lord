@@ -427,9 +427,11 @@ func (g *Game) singleSethMarriage() {
 		g.lln("  `c`%                    ** THE WEDDING **")
 		g.sln("")
 		g.getState(true)
-		if g.state.MarriedToSeth == -1 || g.state.MarriedToSeth == int64(p.Record) {
+		if g.state.MarriedToSeth == -1 {
 			g.state.MarriedToSeth = int64(p.Record)
-			g.putState()
+		}
+		g.putState()
+		if g.state.MarriedToSeth == int64(p.Record) {
 			if p.Laid > 0 {
 				g.sln("  Wearing a slightly off-white dress you walk demurely down the aisle.")
 				g.logLine("`)  ** `0" + p.Name + " `2has MARRIED `%Seth Able`2!`) **")
@@ -454,7 +456,6 @@ func (g *Game) singleSethMarriage() {
 			g.moreNomail()
 			g.tournamentCheck()
 		} else {
-			g.putState()
 			g.sethReaction(false)
 			mop := g.playerGet(g.state.MarriedToSeth)
 			if p.Laid > 0 {

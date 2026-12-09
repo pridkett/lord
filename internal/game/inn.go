@@ -139,8 +139,11 @@ func (g *Game) singleVioletNo() {
 func (g *Game) singleVioletMarry() {
 	p := g.player
 	g.getState(true)
-	if g.state.MarriedToViolet != -1 && g.state.MarriedToViolet != int64(p.Record) {
-		g.putState()
+	if g.state.MarriedToViolet == -1 {
+		g.state.MarriedToViolet = int64(p.Record)
+	}
+	g.putState()
+	if g.state.MarriedToViolet != int64(p.Record) {
 		g.violetReaction(false)
 		mop := g.playerGet(g.state.MarriedToViolet)
 		g.lln("`c                        `%** THE BLESSED DAY ARRIVES **`0")
@@ -153,8 +156,6 @@ func (g *Game) singleVioletMarry() {
 	if g.rip {
 		g.lrdrip("W1")
 	}
-	g.state.MarriedToViolet = int64(p.Record)
-	g.putState()
 	g.violetReaction(true)
 	g.lln("`c                        `%** THE BLESSED DAY ARRIVES **`0")
 	g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")

@@ -372,6 +372,10 @@ func (g *Game) forestLoadMonster(num int64) *Player {
 // dead player's gold goes to the forest for find_lost_gold().
 func (g *Game) forestSaveForestGold(amt int64) {
 	amt = amt / 15
+	if g.remote != nil {
+		g.remote.ok("AddForestGold " + itoa(max(0, amt)))
+		return
+	}
 	g.getState(true)
 	g.state.ForestGold += amt
 	g.putState()

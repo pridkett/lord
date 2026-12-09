@@ -9,65 +9,65 @@ import (
 // and the dragon use the same struct with the fields they need.  Fields
 // with a `rec` tag are stored; the rest live only for the session.
 type Player struct {
-	Name             string `rec:"String:20"`
-	RealName         string `rec:"String:50"`
-	HP               int64  `rec:"SignedInteger16,def=20"`
-	Divorced         bool   `rec:"Boolean"`
-	Amulet           bool   `rec:"Boolean"`
-	Gone             int64  `rec:"SignedInteger16"`
-	HPMax            int64  `rec:"SignedInteger16,def=20"`
-	WeaponNum        int64  `rec:"SignedInteger8,def=1"`
-	Weapon           string `rec:"String:20,def=Stick"`
-	SeenMaster       bool   `rec:"Boolean"`
-	ForestFights     int64  `rec:"SignedInteger16,def=15"`
-	PvPFights        int64  `rec:"SignedInteger16"`
-	Gold             int64  `rec:"SignedInteger,def=500"`
-	Bank             int64  `rec:"SignedInteger"`
-	Def              int64  `rec:"SignedInteger16,def=1"`
-	Str              int64  `rec:"SignedInteger16,def=10"`
-	Cha              int64  `rec:"SignedInteger16,def=1"`
-	SeenDragon       bool   `rec:"Boolean"`
-	SeenViolet       bool   `rec:"Boolean"`
-	Level            int64  `rec:"SignedInteger8,def=1"`
-	Time             int64  `rec:"Integer,def=2147483648"`
-	Arm              string `rec:"String:20,def=Coat"`
-	ArmNum           int64  `rec:"SignedInteger8,def=1"`
-	Dead             bool   `rec:"Boolean"`
-	Inn              bool   `rec:"Boolean"`
-	Gem              int64  `rec:"SignedInteger16"`
-	Exp              int64  `rec:"SignedInteger,def=1"`
-	Sex              string `rec:"String:1,def=M"`
-	SeenBard         bool   `rec:"Boolean"`
-	LastReincarnated int64  `rec:"Integer"`
-	Laid             int64  `rec:"SignedInteger16"`
-	GotDelicious     bool   `rec:"Boolean"`
-	OnNow            bool   `rec:"Boolean"`
-	TimeOn           string `rec:"String:5,def=00:00"`
-	Clss             int64  `rec:"SignedInteger8"`
-	Horse            bool   `rec:"Boolean"`
-	Kids             int64  `rec:"SignedInteger16"`
-	DragKills        int64  `rec:"SignedInteger16"`
-	SkillW           int64  `rec:"SignedInteger8"`
-	SkillM           int64  `rec:"SignedInteger8"`
-	SkillT           int64  `rec:"SignedInteger8"`
-	LevelW           int64  `rec:"SignedInteger8"`
-	LevelM           int64  `rec:"SignedInteger8"`
-	LevelT           int64  `rec:"SignedInteger8"`
-	MarriedTo        int64  `rec:"SignedInteger16,def=-1"`
-	TransferredGold  int64  `rec:"SignedInteger"`
-	PvP              int64  `rec:"SignedInteger16"`
-	Weird            bool   `rec:"Boolean"`
-	HighSpirits      bool   `rec:"Boolean,def=true"`
-	Flirted          bool   `rec:"Boolean"`
-	Olivia           bool   `rec:"Boolean"`
-	Asshole          bool   `rec:"Boolean"`
-	OliviaCount      int64  `rec:"SignedInteger8"`
-	DoneTower        bool   `rec:"Boolean"`
-	HasDes           bool   `rec:"Boolean"`
-	Des1             string `rec:"String:255"`
-	Des2             string `rec:"String:255"`
-	LeftBank         bool   `rec:"Boolean"`
-	Padding          string `rec:"String:99"`
+	Name             string `rec:"String:20" wire:"name"`
+	RealName         string `rec:"String:50" wire:"real_name"`
+	HP               int64  `rec:"SignedInteger16,def=20" wire:"hp"`
+	Divorced         bool   `rec:"Boolean" wire:"divorced"`
+	Amulet           bool   `rec:"Boolean" wire:"amulet"`
+	Gone             int64  `rec:"SignedInteger16" wire:"gone"`
+	HPMax            int64  `rec:"SignedInteger16,def=20" wire:"hp_max"`
+	WeaponNum        int64  `rec:"SignedInteger8,def=1" wire:"weapon_num"`
+	Weapon           string `rec:"String:20,def=Stick" wire:"weapon"`
+	SeenMaster       bool   `rec:"Boolean" wire:"seen_master"`
+	ForestFights     int64  `rec:"SignedInteger16,def=15" wire:"forest_fights"`
+	PvPFights        int64  `rec:"SignedInteger16" wire:"pvp_fights"`
+	Gold             int64  `rec:"SignedInteger,def=500" wire:"gold"`
+	Bank             int64  `rec:"SignedInteger" wire:"bank"`
+	Def              int64  `rec:"SignedInteger16,def=1" wire:"def"`
+	Str              int64  `rec:"SignedInteger16,def=10" wire:"str"`
+	Cha              int64  `rec:"SignedInteger16,def=1" wire:"cha"`
+	SeenDragon       bool   `rec:"Boolean" wire:"seen_dragon"`
+	SeenViolet       bool   `rec:"Boolean" wire:"seen_violet"`
+	Level            int64  `rec:"SignedInteger8,def=1" wire:"level"`
+	Time             int64  `rec:"Integer,def=2147483648" wire:"time"`
+	Arm              string `rec:"String:20,def=Coat" wire:"arm"`
+	ArmNum           int64  `rec:"SignedInteger8,def=1" wire:"arm_num"`
+	Dead             bool   `rec:"Boolean" wire:"dead"`
+	Inn              bool   `rec:"Boolean" wire:"inn"`
+	Gem              int64  `rec:"SignedInteger16" wire:"gem"`
+	Exp              int64  `rec:"SignedInteger,def=1" wire:"exp"`
+	Sex              string `rec:"String:1,def=M" wire:"sex"`
+	SeenBard         bool   `rec:"Boolean" wire:"seen_bard"`
+	LastReincarnated int64  `rec:"Integer" wire:"last_reincarnated"`
+	Laid             int64  `rec:"SignedInteger16" wire:"laid"`
+	GotDelicious     bool   `rec:"Boolean" wire:"got_delicious"`
+	OnNow            bool   `rec:"Boolean" wire:"on_now"`
+	TimeOn           string `rec:"String:5,def=00:00" wire:"time_on"`
+	Clss             int64  `rec:"SignedInteger8" wire:"clss"`
+	Horse            bool   `rec:"Boolean" wire:"horse"`
+	Kids             int64  `rec:"SignedInteger16" wire:"kids"`
+	DragKills        int64  `rec:"SignedInteger16" wire:"drag_kills"`
+	SkillW           int64  `rec:"SignedInteger8" wire:"skillw"`
+	SkillM           int64  `rec:"SignedInteger8" wire:"skillm"`
+	SkillT           int64  `rec:"SignedInteger8" wire:"skillt"`
+	LevelW           int64  `rec:"SignedInteger8" wire:"levelw"`
+	LevelM           int64  `rec:"SignedInteger8" wire:"levelm"`
+	LevelT           int64  `rec:"SignedInteger8" wire:"levelt"`
+	MarriedTo        int64  `rec:"SignedInteger16,def=-1" wire:"married_to"`
+	TransferredGold  int64  `rec:"SignedInteger" wire:"transferred_gold"`
+	PvP              int64  `rec:"SignedInteger16" wire:"pvp"`
+	Weird            bool   `rec:"Boolean" wire:"weird"`
+	HighSpirits      bool   `rec:"Boolean,def=true" wire:"high_spirits"`
+	Flirted          bool   `rec:"Boolean" wire:"flirted"`
+	Olivia           bool   `rec:"Boolean" wire:"olivia"`
+	Asshole          bool   `rec:"Boolean" wire:"asshole"`
+	OliviaCount      int64  `rec:"SignedInteger8" wire:"olivia_count"`
+	DoneTower        bool   `rec:"Boolean" wire:"done_tower"`
+	HasDes           bool   `rec:"Boolean" wire:"has_des"`
+	Des1             string `rec:"String:255" wire:"des1"`
+	Des2             string `rec:"String:255" wire:"des2"`
+	LeftBank         bool   `rec:"Boolean" wire:"leftbank"`
+	Padding          string `rec:"String:99" wire:"padding"`
 
 	// Record is the record number in player.bin (-1 for a non-player).
 	Record int
@@ -93,7 +93,10 @@ type Player struct {
 	StrGained int64
 	Need      int64
 
-	pf *RecordFile[Player]
+	pf          *RecordFile[Player]
+	remote      *remoteRealm
+	remoteOwned bool
+	remoteBase  map[string]any
 }
 
 // State is State_Def (state.bin): the game-wide record.
@@ -147,6 +150,10 @@ type monsterRec struct {
 
 // Put writes the player's record (player.put()).
 func (p *Player) Put() {
+	if p.remote != nil {
+		p.remote.savePlayer(p)
+		return
+	}
 	if p.pf == nil {
 		return
 	}
@@ -158,6 +165,10 @@ func (p *Player) Put() {
 // ReLoad re-reads the stored fields from player.bin (player.reLoad()),
 // keeping the session-only ones.
 func (p *Player) ReLoad() {
+	if p.remote != nil {
+		p.remote.loadPlayer(p)
+		return
+	}
 	if p.pf == nil {
 		return
 	}
@@ -224,6 +235,12 @@ func (g *Game) playerNew(leaveLocked bool) *Player {
 
 // playerGet reads player record rec (player_get), or nil when there is none.
 func (g *Game) playerGet(rec int64) *Player {
+	if g.remote != nil {
+		if rec < 0 || rec >= int64(g.remote.count()) {
+			return nil
+		}
+		return g.remote.getPlayer(int(rec))
+	}
 	g.pfileInit()
 	if rec < 0 || int(rec) >= g.pfile.Length() {
 		return nil
@@ -237,6 +254,9 @@ func (g *Game) playerGet(rec int64) *Player {
 
 // playerGetLocked reads rec and keeps its lock (player_get(rec, true)).
 func (g *Game) playerGetLocked(rec int64) *Player {
+	if g.remote != nil {
+		return g.playerGet(rec)
+	}
 	g.pfileInit()
 	if rec < 0 || int(rec) >= g.pfile.Length() {
 		return nil
@@ -247,12 +267,18 @@ func (g *Game) playerGetLocked(rec int64) *Player {
 
 // playerLength is the number of player records (player_length).
 func (g *Game) playerLength() int {
+	if g.remote != nil {
+		return g.remote.count()
+	}
 	g.pfileInit()
 	return g.pfile.Length()
 }
 
 // allPlayers reads every player record (all_players).
 func (g *Game) allPlayers() []*Player {
+	if g.remote != nil {
+		return g.remote.allPlayers()
+	}
 	n := g.playerLength()
 	out := make([]*Player, 0, n)
 	for i := 0; i < n; i++ {

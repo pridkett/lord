@@ -15,6 +15,10 @@ import (
 
 // holdOnline takes the liveness lock for the current player until exit.
 func (g *Game) holdOnline(record int) bool {
+	if g.remote != nil {
+		g.remote.ok("SetPlayer " + itoa(record))
+		return true
+	}
 	f, err := os.OpenFile(g.gamedir("online.lck"), os.O_RDWR|os.O_CREATE, 0o644)
 	if err != nil {
 		panic(err)
@@ -33,6 +37,9 @@ func (g *Game) holdOnline(record int) bool {
 
 // sweepOffline clears on_now for warriors with no live session.
 func (g *Game) sweepOffline() {
+	if g.remote != nil {
+		return
+	}
 	f, err := os.OpenFile(g.gamedir("online.lck"), os.O_RDWR|os.O_CREATE, 0o644)
 	if err != nil {
 		return

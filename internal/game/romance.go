@@ -353,7 +353,7 @@ func (g *Game) checkMarriage() {
 		return
 	}
 	op := g.playerGet(p.MarriedTo)
-	if op.Name == "X" {
+	if op == nil || op.Name == "X" {
 		g.sln("")
 		g.lln("  `2Your lover has been declared MISSING!")
 		g.sln("")
@@ -411,11 +411,15 @@ func (g *Game) checkMarriage() {
 		g.logLine("`0  " + p.Name + " `2has `)DIVORCED `0" + op.Name + "`2!")
 		p.Divorced = true
 		p.Cha = p.Cha / 2
-		op.Lock()
-		op.ReLoad()
-		op.MarriedTo = -1
-		op.Put()
-		op.UnLock()
+		if g.remote != nil {
+			g.remote.yes("Divorce " + itoa(p.Record) + " " + itoa(op.Record))
+		} else {
+			op.Lock()
+			op.ReLoad()
+			op.MarriedTo = -1
+			op.Put()
+			op.UnLock()
+		}
 		p.MarriedTo = -1
 		mstr := "`*\n"
 		mstr += "  `)BAD NEWS!\n"

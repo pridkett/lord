@@ -45,6 +45,10 @@ func run(args []string) int {
 	case "reset":
 		g := game.New(dir, nil)
 		g.LoadSettings(o.prefix, o.menu)
+		if g.Settings.GameServer != "" {
+			fmt.Fprintln(os.Stderr, "lord: reset shared realms on the game server")
+			return 1
+		}
 		g.Reset()
 		fmt.Println("The game has been reset.")
 		return 0

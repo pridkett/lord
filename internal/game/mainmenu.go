@@ -502,6 +502,9 @@ func (g *Game) main() {
 		default:
 			g.sln("")
 		}
+		if g.remote != nil {
+			g.player.Put()
+		}
 		if quit {
 			break
 		}
