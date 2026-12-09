@@ -337,12 +337,14 @@ func (g *Game) main() {
 			menu := townChoices
 			menu.Subtitle = dispStr(g.player.Name)
 			menu.Footer = "HP " + prettyInt(g.player.HP) + "/" + prettyInt(g.player.HPMax) + "   Gold " + prettyInt(g.player.Gold) + "   Forest fights " + prettyInt(g.player.ForestFights)
+			g.sess.ConsolePrompt("town_square")
 			ch = g.roomMenuKey(menu, "")
 		} else {
 			if !g.rip && !g.customText && !g.player.Expert {
 				g.lrdfile("MAIN")
 			}
 			g.mainPrompt()
+			g.sess.ConsolePrompt("town_square")
 			ch = strings.ToUpper(g.getkey())
 		}
 		if !g.rip && !fixedMenu {

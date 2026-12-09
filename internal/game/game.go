@@ -35,12 +35,14 @@ const Version = "5.02 Go"
 
 // Game holds lord.js's global state for one caller.
 type Game struct {
-	Dir  string // the world (exec) directory
-	Ctx  door.Context
-	con  *Console
-	rng  *rand.Rand
-	now  func() time.Time
-	sess *door.Session
+	// PlainConsole skips terminal capability probes in message-oriented play.
+	PlainConsole bool
+	Dir          string // the world (exec) directory
+	Ctx          door.Context
+	con          *Console
+	rng          *rand.Rand
+	now          func() time.Time
+	sess         *door.Session
 
 	Settings   Settings
 	Tournament TournamentSettings

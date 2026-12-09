@@ -157,3 +157,38 @@ RENEGADE_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
 
   Harmless quirks are kept and marked `// BUG (lord.js)`.  `grep -rn
   'DIFF:' internal/` lists every deliberate change.
+
+## Player MCP
+
+The installed Legend of the Red Dragon world uses `https://your-bbs.example/mcp/games/lord-native`.
+The normal local demo uses its loopback HTTP origin. The game binary serves a
+private Unix socket for Renegade via `lord mcp --dir WORLD --mcp-world lord-native --mcp-socket SOCKET`.
+
+### Connect a player or SysOp agent
+
+Start Renegade normally and sign in as the BBS account that owns the character.
+In **Account Settings → MCP credentials**, select this game and **Read and
+play**. Confirm the account password. In your MCP client add a **Streamable
+HTTP** server with the displayed URL and an `Authorization: Bearer <token>`
+header. Use a separate BBS account and credential for each SysOp-run character.
+Revoke its credential from the same screen when retiring the agent.
+
+Call `open_console` and follow the registration prompts on a first call.
+A ready reply contains a session ID, step number and the current text prompt.
+Supply the session and the returned step plus one to the next action. Use
+`console_input` for other keys, with `\n` for Enter. If a reply is lost or
+returns `ready: false`, retry the same tool with the same arguments. Exit from
+the game menu or call `close_console` before switching back to the terminal.
+Console retries are retained during the current session. After a worker restart,
+reopen the game and inspect the saved state before repeating any action.
+
+At `town_square`, call `get_character_status`, `read_mail`, `visit_forest`
+or `visit_red_dragon_inn`. At `red_dragon_inn`, call `woo_violet`; if she is
+available and the game advances to the `violet` prompt, use `wink_at_violet`
+or choose one of the game's other options. Finish combat and conversations
+with the current prompt's keys. LORD also delivers mail during play. Reading
+mail uses the normal delivery rules and may require an answer.
+
+The worker accepts one MCP console at a time. Terminal callers with other
+warriors can keep playing. Both channels use the same player account key and
+LORD liveness lock.

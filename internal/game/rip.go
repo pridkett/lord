@@ -314,7 +314,7 @@ var ripVersion = regexp.MustCompile(`RIPSCRIP[0-9]{6}`)
 // once.
 func (g *Game) detectRip() {
 	mode := graphicsPreference()
-	if mode == "ansi" {
+	if mode == "ansi" || g.PlainConsole {
 		return
 	}
 	if g.Ctx.KittyGraphics {

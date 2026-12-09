@@ -8,11 +8,13 @@ import (
 
 	"github.com/pridkett/doorgames-common/cli"
 	"github.com/pridkett/doorgames-common/door"
+	"github.com/pridkett/doorgames-common/doormcp"
 	"github.com/pridkett/lord/internal/game"
 )
 
 // options are the command-line settings.
 type options struct {
+	worker     doormcp.WorkerFlags
 	cmd        string // the command word: play, reset, init
 	dir        string // world directory (--dir, LORD_DIR, ".")
 	prefix     string // -P: lord.js's game data prefix
@@ -27,6 +29,7 @@ func newApp(o *options) *cli.App {
 	fs.StringVar(&o.prefix, "P", "", "legacy game data prefix")
 	fs.StringVar(&o.menu, "M", "", "legacy menu directory")
 	door.AddFlags(fs)
+	o.worker.AddFlags(fs)
 	moduleArg := false
 	return &cli.App{
 		Name:    "lord",
@@ -45,6 +48,7 @@ From a shell, play a local session for --alias (default Sysop) with
 --minutes of time (default 60).  A player is tied to the BBS account
 (board and user number), not the alias; the warrior's name is chosen in
 the game.`},
+			{Name: "mcp", Summary: "Serve player MCP on a private Renegade worker socket"},
 			{Name: "init", Summary: "Create a world directory with the default lord.ini",
 				Help: `Creates the world directory if needed and writes the default lord.ini
 (only when there is none).  A world needs nothing else: the game creates
