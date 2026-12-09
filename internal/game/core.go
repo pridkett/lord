@@ -211,16 +211,6 @@ func (g *Game) quitMsg() {
 	}
 }
 
-// instructions is instructions().
-func (g *Game) instructions() {
-	if g.rip {
-		g.lrdrip("W1")
-	}
-	g.lrdfile("HINTS", true)
-	g.moreNomail()
-	g.sln("")
-}
-
 // checkName is check_name(): refuse reserved names.
 func (g *Game) checkName(str string) bool {
 	resp := ""
