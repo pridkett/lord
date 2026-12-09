@@ -19,9 +19,8 @@ func playerAccount(key string) string {
 
 func (g *Game) findAccount() *Player {
 	key := playerAccount(g.Ctx.PlayerKey())
-	for i := 0; i < g.playerLength(); i++ {
-		p := g.playerGet(int64(i))
-		if p.Name != "X" && p.RealName == key {
+	for _, p := range g.allPlayers() {
+		if p.Name != "X" && p.Name != "" && p.RealName == key && (p.remote == nil || p.remoteOwned) {
 			return p
 		}
 	}

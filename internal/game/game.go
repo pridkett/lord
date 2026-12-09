@@ -45,10 +45,12 @@ type Game struct {
 	Settings   Settings
 	Tournament TournamentSettings
 
-	pfile     *RecordFile[Player]
-	statefile *RecordFile[State]
-	player    *Player
-	state     *State
+	pfile       *RecordFile[Player]
+	statefile   *RecordFile[State]
+	player      *Player
+	state       *State
+	remote      *remoteRealm
+	remoteState realmState
 
 	wordReplacements map[string]string
 	customText       bool           // operator-supplied text menus use their original layout
@@ -125,6 +127,11 @@ func (g *Game) Run() (code int, err error) {
 		}
 		if ex, ok := r.(exitSignal); ok {
 			code = ex.code
+		} else if remoteErr, ok := r.(remoteFailure); ok {
+			code, err = 1, remoteErr
+			if g.con != nil {
+				g.sln("  The shared LORD realm is unavailable. Returning to the BBS.")
+			}
 		} else {
 			code = 1
 			err = fmt.Errorf("%v\n%s", r, debug.Stack())
@@ -142,21 +149,26 @@ func (g *Game) Run() (code int, err error) {
 // onExit is the js.on_exit handler start() registers.
 func (g *Game) onExit() {
 	defer func() { _ = recover() }()
+	defer func() {
+		if g.remote != nil {
+			_ = g.remote.conn.Close()
+		}
+		if g.online != nil {
+			_ = g.online.Close()
+			g.online = nil
+		}
+		for len(g.cleanupFiles) > 0 {
+			_ = os.Remove(g.cleanupFiles[0])
+			g.releaseMutex(g.cleanupFiles[0])
+			g.cleanupFiles = g.cleanupFiles[1:]
+		}
+		if g.con != nil {
+			g.con.Flush()
+		}
+	}()
 	if g.onExitArmed && g.player != nil {
 		g.player.OnNow = false
 		g.player.Put()
-	}
-	if g.online != nil {
-		_ = g.online.Close()
-		g.online = nil
-	}
-	for len(g.cleanupFiles) > 0 {
-		_ = os.Remove(g.cleanupFiles[0])
-		g.releaseMutex(g.cleanupFiles[0])
-		g.cleanupFiles = g.cleanupFiles[1:]
-	}
-	if g.con != nil {
-		g.con.Flush()
 	}
 }
 
@@ -444,7 +456,11 @@ func fileMutexExists(fname string) bool { return mutexHeld(fname) }
 // held until putState.
 func (g *Game) getState(lock bool) {
 	if g.statefile == nil {
-		sf, err := OpenRecordFile[State](g.gamedir("state.bin"))
+		name := "state.bin"
+		if g.remote != nil {
+			name = "remote-state.bin"
+		}
+		sf, err := OpenRecordFile[State](g.gamedir(name))
 		if err != nil {
 			panic(err)
 		}
@@ -459,6 +475,12 @@ func (g *Game) getState(lock bool) {
 		panic(err)
 	}
 	g.state = st
+	if g.remote != nil {
+		r := g.remote.getState()
+		st.LatestHero, st.MarriedToSeth, st.MarriedToViolet = r.LatestHero, r.MarriedToSeth, r.MarriedToViolet
+		st.LastBar, st.ForestGold, st.WonBy = r.LastBar, r.ForestGold, -1
+		g.remoteState = r
+	}
 	if !lock {
 		g.rfmutex(g.statefile.Name())
 	}
@@ -466,6 +488,9 @@ func (g *Game) getState(lock bool) {
 
 // putState is put_state(): write state.bin and drop its mutex.
 func (g *Game) putState() {
+	if g.remote != nil {
+		g.updateRemoteState()
+	}
 	g.state.Put()
 	g.rfmutex(g.statefile.Name())
 }

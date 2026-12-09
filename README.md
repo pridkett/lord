@@ -134,6 +134,8 @@ RENEGADE_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
   [RIP support](docs/RIP.md).
 * **Other Places:** register native in-game modules with `+IGM PATH`. See
   [the module contract](docs/PORTING.md#other-places).
+* **Shared worlds:** configure `GameServer` for a Synchronet LORD data
+  server. See [configuration and compatibility](docs/REMOTE_REALMS.md).
 * **Disconnects:** Renegade kills a door when the caller drops, so lord.js's
   exit handler can't run.  Sessions hold OS locks that the kernel releases
   when the process dies; the next session clears the stale "online" flag and

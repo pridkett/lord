@@ -36,8 +36,8 @@ same prompts, same order of output, same random rolls, same rules.
   becomes `if g.rip {...} else {...}`, `lrdrip(n)` is `g.lrdrip(n)`,
   `check_rip(n)` is `g.checkRip(n)`.  Detection, the scene index and the
   SyncTERM icon cache are in `rip.go`.
-* psock (remote game server): drop every `psock !== undefined` branch and
-  keep the local-file branch.
+* The native door uses [the remote realm backend](REMOTE_REALMS.md) when
+  the operator configures `GameServer`. World files remain the default.
 * JS bugs: keep the observable behaviour and add a `// BUG (lord.js): ...`
   comment.  Fix only clear crashes/NaN corruption, with a `// DIFF: ...`
   comment.  One known pattern: `fmutex(name)` creates `name+'.lock'`, so a

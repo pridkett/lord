@@ -357,27 +357,35 @@ func (g *Game) innFileCopy(src, dst string) bool {
 // converse reports a rejected entry so a full-screen caller can show the error.
 func (g *Game) converse(darkhorse bool) bool {
 	p := g.player
-	fname := g.gamedir(pick(darkhorse, "darkbar.lrd", "bar.lrd"))
+	kind := pick(darkhorse, "darkbar", "bar")
+	fname := g.gamedir(kind + ".lrd")
 
 	if g.rip {
 		g.lrdrip("BARTALK")
 	}
-	g.initBar(darkhorse)
+	if g.remote == nil {
+		g.initBar(darkhorse)
+	}
 	g.sclrscr()
 	if !g.rip {
 		g.lln("  `%Conversation at the Bar`#")
 		g.lln("`l")
 	}
-	g.fmutex(fname)
-	lines, ok := readLines(fname)
-	if !ok {
+	var lines []string
+	if g.remote != nil {
+		lines = splitLines(g.remote.data("GetConversation "+kind, "Conversation"))
+	} else {
+		g.fmutex(fname)
+		var ok bool
+		lines, ok = readLines(fname)
 		g.rfmutex(fname)
-		g.fatalf("Unable to open %s", fname)
+		if !ok {
+			g.fatalf("Unable to open %s", fname)
+		}
 	}
 	for _, l := range lines {
 		g.lln(l)
 	}
-	g.rfmutex(fname)
 	if !g.rip {
 		g.sln("")
 		g.lw("  `2(`5C`2)ontinue  (`5A`2)dd to Conversation `0[`5C`0] : ")
@@ -408,6 +416,10 @@ func (g *Game) converse(darkhorse bool) bool {
 			g.sln("  You talk so long, that it bores the other warriors!")
 			g.sln("  (ENTRY NOT ENTERED)")
 			return true
+		}
+		if g.remote != nil {
+			g.remote.putData("AddToConversation "+kind, "  `%"+p.Name+":\r\n  `2"+l)
+			return false
 		}
 		g.fmutex(fname)
 		all, ok := readLines(fname)

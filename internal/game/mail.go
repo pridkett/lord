@@ -10,7 +10,6 @@ import (
 func (g *Game) writeMail(to int64, quote bool) {
 	p := g.player
 	qf := g.quoteFile()
-	mb := g.gamedir("mail" + itoa(to) + ".lrd")
 	wrap := ""
 	lines := 0
 	derps := []string{"`.`%  Greetings.  How fare you, traveler?",
@@ -89,12 +88,7 @@ func (g *Game) writeMail(to int64, quote bool) {
 		}
 	}
 	mf = append(mf, "`-"+fmt.Sprintf("%03d", p.Record))
-	g.fmutex(mb)
-	if err := appendLines(mb, mf...); err != nil {
-		g.rfmutex(mb)
-		g.fatalf("Failed to open %s", mb)
-	}
-	g.rfmutex(mb)
+	g.mailTo(to, strings.Join(mf, "\r\n"))
 	if to == int64(p.Record) {
 		g.sln("")
 		g.sln("  You are a very stupid individual.")
@@ -106,6 +100,10 @@ func (g *Game) writeMail(to int64, quote bool) {
 // mailTo is mail_to(): append mail (lines separated by "\n") to player
 // to's mailbox.
 func (g *Game) mailTo(to int64, mail string) {
+	if g.remote != nil {
+		g.remote.putData("WriteMail "+itoa(to), mail)
+		return
+	}
 	mb := g.gamedir("mail" + itoa(to) + ".lrd")
 	g.fmutex(mb)
 	if err := appendLines(mb, mail); err != nil {
@@ -430,14 +428,21 @@ func (g *Game) marryMail(to int64) {
 	g.sln("")
 	g.lln("  `%** Please wait, writing " + him + " back **")
 	if ch == "S" {
-		p.MarriedTo = to
-		mop.Lock()
-		mop.ReLoad()
-		// DIFF (lord.js): See what happens here... this check is new.
-		if mop.MarriedTo == -1 || mop.MarriedTo == int64(p.Record) {
-			mop.MarriedTo = int64(p.Record)
-			mop.Put()
+		married := false
+		if g.remote != nil {
+			married = g.remote.yes("Marry " + itoa(p.Record) + " " + itoa(to))
+		} else {
+			mop.Lock()
+			mop.ReLoad()
+			married = mop.MarriedTo == -1 || mop.MarriedTo == int64(p.Record)
+			if married {
+				mop.MarriedTo = int64(p.Record)
+				mop.Put()
+			}
 			mop.UnLock()
+		}
+		if married {
+			p.MarriedTo = to
 			p.Put()
 			g.mailTo(to, "`%  ** Romantic Mail Return From "+p.Name+"`% **\n"+
 				romanticRule+
@@ -509,8 +514,13 @@ func (g *Game) marryMail(to int64) {
 			// DIFF: lord.js leaves player.married_to set to the proposer,
 			// who is married to someone else.
 			p.MarriedTo = -1
-			mop.UnLock()
+			mop.ReLoad()
 			bae := g.playerGet(mop.MarriedTo)
+			if bae == nil {
+				g.sln("  The marriage proposal is no longer available.")
+				fileRemove(g.quoteFile())
+				return
+			}
 			g.lln("`0  " + mop.Name + " laughs in your face!")
 			g.lln("  You never answered, so I married " + bae.Name + " instead!")
 			g.sln("  " + she + " can at least answer a question.")

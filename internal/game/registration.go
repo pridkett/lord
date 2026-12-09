@@ -17,7 +17,6 @@ const (
 // registerWarrior serializes validation and record creation across door
 // processes. Keep the lock file in place so each caller locks the same inode.
 func (g *Game) registerWarrior(name, sex string, class int64) registrationResult {
-	g.pfileInit()
 	f, err := os.OpenFile(g.gamedir("registration.lck"), os.O_CREATE|os.O_RDWR, 0o644)
 	if err != nil {
 		panic(err)
@@ -34,11 +33,16 @@ func (g *Game) registerWarrior(name, sex string, class int64) registrationResult
 		}
 	}
 
+	key := playerAccount(g.Ctx.PlayerKey())
+	if g.remote != nil {
+		return g.registerRemoteWarrior(name, key, sex, class)
+	}
+	g.pfileInit()
+
 	// Daily maintenance takes the state mutex before touching player records.
 	g.getState(true)
 	defer g.rfmutex(g.statefile.Name())
 
-	key := playerAccount(g.Ctx.PlayerKey())
 	length := g.playerLength()
 	slot := length
 	nameTaken := false

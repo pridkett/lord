@@ -3,6 +3,7 @@ package game
 import (
 	"regexp"
 	"strings"
+	"time"
 )
 
 // warriorsOnNow is warriors_on_now(): who is playing right now.  inhello
@@ -21,9 +22,6 @@ func (g *Game) warriorsOnNow(inhello bool) {
 		}
 	}
 	for _, op := range on {
-		// DIFF: lord.js shows where a player is from out<n>.lrd, which only
-		// IGMs write; IGMs are not supported, so it's always the arrival
-		// time.
 		g.lln("  `0" + spacePad(op.Name, 25) + "   `2Arrived At`%                   " + op.TimeOn)
 		if inhello && op.Record != g.player.Record {
 			g.mailTo(int64(op.Record), "`0  "+g.player.Name+" `2has entered the realm.")
@@ -42,6 +40,16 @@ func (g *Game) showLog() {
 	g.createLog(false)
 
 	doLog := func(today bool) {
+		if g.remote != nil {
+			now := g.now()
+			start := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+			command := "GetLogFrom " + itoa(start.UnixMilli())
+			if !today {
+				command = "GetLogRange " + itoa(start.AddDate(0, 0, -1).UnixMilli()) + " " + itoa(start.UnixMilli()-1)
+			}
+			g.showLordBuffer(string(g.remote.data(command, "LogData")), false, false)
+			return
+		}
 		if !today {
 			g.showLordFile(g.gamedir("logold.lrd"), false, false)
 		} else {
@@ -76,7 +84,7 @@ func (g *Game) showLog() {
 				break
 			}
 			if ch == "Y" {
-				if !fileExists(g.gamedir("logold.lrd")) {
+				if g.remote == nil && !fileExists(g.gamedir("logold.lrd")) {
 					g.sln("")
 					g.sln("")
 					g.sln("  Apparently nothing of importance happened yesterday.")
@@ -344,19 +352,18 @@ func (g *Game) chooseWarriorName() string {
 			g.sln("  You are such a sneaky boy.  Yet so simplistic.")
 			g.sln("")
 		} else {
-			plen := g.playerLength()
-			i := 0
-			for ; i < plen; i++ {
-				tp := g.playerGet(int64(i))
+			inUse := false
+			for _, tp := range g.allPlayers() {
 				if dispStr(tp.Name) == dispStr(name) {
 					g.sln("")
 					g.lln("  `2You recall hearing that another warrior currently goes by that name.  Not")
 					g.lln("  wanting to dishonor `0" + tp.Name + " `2you decide to pick another.")
 					g.sln("")
+					inUse = true
 					break
 				}
 			}
-			if i == plen {
+			if !inUse {
 				if g.checkName(name) {
 					question := "  `0" + name + "`2?"
 					if g.illustratedLayout() {
@@ -475,7 +482,7 @@ func (g *Game) loadPlayer(create bool) {
 	p.Put()
 	p.UnLock()
 	f := g.gamedir("battle" + itoa(p.Record) + ".rec.lock")
-	if mutexHeld(g.gamedir("battle" + itoa(p.Record) + ".rec")) {
+	if g.remote == nil && mutexHeld(g.gamedir("battle"+itoa(p.Record)+".rec")) {
 		if lines, ok := readLines(f); ok && len(lines) > 0 {
 			n, _ := jsParseInt(lines[0])
 			op := g.playerGet(n)
@@ -675,6 +682,7 @@ func (g *Game) checkGameover() {
 func (g *Game) start() {
 	g.checkLockout()
 	g.loadWordReplacements()
+	g.openRemoteRealm()
 	g.buildTxtIndex()
 	g.buildRipIndex()
 	g.detectRip()
