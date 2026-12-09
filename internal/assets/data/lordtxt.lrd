@@ -366,67 +366,59 @@
 `.  (`5C`2)ertain amount healed
 `.  (`5R`2)eturn
 @#HINTS
-`.                     `%           Instructions
-`.`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-
-`.  `2WELCOME TO THE ADVENTURE OF A LIFETIME!
-`.
-`.  `0** `2Full multi-node support.
-`.  `0** `2This game is FINISHABLE! (If the sysop chooses)
-`.  `0** `2Real time online messages and battles.
-`.  `0** `2Marriage and other 'Real Life' options.
-`.  `0** `2RIP & In-Game Downloading of icons file support. (both are auto detect)
-`.  `0** `2Auto reincarnation if a player is dead for two days.
-`.
-`.
-`.  `2This is multi player battle game, created for BBS's, it is the
-`.  type of game where you kill other players, get stronger and stronger
-`.  and your number one goal is to stay #1 in the player rankings!  Of
-`.  course, killing the Dreaded Red Dragon will make you a hero, and your
-`.  name will be immortalized in the Hall Of Honor.
-`.
-`.  Each day, you are given a certain amount of fights per day, once you
-`.  use them, you can no longer do battle that day, you must call back
-`.  the NEXT day to be 'refilled'.
-`.
-`.  Money in the Bank gets 10 % interest per day.
-`.
-`.  Stay at the Inn, and you will be safe from `0MOST`2 attackers...If they
-`.  want to kill you bad enough, they may find a way...However costly.
-`.
-`.  Be sure to buy better armour and weapons when possible, it really makes
-`.  a LARGE difference.   
-`.
-`.  Be sure to take advantage of the advanced mail writing functions
-`.  available, they are very fast and easy to use, and you will have LOADS
-`.  more fun when you get to `0KNOW`2 who you are killing!
-`.
-`.  Particapate in conversation at The Bar,  interacting with real people
-`.  is what makes BBS games so enjoyable, and this game is loaded with ways
-`.  to do that... From insulting people in the Daily Happenings, to 
-`.  slaughtering them in cold blood, then sending them mail gloating over
-`.  the victory, this game will let you have some fun!
-`.
-`.  The game is pretty self explanatory, so I will let you, the player, 
-`.  explore on your own.  Just hit '`0?`2' when you're not sure, and you will
-`.  get a menu.  For starters, try visiting the Inn.
-`.
-`.  If you are male, try your hand at Flirting with Violet...If you
-`.  are female, you can try your luck with The Bard.
-`.
-`.  If someone else attacks you and loses, you will get the experience
-`.  just as if you killed them yourself.  (You will be mailed on the
-`.  details of the battle)
-`.
-`.
-`.  `)** `%NOTE ABOUT RIPTERM 2.0 `)**`0
+# Instructions
 
-`.   `2To see the pictures in the correct palettes, you'll need to download
-`.   `0LORDRIP2.ZIP `2from either `%The Darkside`2, or bug your sysop into getting
-`.   it and putting it up.  It contains the BMPS only for RIPterm 2.0.
-`.
-`.  `2NOTE:  This game contains some mature subject matter.
-`.
-`.                  `0GOOD LUCK AND HAPPY GAMING!`2
+WELCOME TO THE ADVENTURE OF A LIFETIME!
+
+- Full multi-node support.
+- This game is FINISHABLE! (If the sysop chooses)
+- Real time online messages and battles.
+- Marriage and other 'Real Life' options.
+- RIP & In-Game Downloading of icons file support. (both are auto detect)
+- Auto reincarnation if a player is dead for two days.
+
+This is multi player battle game, created for BBS's, it is the type of game
+where you kill other players, get stronger and stronger and your number one
+goal is to stay #1 in the player rankings! Of course, killing the Dreaded
+Red Dragon will make you a hero, and your name will be immortalized in the
+Hall Of Honor.
+
+Each day, you are given a certain amount of fights per day, once you use
+them, you can no longer do battle that day, you must call back the NEXT day
+to be 'refilled'.
+
+Money in the Bank gets 10 % interest per day.
+
+Stay at the Inn, and you will be safe from `MOST` attackers...If they want
+to kill you bad enough, they may find a way...However costly.
+
+Be sure to buy better armour and weapons when possible, it really makes a
+LARGE difference.
+
+Be sure to take advantage of the advanced mail writing functions available,
+they are very fast and easy to use, and you will have LOADS more fun when
+you get to `KNOW` who you are killing!
+
+Particapate in conversation at The Bar, interacting with real people is what
+makes BBS games so enjoyable, and this game is loaded with ways to do
+that... From insulting people in the Daily Happenings, to slaughtering them
+in cold blood, then sending them mail gloating over the victory, this game
+will let you have some fun!
+
+The game is pretty self explanatory, so I will let you, the player, explore
+on your own. Just hit `?` when you're not sure, and you will get a menu. For
+starters, try visiting the Inn.
+
+If you are male, try your hand at Flirting with Violet...If you are female,
+you can try your luck with The Bard.
+
+If someone else attacks you and loses, you will get the experience just as
+if you killed them yourself. (You will be mailed on the details of the
+battle)
+
+NOTE: This game contains some mature subject matter.
+
+GOOD LUCK AND HAPPY GAMING!
 
 @#INTRO
 `r0`7

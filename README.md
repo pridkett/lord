@@ -99,6 +99,11 @@ and icons to Kitty, with their original text windows and buttons. ANSI uses
 the text interface even on a Kitty-capable terminal. SyncTERM can negotiate
 native RIP when no Kitty host or explicit browser choice is present.
 
+Open **Instructions** with **I** at the LORD entrance. Use the arrow keys or
+mouse wheel to scroll by line, Page Up and Page Down to move by page, and
+Home and End to jump. Illustrated Kitty also has clickable page buttons.
+Press Esc or Enter to return to the entrance.
+
 For direct terminal play, the host can confirm Kitty support with
 `RENEGADE_KITTY_GRAPHICS=1`. Set `LORD_GRAPHICS=ansi`, `rip`, or
 `illustrated` to select the mode. For example, in a Kitty-compatible terminal:
