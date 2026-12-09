@@ -2,6 +2,8 @@ package game
 
 import (
 	"strings"
+
+	"github.com/pridkett/doorgames-common/screen"
 )
 
 // attackPlayer is attack_player(): fight another (offline) player, in the
@@ -296,9 +298,31 @@ func (g *Game) attackInInn() {
 	}
 }
 
+var fieldChoices = screen.Menu{
+	Title: "Slaughter Other Players", Theme: screen.Amber, Default: -1, CancelKeys: "Q",
+	Items: []screen.Item{
+		{Key: 'L', Label: "List warriors", Detail: "See who's in the fields"},
+		{Key: 'S', Label: "Find a warrior", Detail: "Search by full or partial name"},
+		{Key: 'E', Label: "Examine the dirt", Detail: "Read messages left by warriors"},
+		{Key: 'W', Label: "Write in the dirt", Detail: "Leave a message after a victory"},
+		{Key: 'V', Label: "Your stats"},
+		{Key: 'R', Label: "Return to town"},
+		{Key: '?', Hidden: true},
+	},
+}
+
+func (g *Game) confirmFieldChoice(text, yes, no string) bool {
+	return g.roomMenuKey(screen.Menu{
+		Title: "The Dueling Field", Info: []string{text}, Theme: screen.Amber, Dialog: true,
+		Items: []screen.Item{{Key: 'Y', Label: yes}, {Key: 'N', Label: no}},
+	}, "N") == "Y"
+}
+
 // slaughterOthers is slaughter_others(): the player-fight menu.
 func (g *Game) slaughterOthers() {
+	defer g.location(duelingField)()
 	player := g.player
+	legacy := g.rip || g.customText
 	dirt := g.gamedir("dirt.lrd")
 	temp := g.gamedir("temp" + itoa(player.Record))
 
@@ -314,7 +338,7 @@ func (g *Game) slaughterOthers() {
 	}
 
 	g.sclrscr()
-	if !player.Expert {
+	if legacy && !player.Expert {
 		if g.rip {
 			g.lrdrip("WAR")
 		} else {
@@ -322,38 +346,58 @@ func (g *Game) slaughterOthers() {
 		}
 	}
 	for {
-		if !g.rip {
-			g.sln("")
-			g.foreground(5)
-			g.sln("  Slaughter Other Players")
-			g.foreground(2)
-			g.sln("")
-			g.sln("  (S,L,E,W,R)  (? for menu)")
+		fixedMenu := g.fixedRoomMenu()
+		if g.checkMail() && fixedMenu {
+			g.moreNomail()
 		}
-		g.checkMail()
-		g.commandPrompt()
-		ch := strings.ToUpper(g.getkey())
-		if !g.rip {
-			g.sln(ch)
+		var ch string
+		if legacy {
+			if !g.rip {
+				g.sln("")
+				g.foreground(5)
+				g.sln("  Slaughter Other Players")
+				g.foreground(2)
+				g.sln("  (S,L,E,W,R)  (? for menu)")
+			}
+			g.commandPrompt()
+			ch = strings.ToUpper(g.getkey())
+			if !g.rip {
+				g.sln(ch)
+			}
+		} else {
+			menu := fieldChoices
+			menu.Info = []string{"Player fights left today: " + prettyInt(player.PvPFights)}
+			ch = g.roomMenuKey(menu, "R")
 		}
 		switch ch {
 		case "L":
 			g.generateRankings(temp, false, true, false)
 			g.displayFile(temp, true, true)
 			fileRemove(temp)
+			if fixedMenu {
+				g.moreNomail()
+			}
 		case "R", "Q", "\r":
 			return
 		case "?":
 			if g.rip {
 				g.lrdrip("WAR")
-			} else {
+			} else if legacy {
 				g.lrdfile("WAR")
 			}
 		case "V":
 			g.showStats()
 		case "S":
 			g.sln("  Who would you like to attack?")
-			atk := g.findPlayer()
+			var atk int64
+			if fixedMenu {
+				atk = g.findPlayerByName(func(op *Player) bool {
+					return g.confirmFieldChoice("Warrior found: "+dispStr(op.Name), "Select warrior", "Next match")
+				})
+			} else {
+				atk = g.findPlayer()
+			}
+			pause := fixedMenu
 			if atk == -1 {
 				g.sln("  No warriors found.")
 			} else if atk == int64(player.Record) {
@@ -377,6 +421,7 @@ func (g *Game) slaughterOthers() {
 					g.lln("  `2(" + enemy.Name + " " + where + "`2)")
 					g.sln("")
 					g.moreNomail()
+					pause = false
 				} else if enemy.Dead {
 					g.rfmutex(outName)
 					g.sw("  You look for that warrior...And you find ")
@@ -397,23 +442,32 @@ func (g *Game) slaughterOthers() {
 						g.lrdrip("W5")
 						g.lw("`1`2")
 					}
-					g.lw("  `2You hunt around for `0" + enemy.Name + "`2...")
-					if enemy.Sex == "M" {
-						g.sln("YOU FIND HIM!")
-						g.sw("  He")
+					if fixedMenu {
+						ch = "N"
+						text := dispStr(enemy.Name) + " is carrying " + dispStr(enemy.Weapon) + "."
+						if g.confirmFieldChoice(text, "Attack warrior", "Back to the field") {
+							ch = "Y"
+						}
 					} else {
-						g.sln("YOU FIND HER!")
-						g.sw("  She")
+						g.lw("  `2You hunt around for `0" + enemy.Name + "`2...")
+						if enemy.Sex == "M" {
+							g.sln("YOU FIND HIM!")
+							g.sw("  He")
+						} else {
+							g.sln("YOU FIND HER!")
+							g.sw("  She")
+						}
+						g.lln(" is brandishing a dangerous looking " + enemy.Weapon + ".")
+						g.sln("")
+						g.lw("  `2Attack `5" + enemy.Name + " `2[`0Y`2] : `%")
+						ch = strings.ToUpper(g.getkey())
+						if ch != "N" {
+							ch = "Y"
+						}
+						g.sln(ch)
+						g.foreground(2)
 					}
-					g.lln(" is brandishing a dangerous looking " + enemy.Weapon + ".")
-					g.sln("")
-					g.lw("  `2Attack `5" + enemy.Name + " `2[`0Y`2] : `%")
-					ch = strings.ToUpper(g.getkey())
-					if ch != "N" {
-						ch = "Y"
-					}
-					g.sln(ch)
-					g.foreground(2)
+					pause = false
 					if ch == "Y" {
 						// DIFF: lord.js plays this scene unconditionally,
 						// sending RIP codes to ANSI terminals too.
@@ -426,6 +480,9 @@ func (g *Game) slaughterOthers() {
 						return
 					}
 				}
+			}
+			if pause {
+				g.moreNomail()
 			}
 		case "E":
 			g.lln("`c`%                         ** EXAMINING THE DIRT **")
@@ -440,6 +497,9 @@ func (g *Game) slaughterOthers() {
 				g.rfmutex(dirt)
 			} else {
 				g.lln("  `2The dirt appears soft and malleable.")
+			}
+			if fixedMenu {
+				g.moreNomail()
 			}
 		case "W":
 			g.lln("`c `%                        ** WRITING IN THE DIRT **")

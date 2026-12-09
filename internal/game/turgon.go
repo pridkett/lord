@@ -6,104 +6,88 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/pridkett/lord/internal/rip"
+	"github.com/pridkett/doorgames-common/screen"
 )
+
+var trainingChoices = screen.Menu{
+	Title: "Turgon's Warrior Training", Theme: screen.Amber, Default: -1,
+	Items: []screen.Item{
+		{Key: 'Q', Label: "Question master", Detail: "Get advice on the next level"},
+		{Key: 'A', Label: "Challenge master", Detail: "Fight for the next level"},
+		{Key: 'V', Label: "Hall of Fame", Detail: "See who has slain the Red Dragon"},
+		{Key: 'R', Label: "Return to town"},
+		{Key: '?', Hidden: true},
+	},
+}
 
 // turgons is turgons(): Turgon's Warrior Training.
 func (g *Game) turgons() {
 	defer g.location(trainingYard)()
-	var trainer *Player
-	var ch string
 	p := g.player
-	illustrated := g.illustratedLayout()
-	choices := []rip.Action{
-		command("Q", "Question master"), command("A", "Challenge"), command("R", "Return to town"), command("V", "Hall of Fame"),
-	}
-	if illustrated {
+	legacy := g.rip || g.customText
+	if g.illustratedLayout() {
 		defer g.sclrscr()
 	}
 
-	menu := func() {
+	showLegacy := func() {
 		g.sclrscr()
 		if g.rip {
 			g.lrdrip("TURGON")
-		} else if !illustrated {
+		} else if legacy {
 			g.lrdfile("TURGON")
 		}
 	}
-
-	prompt := func() bool {
-		if p.Level < 12 {
-			trainer = g.getTrainer(p.Level)
-		} else {
-			trainer = g.getTrainer(11)
-		}
-		if illustrated {
-			g.sclrscr()
-			g.sln("")
-			g.lln("  `%Training with " + trainer.Name)
-			g.sln("")
-			if p.Level < 12 {
-				g.lln("  `2Experience: `%" + prettyInt(p.Exp) + " `2/ `%" + prettyInt(trainer.Need))
-				if p.SeenMaster {
-					g.sln("  Your next challenge is tomorrow.")
-				}
-			}
-		} else {
-			g.lln("  `3`2Your master is `%" + trainer.Name + "`2.")
-			g.sln("")
-			g.lln("  `5Turgon's Warrior Training`2")
-		}
-
-		if p.Level > 11 {
+	showLegacy()
+	for {
+		trainer := g.getTrainer(min(p.Level, 11))
+		if p.Level >= 12 {
 			g.sln("")
 			g.sln("  You pay your respects to Turgon, and stroll around the grounds.  Lesser")
 			g.sln("  warriors bow low as you pass.  Turgon's last words advise you to find and")
 			g.lln("  kill the `4Red Dragon`2..")
 			g.sln("")
 			g.more()
-			return true
-		}
-		if !g.rip && !illustrated {
-			g.lln("`2  (Q,A,V,R)  (`0? for menu`2)")
-		}
-		return false
-	}
-
-	menu()
-	for {
-		if prompt() {
 			return
 		}
 
-		if !illustrated {
+		var ch string
+		if legacy {
+			g.lln("  `2Your master is `%" + trainer.Name + "`2.")
+			if !g.rip {
+				g.sln("  (Q,A,V,R)  (? for menu)")
+			}
 			g.commandPrompt()
-		}
-		ch = strings.ToUpper(g.illustratedKey(choices...))
-		if !g.rip && !illustrated {
-			g.sln(ch)
+			ch = strings.ToUpper(g.illustratedKey(command("Q", "Question master"), command("A", "Challenge"), command("R", "Return to town"), command("V", "Hall of Fame")))
+			if !g.rip {
+				g.sln(ch)
+			}
+		} else {
+			menu := trainingChoices
+			menu.Info = []string{"Training with " + dispStr(trainer.Name), "Experience: " + prettyInt(p.Exp) + " / " + prettyInt(trainer.Need)}
+			if p.SeenMaster {
+				menu.Info = append(menu.Info, "Your next challenge is tomorrow.")
+			}
+			ch = g.roomMenuKey(menu, "R")
 		}
 		switch ch {
 		case "Q":
 			g.turgonsAsk(trainer)
 			if g.rip {
-				menu()
+				showLegacy()
 			}
 		case "R", "\r":
+			return
 		case "A":
 			g.turgonsAttackMaster(trainer)
 			if g.rip {
-				menu()
+				showLegacy()
 			}
 		case "?":
-			if illustrated {
-				g.chooseSceneAction(choices)
-			} else {
-				menu()
+			if legacy {
+				showLegacy()
 			}
-		// DIFF (lord.js): Removed space which just skipped prompt.
 		case "V":
-			if illustrated {
+			if g.illustratedLayout() {
 				g.sclrscr()
 			}
 			if g.rip {
@@ -116,12 +100,9 @@ func (g *Game) turgons() {
 			g.sln("")
 			g.moreNomail()
 			if g.rip {
-				menu()
+				showLegacy()
 			}
 			g.foreground(2)
-		}
-		if strings.Contains("R\r", ch) {
-			break
 		}
 	}
 }

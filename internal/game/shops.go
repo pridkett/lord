@@ -13,7 +13,7 @@ import (
 // kingArthurs is king_arthurs(): the weapons shop.
 func (g *Game) kingArthurs() {
 	defer g.location(weaponsmith)()
-	if g.interactiveEquipment() {
+	if g.fixedRoomMenu() {
 		g.equipmentMenu(weaponShop, g.kingArthursBuyWeapon, g.kingArthursSellWeapon)
 		return
 	}
@@ -214,7 +214,7 @@ func (g *Game) kingArthursBuyWeapon() {
 	p := g.player
 
 	var n int64
-	modern := g.interactiveEquipment()
+	modern := g.fixedRoomMenu()
 	g.sclrscr()
 	if modern {
 		n = g.equipmentCatalog(weaponShop, true)
@@ -324,7 +324,7 @@ func (g *Game) kingArthursBuyWeapon() {
 // abdulsArmour is abduls_armour(): the armour shop.
 func (g *Game) abdulsArmour() {
 	defer g.location(armourer)()
-	if g.interactiveEquipment() {
+	if g.fixedRoomMenu() {
 		g.equipmentMenu(armourShop, g.abdulsArmourBuyArmour, g.abdulsArmourSellArmour)
 		return
 	}
@@ -451,7 +451,7 @@ func (g *Game) abdulsArmourBuyArmour() {
 	p := g.player
 
 	var n int64
-	modern := g.interactiveEquipment()
+	modern := g.fixedRoomMenu()
 	if modern {
 		n = g.equipmentCatalog(armourShop, true)
 	} else {

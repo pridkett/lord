@@ -67,7 +67,7 @@ func (g *Game) showGameStats() {
 	g.lln("`c                     `%** GAME STATISTICS " + Version + " **")
 	g.sln("")
 	g.lln(" `2 This game has been running for `%" + prettyInt(g.state.Days) + "`2 days.")
-	g.lln("  `2You are playing a `0J`2A`0V`2A`0S`2C`0R`2I`0P`2T game.")
+	g.lln("  `2This is the Go edition of Legend of the Red Dragon.")
 	if s.WinDeeds > 0 {
 		g.lln("  `2Game can be `0FINISHED `2by getting " + prettyInt(s.WinDeeds) + " heroic deeds")
 	} else {
@@ -248,7 +248,7 @@ func (g *Game) mainMenu() {
 	if !p.Expert {
 		if g.rip {
 			g.lrdrip("MAIN")
-		} else if !g.lightbars() && (!g.illustrated || g.customText) {
+		} else if g.customText {
 			g.lrdfile("MAIN")
 		}
 	}
@@ -282,26 +282,26 @@ func (g *Game) main() {
 	}
 
 	g.mainMenu()
-	if g.illustrated && !g.customText && !g.player.Expert {
-		g.lrdfile("MAIN")
-	}
 	for {
 		g.checkRip("MAIN")
 		g.foreground(5)
-		g.checkMail()
-		if g.illustrated && !g.player.Expert {
-			g.mainPrompt()
-			ch = g.illustratedMenuKey(townChoices)
-		} else if g.lightbars() && !g.player.Expert {
+		fixedMenu := !g.player.Expert && g.fixedRoomMenu()
+		if g.checkMail() && fixedMenu {
+			g.moreNomail()
+		}
+		if fixedMenu {
 			menu := townChoices
 			menu.Subtitle = dispStr(g.player.Name)
 			menu.Footer = "HP " + prettyInt(g.player.HP) + "/" + prettyInt(g.player.HPMax) + "   Gold " + prettyInt(g.player.Gold) + "   Forest fights " + prettyInt(g.player.ForestFights)
-			ch = g.menuKey(menu, "Q")
+			ch = g.roomMenuKey(menu, "")
 		} else {
+			if !g.rip && !g.customText && !g.player.Expert {
+				g.lrdfile("MAIN")
+			}
 			g.mainPrompt()
 			ch = strings.ToUpper(g.getkey())
 		}
-		if !g.rip {
+		if !g.rip && !fixedMenu {
 			g.sln(ch)
 		}
 		switch ch {
@@ -312,16 +312,17 @@ func (g *Game) main() {
 			g.showLog()
 			g.mainMenu()
 		case "R":
-			if g.mailCheck() {
-				g.checkMail()
-			} else {
+			if !g.checkMail() {
 				g.sln("")
 				g.sln("  You have no mail.")
 			}
 			g.sln("")
+			if fixedMenu {
+				g.moreNomail()
+			}
 		case "?":
 			// DIFF: Couldn't see menu in expert mode before...
-			if g.player.Expert || g.illustrated && !g.customText {
+			if !g.rip && g.player.Expert {
 				g.lrdfile("MAIN")
 			}
 			g.mainMenu()
@@ -357,6 +358,9 @@ func (g *Game) main() {
 			}
 		case "L":
 			g.listPlayers()
+			if fixedMenu {
+				g.moreNomail()
+			}
 			if g.rip {
 				g.mainMenu()
 			}
@@ -437,6 +441,9 @@ func (g *Game) main() {
 				g.lrdrip("W1")
 			}
 			g.warriorsOnNow(false)
+			if fixedMenu {
+				g.moreNomail()
+			}
 			if g.rip {
 				g.mainMenu()
 			}

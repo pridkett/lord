@@ -7,7 +7,7 @@ func (g *Game) mailCheck() bool {
 
 // checkMail is check_mail(): deliver waiting mail ("STOPPED BY A
 // MESSENGER").
-func (g *Game) checkMail() {
+func (g *Game) checkMail() bool {
 	mf := g.gamedir("mail" + itoa(g.player.Record) + ".lrd")
 	lr := g.lastrip
 	g.fmutex(mf + ".tmp")
@@ -16,7 +16,8 @@ func (g *Game) checkMail() {
 	if fileExists(mf + ".tmp") {
 		fileRemove(mf + ".tmp")
 	}
-	if fileExists(mf) {
+	delivered := fileExists(mf)
+	if delivered {
 		defer g.location(correspond)()
 		fileRename(mf, mf+".tmp")
 		g.rfmutex(mf)
@@ -43,4 +44,5 @@ func (g *Game) checkMail() {
 		g.rfmutex(mf)
 	}
 	g.rfmutex(mf + ".tmp")
+	return delivered
 }
