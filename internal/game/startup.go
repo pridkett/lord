@@ -291,60 +291,49 @@ func (g *Game) hello() {
 // newPlayer is new_player(): create a character for a new caller.
 func (g *Game) newPlayer() {
 	defer g.location(recruit)()
-	var name, ch string
-	var npName, npSex string
-	var npClss int64
-
-	// np_to_player copies the new player's choices into the record.
-	npToPlayer := func() {
-		g.player.Name = npName
-		g.player.Sex = npSex
-		g.player.Clss = npClss
-	}
-
 	g.sclrscr()
-	if g.playerLength() > 147 {
-		g.sln("")
-		g.lln("`c  `%                      ** THE REALM IS FULL **")
-		g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-		g.lln("  `2An over-population problem is keeping you from moving in.")
-		g.sln("")
-		g.lln("  `0Take heart. `2 Although `%LORD " + Version + "`2 is NEVER reset, players who do not")
-		g.sln("  visit for a certain number of days are deleted every morning.")
-		g.sln("")
-		g.sln("  (You may want to ask your Sysop to make the # of days less)")
-		g.sln("")
-		g.sln("  Please try again tomorrow.  Until then, you can only dream of the")
-		g.sln("  wonderful world that awaits...")
-		g.sln("")
-		g.moreNomail()
-		g.exit(0)
-	}
 	g.sln("")
 	g.sln("")
 	g.sln("                      ** Welcome to the realm new warrior! **")
-	ch = ""
+	name := g.chooseWarriorName()
+	sex, class := g.chooseWarriorProfession(name)
+	for {
+		switch g.registerWarrior(name, sex, class) {
+		case registrationNameTaken:
+			g.sln("  Another warrior just took that name. Please choose another.")
+			name = g.chooseWarriorName()
+		case registrationAccountTaken:
+			g.sln("  This account already has a warrior. Re-enter LORD to play.")
+			g.moreNomail()
+			g.exit(0)
+		case registrationFull:
+			g.sln("  The realm is full. Please try again after daily maintenance.")
+			g.moreNomail()
+			g.exit(0)
+		case registrationCreated:
+			g.hello()
+			return
+		}
+	}
+}
+
+func (g *Game) chooseWarriorName() string {
 	for {
 		g.sln("")
 		g.sln("")
 		g.lln("  `0What would you like as an alias? ")
 		g.lln("")
 		g.lw("  `2Name: `%")
-		name = g.consoleGetstr(GetStrOpts{Len: 20})
+		name := g.consoleGetstr(GetStrOpts{Len: 20})
 		if name == "" {
 			g.sln("")
 			g.lln("  `)YOU'RE NOTHING BUT A WEENIE!")
 			g.sln("")
-			if g.player != nil {
-				g.player.OnNow = false
-				g.player.Put()
-			}
 			g.exit(0)
 		}
 		g.foreground(10)
 		name = strings.TrimSpace(name)
 		name = cleanStr(name)
-		npName = name
 		if len(name) > 18 {
 			g.sln("  Try a shorter name!")
 			g.sln("")
@@ -370,32 +359,33 @@ func (g *Game) newPlayer() {
 			if i == plen {
 				if g.checkName(name) {
 					g.lw("  `0" + name + "`2? `2[`0Y`2] : `%")
-					ch = strings.ToUpper(g.illustratedKey(command("Y", "Use this name"), command("N", "Change name")))
+					ch := strings.ToUpper(g.illustratedKey(command("Y", "Use this name"), command("N", "Change name")))
 					if ch != "N" {
 						ch = "Y"
 					}
 					g.foreground(15)
 					g.sln(ch)
 					g.foreground(10)
+					if ch == "Y" {
+						return name
+					}
 				}
 			}
 		}
-		if ch == "Y" {
-			break
-		}
 	}
-	// TODO: Race condition in name... it's checked for dupes when you enter it, not at creation.
+}
+
+func (g *Game) chooseWarriorProfession(name string) (string, int64) {
 	g.lw("  `2And your gender?  (`0M`2/`0F`2) [`0M`2]: `%")
-	ch = strings.ToUpper(g.illustratedKey(command("M", "Male"), command("F", "Female")))
+	ch := strings.ToUpper(g.illustratedKey(command("M", "Male"), command("F", "Female")))
 	if ch != "F" {
 		ch = "M"
 	}
 	g.sln(ch)
-	npSex = ch
 	if ch == "M" {
 		switch g.random(5) {
 		case 0:
-			g.lln("  With a name like \"" + npName + "`0\", no one is going to believe it.")
+			g.lln("  With a name like \"" + name + "`0\", no one is going to believe it.")
 		case 1:
 			g.sln("  ALL RIGHT!!  A member of the more ADVANCED sex.  You had better win.")
 		case 2:
@@ -420,51 +410,7 @@ func (g *Game) newPlayer() {
 		}
 	}
 	g.sln("")
-	npClss = g.chooseProfession(false)
-	plen := g.playerLength()
-	i := 0
-	for ; i < plen; i++ {
-		g.player = g.playerGetLocked(int64(i))
-		if g.player != nil && g.player.Name == "X" {
-			g.player.ReInit()
-			npToPlayer()
-			// TODO: This should be user.number since real name isn't unique!
-			g.player.RealName = g.Ctx.PlayerKey()
-			g.player.Put()
-			g.player.UnLock()
-			break
-		}
-		if g.player != nil {
-			g.player.UnLock()
-		}
-	}
-	if i == plen {
-		g.player = g.playerNew(true)
-		if g.player == nil {
-			g.fatalf("Unable to create a new player record")
-		}
-		npToPlayer()
-		// TODO: This should be user.number since real name isn't unique!
-		g.player.RealName = g.Ctx.PlayerKey()
-		g.player.Put()
-		g.player.UnLock()
-	}
-	if g.Settings.ResDays > 0 {
-		g.player.Gone = 0
-	} else {
-		g.player.Gone = -1
-	}
-	g.killmail(g.player.Record)
-	g.getState(true)
-	// Can this even happen?  Isn't this done when the player is deleted?
-	if g.state.MarriedToSeth == int64(g.player.Record) {
-		g.state.MarriedToSeth = -1
-	}
-	if g.state.MarriedToViolet == int64(g.player.Record) {
-		g.state.MarriedToViolet = -1
-	}
-	g.putState()
-	g.hello()
+	return ch, g.chooseProfession(false)
 }
 
 // loadPlayer is load_player(): find the caller's character; with create,
@@ -477,7 +423,7 @@ func (g *Game) loadPlayer(create bool) {
 	for i := 0; i < plen; i++ {
 		p := g.playerGet(int64(i))
 		// TODO: This should be user.number since real name isn't unique!
-		if p != nil && p.RealName == key {
+		if p != nil && p.Name != "X" && p.RealName == key {
 			found = p
 			break
 		}
@@ -523,8 +469,17 @@ func (g *Game) loadPlayer(create bool) {
 	}
 
 	p := g.player
+	if !g.holdOnline(p.Record) {
+		g.sln("  This warrior is already playing on another node.")
+		g.moreNomail()
+		g.exit(0)
+	}
+	g.onExitArmed = true
+	p.Lock()
+	p.ReLoad()
 	p.OnNow = true
 	p.Put()
+	p.UnLock()
 	f := g.gamedir("battle" + itoa(p.Record) + ".rec.lock")
 	if mutexHeld(g.gamedir("battle" + itoa(p.Record) + ".rec")) {
 		if lines, ok := readLines(f); ok && len(lines) > 0 {
@@ -797,14 +752,10 @@ func (g *Game) start() {
 
 	g.checkGameover()
 	g.loadPlayer(true)
-	g.holdOnline()
 	// TODO: LOCKOUT.DAT support
 	if g.player != nil && g.rip {
 		g.player.Expert = false
 	}
-
-	// js.on_exit(...): the exit handler saves the player as offline.
-	g.onExitArmed = true
 
 	// DIFF: lord.js would throw here if load_player(true) left no player;
 	// it can't (declining exits), but guard anyway.

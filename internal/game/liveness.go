@@ -14,20 +14,21 @@ import (
 // session clears on_now for warriors whose byte nobody holds.
 
 // holdOnline takes the liveness lock for the current player until exit.
-func (g *Game) holdOnline() {
-	if g.player == nil || g.online != nil {
-		return
-	}
+func (g *Game) holdOnline(record int) bool {
 	f, err := os.OpenFile(g.gamedir("online.lck"), os.O_RDWR|os.O_CREATE, 0o644)
 	if err != nil {
-		return
+		panic(err)
 	}
-	lk := syscall.Flock_t{Type: syscall.F_WRLCK, Whence: io.SeekStart, Start: int64(g.player.Record), Len: 1}
-	if syscall.FcntlFlock(f.Fd(), syscall.F_SETLK, &lk) != nil {
+	lk := syscall.Flock_t{Type: syscall.F_WRLCK, Whence: io.SeekStart, Start: int64(record), Len: 1}
+	if err := syscall.FcntlFlock(f.Fd(), syscall.F_SETLK, &lk); err != nil {
 		_ = f.Close()
-		return
+		if err == syscall.EACCES || err == syscall.EAGAIN {
+			return false
+		}
+		panic(err)
 	}
 	g.online = f
+	return true
 }
 
 // sweepOffline clears on_now for warriors with no live session.
@@ -52,6 +53,12 @@ func (g *Game) sweepOffline() {
 			continue
 		}
 		p.Lock()
+		// A session can claim the slot while we wait for the record lock.
+		lk.Type = syscall.F_WRLCK
+		if syscall.FcntlFlock(f.Fd(), syscall.F_GETLK, &lk) != nil || lk.Type != syscall.F_UNLCK {
+			p.UnLock()
+			continue
+		}
 		p.ReLoad()
 		p.OnNow = false
 		p.Put()
