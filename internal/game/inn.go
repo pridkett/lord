@@ -557,7 +557,7 @@ func (g *Game) redDragonInn() {
 			g.lln("  The Red Dragon Inn   `8(? for menu)")
 			g.sln("  (C,D,F,T,G,V,H,M,R)")
 			g.commandPrompt()
-			ch = strings.ToUpper(g.getkey())
+			ch = strings.ToUpper(g.illustratedKey(choices...))
 			g.sln(ch)
 		}
 		if illustrated && len(ch) == 1 && strings.Contains("VYWGDTCHMF", ch) {
