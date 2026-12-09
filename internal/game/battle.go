@@ -706,12 +706,7 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 			} else {
 				g.foreground(10)
 				g.sln("  Thanks to your fairy lore training today, you are able to heal yourself.")
-				g.lw("  `2Do it? [`%Y`2] : `%")
-				ch = strings.ToUpper(g.getkey())
-				if ch != "N" {
-					ch = "Y"
-				}
-				g.sln(ch)
+				ch = g.yesNoPrompt("  `2Do it?", " [`%Y`2] : `%", "Y")
 				g.foreground(10)
 				if ch == "Y" {
 					player.HP = player.HPMax
@@ -775,12 +770,15 @@ func (g *Game) customSaying() string {
 	ret := ""
 
 	g.sln("")
-	g.lw("  `2Say something to the press? [`0N`2] : `%")
-	ch := strings.ToUpper(g.getkey())
-	if ch != "Y" {
-		ch = "N"
+	if g.illustratedLayout() {
+		g.lln("  `2Say something to the press?")
+	} else {
+		g.lw("  `2Say something to the press? [`0N`2] : `%")
 	}
-	g.sw(ch)
+	ch := g.yesNoKey("N", "Yes", "No")
+	if !g.illustratedLayout() {
+		g.sw(ch)
+	}
 	if ch == "N" {
 		return ""
 	}
@@ -837,12 +835,7 @@ func (g *Game) customSaying() string {
 		g.sln("")
 		g.lln(ret)
 		g.sln("")
-		g.lw("  `2Does this look ok? [`0Y`2] :`% ")
-		ch = strings.ToUpper(g.getkey())
-		if ch != "N" {
-			ch = "Y"
-		}
-		g.sln(ch)
+		ch = g.yesNoPrompt("  `2Does this look ok?", " [`0Y`2] :`% ", "Y")
 		if ch != "N" {
 			g.sln("")
 			g.lln("  Your comment has been noted.`2")

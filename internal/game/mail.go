@@ -163,13 +163,7 @@ func (g *Game) answerMail(to int64) {
 
 	g.sln("")
 	g.foreground(10)
-	g.sw("  Answer " + pick(op.Sex == "M", "him?", "her?"))
-	g.lw(" `2[`5Y`2] `0: ")
-	ch := strings.ToUpper(g.getkey())
-	if ch != "N" {
-		ch = "Y"
-	}
-	g.sln(ch)
+	ch := g.yesNoPrompt("  Answer "+pick(op.Sex == "M", "him?", "her?"), " `2[`5Y`2] `0: ", "Y")
 	if ch == "N" {
 		fileRemove(g.quoteFile())
 		return
@@ -183,13 +177,7 @@ func (g *Game) answerMail(to int64) {
 	g.sln("")
 	g.sln("")
 	g.foreground(10)
-	g.sw("  Quote what " + he + " said? : ")
-	g.lw("`2[`5Y`2] `0: ")
-	ch = strings.ToUpper(g.getkey())
-	if ch != "N" {
-		ch = "Y"
-	}
-	g.sln(ch)
+	ch = g.yesNoPrompt("  Quote what "+he+" said?", " : `2[`5Y`2] `0: ", "Y")
 	g.writeMail(to, ch == "Y")
 	fileRemove(g.quoteFile())
 }

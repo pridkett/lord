@@ -300,12 +300,11 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 			g.sw("like to")
 			gotoxy(1, 13)
 			g.sw("split?")
-			gotoxy(67, 11)
-			g.lw("`2(`0Y`2)es (`0N`2)o. ")
-			cch = strings.ToUpper(g.illustratedKey(command("Y", "Split"), command("N", "Keep hand")))
-			if cch != "Y" {
-				cch = "N"
+			if !g.illustratedLayout() {
+				gotoxy(67, 11)
+				g.lw("`2(`0Y`2)es (`0N`2)o. ")
 			}
+			cch = g.yesNoKey("N", "Split", "Keep hand")
 			if cch == "Y" {
 				if p.Gold < bet {
 					wizclrScr(1)
@@ -368,9 +367,13 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 					g.sw("like to")
 					gotoxy(1, 13)
 					g.sw("double down?")
-					gotoxy(67, 11)
-					g.lw("`2(`0Y`2)es (`0N`2)o. ")
-					cch = strings.ToUpper(g.illustratedKey(command("Y", "Double down"), command("N", "Keep bet")))
+					if g.illustratedLayout() {
+						cch = g.yesNoKey("N", "Double down", "Keep bet")
+					} else {
+						gotoxy(67, 11)
+						g.lw("`2(`0Y`2)es (`0N`2)o. ")
+						cch = strings.ToUpper(g.getkey())
+					}
 					if cch == "N" {
 						break
 					}
@@ -861,12 +864,11 @@ hand:
 		gotoxy(1, 11)
 		g.foreground(10)
 		g.sw("Play again?")
-		gotoxy(67, 11)
-		g.lw("`2(`0Y`2)es (`0N`2)o. ")
-		ch = strings.ToUpper(g.getkey())
-		if ch != "Y" {
-			ch = "N"
+		if !g.illustratedLayout() {
+			gotoxy(67, 11)
+			g.lw("`2(`0Y`2)es (`0N`2)o. ")
 		}
+		ch = g.yesNoKey("N", "Play again", "Leave the table")
 		if ch == "N" {
 			break
 		}

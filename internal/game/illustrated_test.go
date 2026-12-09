@@ -151,6 +151,71 @@ func TestIllustratedInnPreservesBartenderReply(t *testing.T) {
 	}
 }
 
+func TestIllustratedInnRoomConfirmation(t *testing.T) {
+	for _, tc := range []struct {
+		name, input string
+		rent        bool
+	}{
+		{"click No", "\x1b[<0;30;24M", false},
+		{"move to No", "t\x1b[C\r", false},
+		{"No shortcut", "n", false},
+		{"click Yes", "\x1b[<0;10;24M", true},
+		{"Enter accepts default", "\r", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			input := "g" + tc.input
+			if !tc.rent {
+				input += "r"
+			}
+			g, frames := illustratedFlow(t, input)
+			g.player = g.playerNew(false)
+			g.player.Name = "Test Warrior"
+			g.player.Level = 1
+			g.player.Gold = 470
+			g.player.Put()
+
+			var exit any
+			func() {
+				defer func() { exit = recover() }()
+				g.redDragonInn()
+			}()
+
+			confirmation := findIllustratedFrame(t, *frames, redDragonInn, "Y,N")
+			expectIllustratedRow(t, confirmation.image, 0, 204, "  \"You want a room, eh?  That'll be 400 gold!\"")
+			expectIllustratedRow(t, confirmation.image, 0, 214, "  Do you agree?")
+			if tc.rent {
+				if exit != (exitSignal{0}) || !g.player.Inn || g.player.Gold != 70 {
+					t.Fatalf("rent left exit=%v, inn=%t and gold=%d", exit, g.player.Inn, g.player.Gold)
+				}
+			} else {
+				if exit != nil || g.player.Inn || g.player.Gold != 470 || g.illustratedAt != townSquare {
+					t.Fatalf("decline left exit=%v, inn=%t, gold=%d and place=%s", exit, g.player.Inn, g.player.Gold, g.illustratedAt.title)
+				}
+				var sawReply bool
+				for _, frame := range *frames {
+					if frame.place == redDragonInn && strings.HasPrefix(frame.keys, "T,H,R,") &&
+						hasIllustratedRow(frame.image, 0, 234, "  The bartender grunts, then walks away uninterested.") {
+						sawReply = true
+					}
+				}
+				if !sawReply {
+					t.Fatal("declining did not restore the inn actions with the bartender's reply")
+				}
+			}
+		})
+	}
+}
+
+func TestIllustratedConfirmationEscapeDeclines(t *testing.T) {
+	g, _ := illustratedFlow(t, "\x1b")
+	if got := g.yesNoKey("Y", "Yes", "No"); got != "N" {
+		t.Fatalf("Escape yielded %q", got)
+	}
+	if len(g.illustration.Choices) != 0 || g.illustration.ChoiceFocus != -1 {
+		t.Fatal("confirmation left its choices or focus active")
+	}
+}
+
 type illustratedFrame struct {
 	place illustratedLocation
 	keys  string

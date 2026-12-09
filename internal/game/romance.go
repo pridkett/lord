@@ -62,12 +62,7 @@ func (g *Game) composeMail() bool {
 		ppronoun2 := pick(p.Sex == "M", "his", "her")
 		uppronoun := pick(p.Sex == "M", "He", "She")
 		upronoun := pick(op.Sex == "M", "Him", "Her")
-		g.lw("  `2Say something `0Romantic`2 to " + pronoun + "`2? : `2[`5N`2] `0: ")
-		ch := strings.ToUpper(g.getkey())
-		if ch != "Y" {
-			ch = "N"
-		}
-		g.sln(ch)
+		ch := g.yesNoPrompt("  `2Say something `0Romantic`2 to "+pronoun+"`2? :", " `2[`5N`2] `0: ", "N")
 		g.sln("")
 		if ch == "Y" {
 			g.lln("`c                     `%** ROMANTIC MESSAGE **")
@@ -662,12 +657,7 @@ func (g *Game) getARoom() bool {
 	g.sln("  The bartender approaches you at the mention of a room.")
 	g.foreground(5)
 	g.sln("  \"You want a room, eh?  That'll be " + prettyInt(400*p.Level) + " gold!\"")
-	g.lw("  `2Do you agree? [`0Y`2] : `%")
-	ch := strings.ToUpper(g.getkey())
-	if ch != "N" {
-		ch = "Y"
-	}
-	g.sln(ch)
+	ch := g.yesNoPrompt("  `2Do you agree?", " [`0Y`2] : `%", "Y")
 	if ch != "Y" {
 		g.sln("")
 		g.sln("  The bartender grunts, then walks away uninterested.")

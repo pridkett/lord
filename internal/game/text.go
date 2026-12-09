@@ -299,12 +299,7 @@ func (g *Game) lwMailCode(str string) bool {
 			p.Put()
 			g.lln("  `0" + oop.Name + " `2has challenged you to an Online Duel!")
 			g.sln("")
-			g.lw("  Do you accept? [`%N`2] : ")
-			ch := strings.ToUpper(g.getkey())
-			if ch != "Y" {
-				ch = "N"
-			}
-			g.sln(ch)
+			ch := g.yesNoPrompt("  Do you accept?", " [`%N`2] : ", "N")
 			if ch == "N" {
 				g.obSendResp(oop, "R")
 				g.obCleanup()
@@ -460,13 +455,8 @@ func (g *Game) secondsRemaining() int64 {
 // getkey reads a key, turning control and high characters into '.'.
 func (g *Game) getkey(promptChoices ...rip.Action) string {
 	g.curlinenum = 1
-	if scene := g.illustration; scene != nil {
-		scene.Choices = promptChoices
-		g.con.sceneDirty = true
-		defer func() {
-			scene.Choices, scene.Hover = nil, -1
-			g.con.sceneDirty = true
-		}()
+	if g.illustration != nil {
+		defer g.showIllustratedChoices(promptChoices)()
 	}
 	for {
 		k := g.inputEvent()

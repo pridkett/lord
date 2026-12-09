@@ -358,13 +358,17 @@ func (g *Game) chooseWarriorName() string {
 			}
 			if i == plen {
 				if g.checkName(name) {
-					g.lw("  `0" + name + "`2? `2[`0Y`2] : `%")
-					ch := strings.ToUpper(g.illustratedKey(command("Y", "Use this name"), command("N", "Change name")))
-					if ch != "N" {
-						ch = "Y"
+					question := "  `0" + name + "`2?"
+					if g.illustratedLayout() {
+						g.lln(question)
+					} else {
+						g.lw(question + " `2[`0Y`2] : `%")
 					}
-					g.foreground(15)
-					g.sln(ch)
+					ch := g.yesNoKey("Y", "Use this name", "Change name")
+					if !g.illustratedLayout() {
+						g.foreground(15)
+						g.sln(ch)
+					}
 					g.foreground(10)
 					if ch == "Y" {
 						return name
@@ -438,16 +442,17 @@ func (g *Game) loadPlayer(create bool) {
 			g.sln("  You have never visited the realm before.  Do you want to join this place")
 			g.sln("  of Dragons, Knights, Magic, Friends & Foes and Good & Evil?")
 			g.sln("")
-			g.lln("  `2(`0Y`2)es.")
-			g.lln("  `2(`0N`2)o.")
-			g.sln("")
-			g.foreground(10)
-			g.lw("  `2Your choice?  `2[`0Y`2] : `%")
-			ch := strings.ToUpper(g.illustratedKey(command("Y", "Join the realm"), command("N", "Go back")))
-			if ch != "N" {
-				ch = "Y"
+			if !g.illustratedLayout() {
+				g.lln("  `2(`0Y`2)es.")
+				g.lln("  `2(`0N`2)o.")
+				g.sln("")
+				g.foreground(10)
+				g.lw("  `2Your choice?  `2[`0Y`2] : `%")
 			}
-			g.sln(ch)
+			ch := g.yesNoKey("Y", "Join the realm", "Go back")
+			if !g.illustratedLayout() {
+				g.sln(ch)
+			}
 			if ch != "Y" {
 				g.quitMsg()
 				g.exit(0)

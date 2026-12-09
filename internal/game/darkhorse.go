@@ -418,13 +418,7 @@ func (g *Game) forestDarkhorseChance() {
 					g.lln("`2  Not having two `%Gems`2, you decline.")
 					g.sln("")
 				} else {
-					g.lw("  `2Pay Chance two `%Gems`2 for the info? [`0Pay 'Em`2] : ")
-					ich = strings.ToUpper(g.getkey())
-					// DIFF: Previously, 'N' was forced to 'Y', and anything except N or Y would be an effective "no"
-					if ich != "N" {
-						ich = "Y"
-					}
-					g.sln(ich)
+					ich = g.yesNoPrompt("  `2Pay Chance two `%Gems`2 for the info?", " [`0Pay 'Em`2] : ", "Y")
 					g.sln("")
 					if ich != "Y" {
 						g.lln("  `0\"No problem!  I know how it is these days.\"")
