@@ -668,6 +668,7 @@ func (g *Game) checkGameover() {
 
 // start is start(): the door's entry point after cmdline().
 func (g *Game) start() {
+	g.checkLockout()
 	g.buildTxtIndex()
 	g.buildRipIndex()
 	g.detectRip()
@@ -741,7 +742,6 @@ func (g *Game) start() {
 
 	g.checkGameover()
 	g.loadPlayer(true)
-	// TODO: LOCKOUT.DAT support
 	if g.player != nil && g.rip {
 		g.player.Expert = false
 	}
