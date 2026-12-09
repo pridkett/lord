@@ -106,3 +106,19 @@ text goes.  A terminal that ignores `|w` will lay text out wrongly.
   SyncTERM, so the RIP branches get random-key coverage.
 * SyncTERM's "Shell" connection type (Unix builds) can run the door
   directly (`lord --dir WORLD`), with no BBS in between.
+
+### Standalone mouse regions in shipped scenes
+
+Kitty displays the gameplay commands in `1M` regions in the Tab menu.
+Duplicate shortcuts share one menu row. A click inside overlapping regions
+goes to the most recently drawn field. Scene clears and `1K` remove old fields.
+
+| Scene | Standalone host commands |
+|---|---|
+| Forest and healers | `1`, `2`, `3` inspect details in the artwork |
+| Bank | `1`, `2`, `3` inspect bank details, `W` withdraws |
+| Town Square | `1` statistics, `Q` quit, `L` list warriors |
+| Inn | `1` Violet artwork, `2` guitar artwork, `F` flirt |
+| Intro and death | `S` story, `C` continue |
+| Shop overlays and new-player art | `^M` continue |
+| Bartender overlay | `(null)` sends no command |

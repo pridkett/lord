@@ -127,7 +127,10 @@ func TestPaintedMouseFields(t *testing.T) {
 	check(525, 330, "3")
 	draw("BATTLE")
 	check(250, 286, "D,m,t")
-	r.Draw([]string{"!|1M00000020200000000a|1M00010110100000000b"})
+	r.Draw([]string{"!|1K|1M00000020200000000a|1M00010110100000000b|1M00303040400000000a"}, map[string]string{"A": "Inspect", "B": "Open"})
+	if len(r.Actions) != 2 {
+		t.Fatalf("overlapping regions listed duplicate actions: %+v", r.Actions)
+	}
 	check(1, 1, "b")
 	check(0, 0, "a")
 	check(36, 36, "b")
@@ -135,6 +138,9 @@ func TestPaintedMouseFields(t *testing.T) {
 	r.Draw([]string{"!|1K"})
 	check(0, 0, "")
 	check(250, 286, "")
+	if len(r.Actions) != 0 {
+		t.Fatalf("clear left actions: %+v", r.Actions)
+	}
 	r.Draw([]string{"!|1M00000020200000000^M|*"})
 	check(1, 1, "")
 }
