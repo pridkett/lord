@@ -72,6 +72,10 @@ func TestIllustratedVioletUpstairsFollowsActualOutcome(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			g, frames := illustratedFlow(t, "fc\rr")
 			g.player.Sex, g.player.Cha, g.player.MarriedTo = "M", 33, -1
+			// Gameplay starts with today's log already created.
+			if err := writeLines(g.gamedir("lognow.lrd"), "The Daily Happenings"); err != nil {
+				t.Fatal(err)
+			}
 			for seed := uint64(0); ; seed++ {
 				if rand.New(rand.NewPCG(seed, 0)).Int64N(3) == tc.roll {
 					g.rng = rand.New(rand.NewPCG(seed, 0))
