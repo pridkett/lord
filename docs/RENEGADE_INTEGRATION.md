@@ -81,3 +81,20 @@ digest = base64.urlsafe_b64encode(hashlib.sha256(key).digest()).rstrip(b"=")
 print((b"sha256-" + digest).decode())
 PY
 ```
+
+### Realm login lockout
+
+Put `LOCKOUT.DAT` next to the realm's data files, using the same game prefix
+as `player.bin`. The [LORD 4.07 distribution][lord407] includes a sample
+`LOCKOUT.DAT` and describes the accompanying `LOCKOUT.TXT` in `LORD.DOC`.
+
+List one BBS caller name per line. LORD compares the complete entry to the
+BBS alias supplied at launch, ignoring case and surrounding whitespace.
+It accepts CRLF and LF line endings and UTF-8 or DOS CP437 text. Blank lines
+and lines starting with an asterisk or semicolon are skipped. Update the
+entry if the caller changes their BBS alias.
+
+Denied callers see `LOCKOUT.TXT` from the same realm if it exists. A missing
+or empty `LOCKOUT.DAT` permits normal login.
+
+[lord407]: https://bbsfiles.retropc.se/filegate/cam/lordfile/lord407.zip
