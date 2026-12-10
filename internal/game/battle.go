@@ -619,6 +619,7 @@ func (g *Game) useMysticalSkill(op *Player, pfight bool) {
 // battle is battle(): fight op until someone dies or the player runs.
 // It returns text for the victim's mail in a player fight (pfight).
 func (g *Game) battle(op *Player, pfight, cantRun bool) string {
+	g.battles++
 	if pfight {
 		defer g.location(forestFight)()
 	}

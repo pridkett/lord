@@ -144,6 +144,7 @@ func (g *Game) obGetResponse(op *Player, cantaunt *bool) string {
 // opponent's first strike when the opponent attacks first ("" is
 // undefined: wait for it).  It returns "" (lord.js returns nothing).
 func (g *Game) onBattle(op *Player, first bool, action string) string {
+	g.battles++
 	player := g.player
 	cantaunt := true
 

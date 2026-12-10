@@ -65,6 +65,7 @@ type Game struct {
 	morechk      bool
 	cleanupFiles []string
 	onExitArmed  bool
+	battles      int
 	online       *os.File // liveness lock (see liveness.go)
 	mutexes      map[string]*os.File
 
@@ -142,6 +143,9 @@ func (g *Game) Run() (code int, err error) {
 			g.closeKitty()
 		}
 		g.onExit()
+		if code == 0 {
+			g.writeSessionSummary()
+		}
 	}()
 	g.preloadCues()
 	g.start()
