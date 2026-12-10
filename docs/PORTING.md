@@ -127,7 +127,7 @@ LORD replaces `*` with the active node number in those arguments.
 | First argument | Contract |
 |---|---|
 | `INSTALL` | Print a single menu description and exit successfully. |
-| `PLAY` | Enter from Other Places. Read keystrokes from stdin and write CP437 text to stdout. |
+| `PLAY` | Enter from Other Places. Read UTF-8 keystrokes from stdin and write UTF-8 text to stdout. |
 | `RESUME` | Reopen an interrupted visit with the same warrior. |
 | `MAINT` | Run once after LORD's daily maintenance. This hook runs without a caller's input, with a 15-second limit. |
 

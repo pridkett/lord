@@ -16,8 +16,9 @@ Commands and reply headers are terminated by CRLF. Commands carrying
 data put the byte length on the command line, then send that many bytes
 followed by CRLF. Player and state payloads are JSON using the original
 record field names. The original protocol treats data as eight-bit
-strings. LORD preserves CP437 bytes in game text and round-trips them in
-the JSON payloads.
+strings. LORD sends text as UTF-8 JSON strings. It reads each string from
+the server as UTF-8, or as CP437 bytes when it is not valid UTF-8 (records
+written by the original server or by boards from before UTF-8).
 
 | Area | Commands |
 |---|---|

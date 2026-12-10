@@ -30,8 +30,10 @@ lord --dir /var/lib/doorgames/lord init    # creates the directory and lord.ini
 ```
 
 The game creates `player.bin`, `state.bin`, the logs and mail files on first
-play.  The data files are byte-compatible with Synchronet's LORD, so an
-existing Synchronet LORD game directory can be used as a world as is.
+play.  The data files keep Synchronet LORD's record layout, with text stored
+as UTF-8.  Worlds written before the move to UTF-8 (including Synchronet LORD
+game directories) still load: their CP437 names and messages are decoded when
+read and saved back as UTF-8.
 
 ## Command line
 
@@ -61,7 +63,7 @@ days, fights per day, deeds to win, bank transfers, clean mode, tournaments.
   "command": ["/opt/doorgames/bin/lord"],
   "directory": "/var/lib/doorgames/lord",
   "world": "lord-native",
-  "encoding": "cp437",
+  "encoding": "utf8",
   "capacity": 8,
   "timeout_seconds": 1800,
   "access": "S10"
@@ -113,7 +115,7 @@ Sysops can author Markdown in the `@#STORY` and `@#HINTS` sections of
 also override the built-in About page by supplying `about.md`. Documents
 support headings, emphasis, lists, quotes, code, hard line breaks, heading
 anchors, and HTTP(S) links. Use `lord:story`, `lord:instructions`, and
-`lord:about` to link between pages. The reader renders text in CP437.
+`lord:about` to link between pages. The reader renders UTF-8 text.
 
 The two equipment shops use arrow keys, item numbers, and clickable
 inventory rows. Review the price and equipment requirements before

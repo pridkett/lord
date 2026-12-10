@@ -3,7 +3,7 @@
 LORD draws RIPscrip 1.54 scenes (vector graphics, icons and mouse buttons)
 when the caller's terminal speaks RIP.  This is what a terminal (SyncTERM,
 or Renegade's browser terminal) has to do to get them.  Everything below is
-7-bit ASCII, so Renegade's CP437/UTF-8 conversion leaves it untouched.
+7-bit ASCII, so it is the same bytes in UTF-8.
 
 The game side is `internal/game/rip.go` (a translation of lord.js's
 `start()`, `upload_if_newer()`, `supports_syncterm_cache()` and
@@ -33,7 +33,8 @@ the terminal size while waiting for input. The fixed-coordinate shop lists
 and blackjack table use the terminal text interface.
 
 The renderer uses an embedded CP437 bitmap font for labels and game text,
-including a substitute for the original BGI stroke fonts. Small lettering
+including a substitute for the original BGI stroke fonts. Characters the
+font lacks are drawn as `?`. Small lettering
 uses contrasting ink against the scene. Click a painted button or an authored
 mouse region to send its command. A button with several choices opens its
 pick list. Tab opens the action lightbar over
