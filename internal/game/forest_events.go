@@ -45,20 +45,34 @@ func (g *Game) forestFindLostGold() {
 	g.sclrscr()
 }
 
+const (
+	towerApproach = "THE WILDS / TOWER RESCUE"
+	towerChamber  = "THE RESCUE / TOWER CHAMBER"
+)
+
+var towerExteriorArt = [...]string{
+	"castle-coldrake", "fortress-liddux", "gannon-keep", "penyon-manor", "demas-lair",
+}
+
 // forestRescueThePrincess is forest()'s rescue_the_princess().
 func (g *Game) forestRescueThePrincess() {
 	var him string
 	var lad string
 	var ich string
-	var castle int64
+	illustrated := g.illustratedLayout()
 
 	g.sclrscr()
 	g.sln("")
 	g.sln("")
 	g.foreground(15)
-	g.sln("                         FOREST EVENT")
-	g.foreground(2)
-	g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	if illustrated {
+		g.sln("  A strange note")
+		g.sln("")
+	} else {
+		g.sln("                         FOREST EVENT")
+		g.foreground(2)
+		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	}
 	g.foreground(10)
 	if g.player.Horse {
 		g.sln("  Your horse stumbles.")
@@ -87,7 +101,12 @@ func (g *Game) forestRescueThePrincess() {
 		g.sln("")
 	}
 	g.more()
-	g.lln("  `r1  `%THE SCROLL READS:  `r0")
+	if illustrated {
+		g.sclrscr()
+		g.lln("  `%The scroll reads")
+	} else {
+		g.lln("  `r1  `%THE SCROLL READS:  `r0")
+	}
 	g.sln("")
 	g.foreground(7)
 	switch g.random(3) {
@@ -183,29 +202,56 @@ func (g *Game) forestRescueThePrincess() {
 		if g.con.scene != nil && (ich == "Q" || ich == "\x1b") {
 			return
 		}
-		if strings.Contains(castleKeys, ich) {
+		if len(ich) == 1 && strings.Contains(castleKeys, ich) {
 			break
 		}
 	}
-	castle = int64(strings.Index(castleKeys, ich) + 1)
-	g.sln(ich)
-	g.sln("")
-	g.lln("  `2You set your jaw resolutely and journey to `%" + castles[castle] + "`2.")
-	g.sln("")
-	g.more()
-	g.sclrscr()
-	g.lrdfile("TOWER")
-	_ = g.getkey()
-	g.sclrscr()
-	g.sln("")
-	g.sln("")
-	g.lln("                         `%THE RESCUE")
-	g.lln("`2-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	castle := strings.Index(castleKeys, ich) + 1
+	place := illustratedLocation{towerExteriorArt[castle-1], towerApproach, strings.ToUpper(castles[castle])}
+	chamber := func(art string) {
+		if illustrated {
+			g.showLocation(illustratedLocation{art, towerChamber, place.title})
+		}
+	}
+	page := func() {
+		g.more()
+		if illustrated {
+			g.sclrscr()
+			g.sln("")
+		}
+	}
+	if illustrated {
+		defer g.location(place)()
+		defer g.sclrscr()
+		g.sclrscr()
+		g.sln("")
+		g.lln("  `2You reach `%" + castles[castle] + " `2and fight your way up the tower.")
+		g.sln("")
+		g.lln("  `2At the top, you hear a sound behind the door. You throw it open.")
+		g.sln("")
+	} else {
+		g.sln(ich)
+		g.sln("")
+		g.lln("  `2You set your jaw resolutely and journey to `%" + castles[castle] + "`2.")
+		g.sln("")
+		g.more()
+		g.sclrscr()
+		g.lrdfile("TOWER")
+		_ = g.getkey()
+		g.sclrscr()
+		g.sln("")
+		g.sln("")
+		g.lln("                         `%THE RESCUE")
+		g.lln("`2-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	}
 	g.player.DoneTower = true
-	g.lln("  `%THE DOOR SWINGS WIDE OPEN!")
-	g.sln("")
-	g.more()
-	if castle == g.whichCastle {
+	if !illustrated {
+		g.lln("  `%THE DOOR SWINGS WIDE OPEN!")
+		g.sln("")
+	}
+	page()
+	if int64(castle) == g.whichCastle {
+		chamber(pick(g.player.Sex == "M", "tower-princess", "tower-prince"))
 		g.whichCastle = g.random(5) + 1
 		g.lln("  `0\"You've come for me!\" `2shouts an overjoyed (and darn good looking)")
 		g.lln("  " + lad + ".")
@@ -219,7 +265,7 @@ func (g *Game) forestRescueThePrincess() {
 				g.lln("  `%\"Oh but you can.  Is that your bed?\" `2you interrupt.")
 			}
 			g.lln("")
-			g.more()
+			page()
 			g.lln("  `2" + prettyInt(g.player.Cha) + " minute" + pick(g.player.Cha > 1, "s", "") + " later, you feel quite repaid.")
 		}
 		g.sln("")
@@ -229,7 +275,7 @@ func (g *Game) forestRescueThePrincess() {
 			g.player.Exp = 2000000000
 		}
 		g.sln("")
-		g.more()
+		page()
 		if g.player.Sex == "M" {
 			if !g.Settings.CleanMode {
 				g.lln("  `%\"Well, that was fun, gotta go,\" `2you mutter as you throw your tunic")
@@ -239,7 +285,7 @@ func (g *Game) forestRescueThePrincess() {
 				g.lln("  A sweet voice from the bed stops you as you hit the stairs. `0\"Wait!")
 				g.sln("  I have something else for you too.\"")
 				g.lln("")
-				g.more()
+				page()
 			}
 			g.lln("  `2Your blank face turns to joy as she hands you a pouch.")
 		} else {
@@ -262,6 +308,7 @@ func (g *Game) forestRescueThePrincess() {
 	} else {
 		switch g.random(2) {
 		case 0:
+			chamber("tower-chest")
 			g.lln("  `2The room is empty, save a giant chest in the middle.")
 			// DIFF: This didn't decrease your HP if it was less than 4...
 			g.player.HP = g.player.HP / 4
@@ -275,12 +322,12 @@ func (g *Game) forestRescueThePrincess() {
 			g.sln("")
 			g.lln("  `0\"Help me!  I'm in here!  I wrote the note!\"`2 the voice pleads.")
 			g.sln("")
-			g.more()
+			page()
 			g.lln("  `%\"Um, how did you write the note from in there?\" `2you wonder out loud.")
 			g.sln("")
 			g.lln("  `0\"Nevermind that!  Just help me!\"")
 			g.sln("")
-			g.more()
+			page()
 			g.lln("  `%\"Fine.\" `2you open the chest.  Surprisingly, there is not a fair")
 			if g.player.Sex == "M" {
 				g.sln("  maiden inside.  Instead, you find a..")
@@ -288,7 +335,8 @@ func (g *Game) forestRescueThePrincess() {
 				g.sln("  prince inside.  Instead, you find a..")
 			}
 			g.sln("")
-			g.more()
+			page()
+			chamber(pick(g.player.Sex == "M", "tower-holl-woman", "tower-holl"))
 			if g.player.Sex == "M" {
 				g.lln("  `%\"`bMY GOD A HOLL!  `%A HALF HUMAN HALF TROLL WOMAN!  NOOO!\" `2you ")
 			} else {
@@ -296,10 +344,16 @@ func (g *Game) forestRescueThePrincess() {
 			}
 			g.sln("  scream. ")
 			g.sln("")
-			g.more()
-			g.lln("`c                         `%THE UGLY PART")
-			g.foreground(2)
-			g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+			page()
+			if illustrated {
+				g.lln("  `%The Holl attacks")
+				g.sln("")
+				g.foreground(2)
+			} else {
+				g.lln("`c                         `%THE UGLY PART")
+				g.foreground(2)
+				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+			}
 			if !g.Settings.CleanMode {
 				if g.player.Sex == "M" {
 					g.sln("  You are violated by this hairy beast.  Apparently she needs love")
@@ -322,6 +376,7 @@ func (g *Game) forestRescueThePrincess() {
 			g.more()
 			return
 		case 1:
+			chamber(pick(g.player.Sex == "M", "tower-chess-women", "tower-chess-men"))
 			g.foreground(10)
 			if g.player.Sex == "M" {
 				g.sln("  You see two beautiful women playing chess.")
@@ -333,7 +388,7 @@ func (g *Game) forestRescueThePrincess() {
 				g.lln("  `%\"Hello, boys.  Which one of you needs rescuing?\" `2you ask politely.")
 			}
 			g.sln("")
-			g.more()
+			page()
 			g.lln("  `0\"Neither!\" `2they chime.")
 			g.sln("")
 			if g.player.Sex == "M" {
@@ -343,14 +398,14 @@ func (g *Game) forestRescueThePrincess() {
 			}
 			g.sln("  in distress?!\"")
 			g.sln("")
-			g.more()
+			page()
 			g.lln("  `0At this moment, a messager burst through the broken doorway.")
 			g.sln("")
 			g.lln("  `5\"My friends, I bear terrible news - `%" + castles[castle] + "`5 has been")
 			g.lln("  attacked.  Your father the King is dead.\" `2the messenger is now audibly")
 			g.sln("  sobbing.")
 			g.sln("")
-			g.more()
+			page()
 			g.lln("  `%\"Ah.  Yes.  Well, this is all very tragic, but I uh, need to be going.\" `2you")
 			g.sln("  studder uncomfortably.")
 			g.sln("")

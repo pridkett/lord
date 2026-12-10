@@ -3,6 +3,8 @@ package game
 import (
 	"strconv"
 	"strings"
+
+	"github.com/pridkett/lord/internal/rip"
 )
 
 // yeOldBank is ye_old_bank(): Ye Olde Bank.
@@ -13,17 +15,37 @@ func (g *Game) yeOldBank() {
 	var to int64
 	p := g.player
 	classList := []string{"stranger", "warrior", "magician", "thief"}
+	illustrated := g.illustratedLayout()
+	choices := []rip.Action{
+		command("D", "Deposit gold"), command("W", "Withdraw gold"),
+		command("T", "Transfer gold"), command("R", "Return to town"),
+	}
+	if illustrated {
+		defer g.sclrscr()
+	} else if g.illustration != nil {
+		// Keep the original shortcuts alongside a custom BANK text section.
+		choices = []rip.Action{command("D", "Deposit"), command("W", "Withdraw"), command("R", "Return"), command("T", "Transfer")}
+	}
 
 	menu := func() {
 		g.sclrscr()
-		if g.rip {
+		switch {
+		case illustrated:
+			g.sln("")
+			g.lln("  `%At the counter")
+			g.sln("")
+			g.lln("  `2The clerk opens the ledger. `0\"How can I help you today?\"")
+		case g.rip:
 			g.lrdrip("BANK")
-		} else {
+		default:
 			g.lrdfile("BANK")
 		}
 	}
 
 	prompt := func() {
+		if illustrated {
+			return
+		}
 		g.sln("")
 		g.lw("  `2Gold In Hand: `0" + prettyInt(p.Gold))
 		if g.rip {
@@ -48,19 +70,28 @@ func (g *Game) yeOldBank() {
 	menu()
 	prompt()
 	for {
-		g.commandPrompt()
-		ch = strings.ToUpper(g.illustratedKey(command("D", "Deposit"), command("W", "Withdraw"), command("R", "Return"), command("T", "Transfer")))
-		if !g.rip {
+		if !illustrated {
+			g.commandPrompt()
+		}
+		ch = strings.ToUpper(g.illustratedKey(choices...))
+		if !g.rip && !illustrated {
 			g.sln(ch)
+		}
+		if illustrated && len(ch) == 1 && strings.Contains("DWT1234", ch) {
+			g.sclrscr()
 		}
 	sw:
 		switch ch {
 		case "W":
-			if g.rip {
+			switch {
+			case illustrated:
+				g.sln("")
+				g.lln("  `2How much gold would you like to withdraw? `0(1 for all)")
+			case g.rip:
 				g.sln("")
 				g.lln("  `2\"How much gold would you like to")
 				g.lln("  withdraw?\" `0(1 for ALL of it)")
-			} else {
+			default:
 				g.lln("`c  `%Ye Olde Bank`#")
 				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 				g.lln("  `2Gold In Hand: `0" + prettyInt(p.Gold) + "  `2Gold In Bank: `0" + prettyInt(p.Bank))
@@ -97,10 +128,14 @@ func (g *Game) yeOldBank() {
 				prompt()
 			}
 		case "D":
-			if g.rip {
+			switch {
+			case illustrated:
+				g.sln("")
+				g.lln("  `2How much gold would you like to deposit? `0(1 for all)")
+			case g.rip:
 				g.lln("  `2\"How much gold would you like to")
 				g.lln("  deposit?\" `0(1 for ALL of it)")
-			} else {
+			default:
 				g.lln("`c  `%Ye Olde Bank`#")
 				g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 				g.lln("  `2Gold In Hand: `0" + prettyInt(p.Gold) + "   `2Gold In Bank: `0" + prettyInt(p.Bank))
@@ -153,15 +188,19 @@ func (g *Game) yeOldBank() {
 				g.sln("")
 				break
 			}
-			if !g.rip {
-				g.lln("`c  `%Ye Olde Bank`#")
-				g.lln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-			}
-			g.lw("  `2Gold In Hand: `0" + prettyInt(p.Gold))
-			if g.rip {
+			if illustrated {
 				g.sln("")
+			} else {
+				if !g.rip {
+					g.lln("`c  `%Ye Olde Bank`#")
+					g.lln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+				}
+				g.lw("  `2Gold In Hand: `0" + prettyInt(p.Gold))
+				if g.rip {
+					g.sln("")
+				}
+				g.lln("  `2Gold In Bank: `0" + prettyInt(p.Bank))
 			}
-			g.lln("  `2Gold In Bank: `0" + prettyInt(p.Bank))
 			g.foreground(2)
 			if g.rip {
 				g.sln("  \"How much gold would you like to")
@@ -212,8 +251,12 @@ func (g *Game) yeOldBank() {
 			}
 		case "R", "Q", "\r":
 		case "?":
-			menu()
-			prompt()
+			if illustrated {
+				g.chooseSceneAction(choices)
+			} else {
+				menu()
+				prompt()
+			}
 		case "1":
 			g.sln("")
 			g.sln("")
@@ -281,7 +324,9 @@ func (g *Game) yeOldBank() {
 				amt = p.Level * 1000
 				g.sclrscr()
 				g.lln("  `%A random event!")
-				g.lln("`#-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+				if !illustrated {
+					g.lln("`#-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+				}
 				g.sln("")
 				g.lln("  `2While leaving the bank, a stranger approaches you..")
 				g.sln("")
