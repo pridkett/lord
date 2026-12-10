@@ -116,6 +116,93 @@ func TestForestPortraits(t *testing.T) {
 	}
 }
 
+func TestIllustratedTowerRescue(t *testing.T) {
+	for _, tc := range []struct {
+		destination int
+		sex         string
+		outcomeArt  string
+		wrong       bool
+		wrongRoll   int64
+	}{
+		{destination: 0, sex: "M", outcomeArt: "tower-princess"},
+		{destination: 1, sex: "F", outcomeArt: "tower-prince"},
+		{destination: 2, sex: "M", outcomeArt: "tower-holl-woman", wrong: true, wrongRoll: 0},
+		{destination: 3, sex: "F", outcomeArt: "tower-chess-men", wrong: true, wrongRoll: 1},
+		{destination: 4, sex: "M", outcomeArt: "tower-chess-women", wrong: true, wrongRoll: 1},
+		{destination: 0, sex: "F", outcomeArt: "tower-holl", wrong: true, wrongRoll: 0},
+	} {
+		i := tc.destination
+		castle := castles[i+1]
+		t.Run(castle+"/"+tc.outcomeArt, func(t *testing.T) {
+			g, frames := illustratedFlow(t, "\r\r\rs"+string("cfgpd"[i])+strings.Repeat("\r", 12))
+			g.showLocation(forestPath)
+			g.player.Sex = tc.sex
+			g.Settings.CleanMode = true
+			g.whichCastle = int64(i + 1)
+			if tc.wrong {
+				g.whichCastle = int64((i+1)%len(towerExteriorArt) + 1)
+				for seed := uint64(0); ; seed++ {
+					rng := rand.New(rand.NewPCG(seed, 0))
+					rng.Int64N(3) // The scroll's wording is chosen before the outcome.
+					if rng.Int64N(2) == tc.wrongRoll {
+						g.rng = rand.New(rand.NewPCG(seed, 0))
+						break
+					}
+				}
+			}
+			g.forestRescueThePrincess()
+
+			title := strings.ToUpper(castle)
+			approach := findIllustratedFrame(t, *frames, illustratedLocation{towerExteriorArt[i], towerApproach, title}, "\r")
+			expectIllustratedRow(t, approach.image, 0, 184, "  You reach "+castle+" and fight your way up the tower.")
+			findIllustratedFrame(t, *frames, illustratedLocation{tc.outcomeArt, towerChamber, title}, "\r")
+			if strings.HasPrefix(tc.outcomeArt, "tower-holl") {
+				findIllustratedFrame(t, *frames, illustratedLocation{"tower-chest", towerChamber, title}, "\r")
+				if g.player.HP != 5 {
+					t.Fatalf("the Holl left HP at %d, want 5", g.player.HP)
+				}
+			}
+			if !tc.wrong && (g.player.Gem != 6 || g.player.Exp != 20) {
+				t.Fatalf("rescue left gems=%d and experience=%d", g.player.Gem, g.player.Exp)
+			}
+			if !g.player.DoneTower || g.illustratedAt != forestPath {
+				t.Fatalf("rescue completed=%t, location=%s", g.player.DoneTower, g.illustratedAt.title)
+			}
+		})
+	}
+}
+
+func TestIllustratedBankBalancesAndActions(t *testing.T) {
+	// Click Deposit, withdraw by keyboard, cancel a transfer, and click Return.
+	g, frames := illustratedFlow(t, "\x1b[<0;10;24M100\rw40\rt0\r\x1b[<0;70;24M")
+	g.Settings.TransfersOn = true
+	g.player.LeftBank = true
+	g.yeOldBank()
+
+	const keys = "D,W,T,R"
+	menu := findIllustratedFrame(t, *frames, bankVault, keys)
+	expectIllustratedRow(t, menu.image, 0, 184, "  At the counter")
+	if got := menu.hud.Rows[0][0]; got != "Bank 0" {
+		t.Fatalf("opening balance = %q", got)
+	}
+	var sawDeposit, sawWithdrawal bool
+	for _, frame := range *frames {
+		if frame.place != bankVault || frame.keys != keys {
+			continue
+		}
+		switch frame.hud.Rows[0][0] {
+		case "Bank 100":
+			sawDeposit = sawDeposit || hasIllustratedRow(frame.image, 0, 224, "  Done! 100 deposited.")
+		case "Bank 60":
+			sawWithdrawal = sawWithdrawal || hasIllustratedRow(frame.image, 0, 224, "  Done! 40 withdrawn.")
+		}
+	}
+	if !sawDeposit || !sawWithdrawal || g.player.Bank != 60 || g.player.Gold != 19940 || g.illustratedAt != townSquare {
+		t.Fatalf("deposit receipt=%t, withdrawal receipt=%t, balances=%d/%d, location=%s",
+			sawDeposit, sawWithdrawal, g.player.Gold, g.player.Bank, g.illustratedAt.title)
+	}
+}
+
 func TestIllustratedWeaponsShop(t *testing.T) {
 	// Click the second item, confirm with the Yes button, and return to town.
 	g, frames := illustratedFlow(t, "l\rb\x1b[<0;10;13M\x1b[<0;10;24M\rr")
