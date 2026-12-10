@@ -2,7 +2,9 @@ package game
 
 import (
 	"fmt"
+	"github.com/pridkett/bbs-common/cells"
 	"strings"
+	"unicode/utf8"
 )
 
 // writeMail is write_mail(): the line editor for a message to player to,
@@ -52,19 +54,19 @@ func (g *Game) writeMail(to int64, quote bool) {
 			ch := g.getkey()
 			g.sw(ch)
 			if ch == "\x08" {
-				if len(l) > 0 {
-					l = l[:len(l)-1]
+				if _, size := utf8.DecodeLastRuneInString(l); size > 0 {
+					l = l[:len(l)-size]
 				}
 				g.sw(" \x08")
 			} else if ch != "\x1b" {
 				if ch != "\r" {
 					l += ch
 				}
-				if len(l) > 75 {
+				if cells.Width(l) > 75 {
 					if t := strings.LastIndex(l, " "); t != -1 {
 						wrap = l[t+1:]
 						l = l[:t]
-						n := min(len(wrap), 76)
+						n := min(cells.Width(wrap), 76)
 						g.sw(bs[:n])
 						g.sw(ws[:n])
 					}

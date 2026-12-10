@@ -2,6 +2,7 @@ package game
 
 import (
 	"strings"
+	"unicode/utf8"
 )
 
 // romance is romance(): ask for a romantic line (suggesting one at random)
@@ -21,7 +22,7 @@ func (g *Game) romance(prompt string, mopts, fopts []string, to int64, shorttxt,
 	g.sln("")
 	g.sln("")
 
-	if len(line) < 5 {
+	if utf8.RuneCountInString(line) < 5 {
 		g.sln(shorttxt)
 		return false
 	}

@@ -4,8 +4,12 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
+	"github.com/pridkett/bbs-common/cells"
 	"github.com/pridkett/doorgames-common/door"
+	"github.com/pridkett/doorgames-common/dosbin"
 	"github.com/pridkett/lord/internal/rip"
 )
 
@@ -25,7 +29,7 @@ func (g *Game) sw(str string) {
 	}
 	g.con.Print(str)
 	if str != "\r\n" {
-		g.curcolnum += len(str)
+		g.curcolnum += cells.Width(str)
 	}
 }
 
@@ -37,10 +41,10 @@ func (g *Game) sln(str string) {
 }
 
 // sceneLine lays out narrative lines before emitting their color changes.
-// Each printable CP437 byte occupies one cell.
+// Text is measured in display cells.
 func (g *Game) sceneLine(str string, formatted bool) {
 	write := g.sw
-	width := func(s string) int { return len(s) }
+	width := cells.Width
 	if formatted {
 		write = func(s string) { g.lw(s) }
 		width = dispLen
@@ -225,6 +229,9 @@ func (g *Game) lw(str string, extArg ...bool) {
 					return
 				}
 			}
+			// An unknown code consumes a whole character.
+			_, size := utf8.DecodeRuneInString(str[i:])
+			i += size - 1
 		}
 	}
 	g.sw(snip)
@@ -477,6 +484,12 @@ func (g *Game) getkey(promptChoices ...rip.Action) string {
 				continue
 			}
 		}
+		if k.IsRune() && k.Rune() >= 0x80 {
+			if unicode.IsPrint(k.Rune()) {
+				return string(k.Rune())
+			}
+			return "."
+		}
 		ch := keyName(k)
 		if len(ch) != 1 {
 			continue
@@ -624,7 +637,11 @@ func (g *Game) showLordFile(fname string, quote, mail bool) {
 
 // showLordBuffer is show_lord_buffer(): showLordFile for text in memory.
 func (g *Game) showLordBuffer(buf string, quote, mail bool) {
-	g.showLordLines(strings.Split(strings.ReplaceAll(buf, "\r\n", "\n"), "\n"), quote, mail)
+	lines := strings.Split(strings.ReplaceAll(buf, "\r\n", "\n"), "\n")
+	for i, l := range lines {
+		lines[i] = dosbin.Text([]byte(l)) // remote mail and news may be CP437
+	}
+	g.showLordLines(lines, quote, mail)
 }
 
 func (g *Game) showLordLines(lines []string, quote, mail bool) {
@@ -695,33 +712,28 @@ func (g *Game) looks(sex string, charm int64) string {
 	return lines[charm-1]
 }
 
-// dispLen is the displayed length of a string with ` codes.
-func dispLen(str string) int {
-	n := 0
-	for i := 0; i < len(str); i++ {
-		if str[i] == '`' {
-			i++
-			if i < len(str) && str[i] == 'r' {
-				i++
-			}
-		} else {
-			n++
-		}
-	}
-	return n
-}
+// dispLen is the displayed width, in cells, of a string with ` codes.
+func dispLen(str string) int { return cells.Width(dispStr(str)) }
 
 // dispStr removes ` codes.
 func dispStr(str string) string {
 	var b strings.Builder
-	for i := 0; i < len(str); i++ {
-		if str[i] == '`' {
-			i++
-			if i < len(str) && str[i] == 'r' {
-				i++
-			}
-		} else {
-			b.WriteByte(str[i])
+	const (
+		text    = iota
+		code    // after `
+		bgColor // after `r
+	)
+	state := text
+	for _, r := range str {
+		switch {
+		case state == code && r == 'r':
+			state = bgColor
+		case state != text:
+			state = text
+		case r == '`':
+			state = code
+		default:
+			b.WriteRune(r)
 		}
 	}
 	return b.String()
@@ -736,15 +748,11 @@ func center(str string) string {
 
 // spacePad pads str to len displayed columns (on the left with left).
 func spacePad(str string, length int, left ...bool) string {
-	l := len(left) > 0 && left[0]
-	for dispLen(str) < length {
-		if l {
-			str = " " + str
-		} else {
-			str += " "
-		}
+	pad := strings.Repeat(" ", max(0, length-dispLen(str)))
+	if len(left) > 0 && left[0] {
+		return pad + str
 	}
-	return str
+	return str + pad
 }
 
 // cleanStr removes every ` code except colours.
@@ -761,8 +769,9 @@ func cleanStr(str string) string {
 		}
 		if strings.IndexByte("0123456789!@#$%", next) >= 0 && next != 0 {
 			b.WriteByte(str[i])
-		} else {
-			i++
+		} else if i+1 < len(str) {
+			_, size := utf8.DecodeRuneInString(str[i+1:])
+			i += size
 		}
 	}
 	return b.String()

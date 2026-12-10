@@ -5,8 +5,11 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/charmbracelet/x/ansi"
+	"github.com/pridkett/bbs-common/cells"
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/lord/internal/rip"
 )
@@ -61,7 +64,7 @@ func (c *Console) syncAttr() {
 	c.sent = a
 }
 
-// Print writes text (CP437 bytes) in the current attribute.
+// Print writes UTF-8 text in the current attribute.
 func (c *Console) Print(s string) {
 	if s == "" {
 		return
@@ -165,8 +168,8 @@ func keyName(k door.Key) string {
 	case door.KeyUnknown:
 		return "KEY_UNKNOWN"
 	}
-	if k.IsByte() {
-		return string([]byte{byte(k)})
+	if k.IsRune() {
+		return string(k.Rune())
 	}
 	return "KEY_UNKNOWN"
 }
@@ -254,8 +257,10 @@ func (c *Console) GetStr(o GetStrOpts) string {
 		attr = o.Attr
 	}
 	selAttr := attr&0x88 | (attr&0x07)<<4 | (attr>>4)&0x07
-	str := o.Edit
-	sel := o.Select && str != ""
+	str := []rune(o.Edit)
+	sel := o.Select && len(str) > 0
+	// width is the display width of runes; the cursor moves in cells.
+	width := func(rs []rune) int { return cells.Width(string(rs)) }
 	c.Attr = attr
 	if o.InputBox {
 		c.Print(strings.Repeat(" ", o.Len))
@@ -264,24 +269,25 @@ func (c *Console) GetStr(o GetStrOpts) string {
 	if sel {
 		c.Attr = selAttr
 	}
-	c.Print(str)
+	c.Print(string(str))
 	c.Attr = attr
 	pos := len(str)
 	selectKeep := func() {
 		if sel {
 			sel = false
-			c.MoveX(-pos)
-			c.Print(str)
+			c.MoveX(-width(str[:pos]))
+			c.Print(string(str))
 			pos = len(str)
 		}
 	}
 	selectErase := func() {
 		if sel {
 			sel = false
-			c.MoveX(-pos)
-			c.Print(strings.Repeat(" ", len(str)))
-			c.MoveX(-len(str))
-			str = ""
+			c.MoveX(-width(str[:pos]))
+			w := width(str)
+			c.Print(strings.Repeat(" ", w))
+			c.MoveX(-w)
+			str = nil
 			pos = 0
 		}
 	}
@@ -292,12 +298,12 @@ func (c *Console) GetStr(o GetStrOpts) string {
 		}
 		if !c.WaitKey(wait) {
 			if o.Timeout > 0 {
-				return str
+				return string(str)
 			}
 			continue
 		}
 		key := c.GetKey()
-		if o.Hotkeys != "" && str == "" && len(key) == 1 && strings.Contains(o.Hotkeys, key) {
+		if o.Hotkeys != "" && len(str) == 0 && len(key) == 1 && strings.Contains(o.Hotkeys, key) {
 			if key[0] >= 32 {
 				c.Print(key)
 			}
@@ -309,63 +315,67 @@ func (c *Console) GetStr(o GetStrOpts) string {
 		switch key {
 		case "KEY_HOME":
 			selectKeep()
-			c.MoveX(-pos)
+			c.MoveX(-width(str[:pos]))
 			pos = 0
 		case "KEY_END":
 			selectKeep()
-			c.MoveX(len(str) - pos)
+			c.MoveX(width(str[pos:]))
 			pos = len(str)
 		case "KEY_LEFT":
 			selectKeep()
 			if pos > 0 {
 				pos--
-				c.MoveX(-1)
+				c.MoveX(-width(str[pos : pos+1]))
 			}
 		case "KEY_RIGHT":
 			selectKeep()
 			if pos < len(str) {
+				c.MoveX(width(str[pos : pos+1]))
 				pos++
-				c.MoveX(1)
 			}
 		case "\x7f", "\b":
 			selectErase()
 			if pos == 0 {
 				break
 			}
-			str = str[:pos-1] + str[pos:]
+			gone := width(str[pos-1 : pos])
+			str = append(str[:pos-1:pos-1], str[pos:]...)
 			pos--
-			c.MoveX(-1)
-			c.Print(str[pos:] + " ")
-			c.MoveX(-1 - (len(str) - pos))
+			c.MoveX(-gone)
+			c.Print(string(str[pos:]) + strings.Repeat(" ", gone))
+			c.MoveX(-gone - width(str[pos:]))
 		case "KEY_DEL":
 			selectErase()
 			if pos >= len(str) {
 				break
 			}
-			str = str[:pos] + str[pos+1:]
-			c.Print(str[pos:] + " ")
-			c.MoveX(-1 - (len(str) - pos))
+			gone := width(str[pos : pos+1])
+			str = append(str[:pos:pos], str[pos+1:]...)
+			c.Print(string(str[pos:]) + strings.Repeat(" ", gone))
+			c.MoveX(-gone - width(str[pos:]))
 		case "\r":
 			if !o.NoCRLF {
 				c.Print("\r\n")
 			}
-			return str
+			return string(str)
 		case "":
 		default:
-			if len(key) > 1 || key[0] < 32 || key[0] > 127 {
+			r, size := utf8.DecodeRuneInString(key)
+			if size != len(key) || !unicode.IsPrint(r) {
 				break
 			}
-			if o.Integer && (key[0] < '0' || key[0] > '9') {
+			if o.Integer && (r < '0' || r > '9') {
 				break
 			}
 			selectErase()
-			if len(str) >= o.Len {
+			// Len bounds both the characters and the cells they take.
+			if len(str) >= o.Len || width(str)+cells.RuneWidth(r) > o.Len {
 				break
 			}
-			str = str[:pos] + key + str[pos:]
-			c.Print(str[pos:])
+			str = append(str[:pos:pos], append([]rune{r}, str[pos:]...)...)
+			c.Print(string(str[pos:]))
 			pos++
-			c.MoveX(-(len(str) - pos))
+			c.MoveX(-width(str[pos:]))
 		}
 	}
 }

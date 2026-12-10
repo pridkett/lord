@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"github.com/pridkett/bbs-common/cells"
 	"strconv"
 	"strings"
 
@@ -241,7 +242,7 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 		}
 		row := catalogTop + (n-first)*stride
 		// Keep prices aligned and legible even when names must be clipped.
-		line(row, attr, fmt.Sprintf("%s%2d %-*s ", cursor, n, nameWidth, name[:min(nameWidth, len(name))]))
+		line(row, attr, fmt.Sprintf("%s%2d %s ", cursor, n, cells.Fit(name, nameWidth)))
 		c.viewportText(catalogLeft+width-12, row, 12, priceAttr, fmt.Sprintf("%12s", price))
 	}
 	w := shop.stock(g, int64(selected))

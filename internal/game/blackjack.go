@@ -9,7 +9,7 @@ import (
 type bjCard struct{ suit, val int }
 
 var (
-	bjSuits  = []string{"\x06", "\x03", "\x05", "\x04"}
+	bjSuits  = []string{"♠", "♥", "♣", "♦"}
 	bjScol   = []string{"`r2", "`r2`4", "`r2", "`r2`4"}
 	bjFaces  = []string{"A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"}
 	bjValues = []int{11, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10}
@@ -82,7 +82,7 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 	var tmp int64
 	var ch string
 	mc := g.morechk
-	shuffleStrs := []string{"/\\", "==", "\xcd\xcd"}
+	shuffleStrs := []string{"/\\", "==", "══"}
 	gotoxy := g.con.GotoXY
 
 	handTotal := func(hand []bjCard, mn bool) int {
@@ -253,26 +253,26 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 			g.background(2)
 			g.foreground(0)
 			gotoxy(x-1, y)
-			g.sw("\xd5\xcd\xcd\xcd\xcd\xcd\xb8")
+			g.sw("╒═════╕")
 			gotoxy(x-1, y+1)
 			if first {
-				g.sw("\xb3\xb1\xb1\xb1\xb1\xb1")
+				g.sw("│▒▒▒▒▒")
 				g.foreground(0)
 				gotoxy(x+5, y+1)
-				g.sw("\xb3")
+				g.sw("│")
 			} else {
-				g.lw("\xb3" + cpic)
+				g.lw("│" + cpic)
 				g.foreground(0)
 				gotoxy(x+5, y+1)
-				g.sw("\xb3")
+				g.sw("│")
 			}
 			if full {
 				gotoxy(x-1, y+2)
-				g.sw("\xb3     \xb3")
+				g.sw("│     │")
 				gotoxy(x-1, y+3)
-				g.sw("\xb3     \xb3")
+				g.sw("│     │")
 				gotoxy(x-1, y+4)
-				g.sw("\xc0\xc4\xc4\xc4\xc4\xc4\xd9")
+				g.sw("└─────┘")
 			}
 		}
 		if show {
@@ -333,18 +333,18 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 					g.sw("       ")
 					g.foreground(0)
 					gotoxy(56, 12)
-					g.sw("\xd5\xcd\xcd\xcd\xcd\xcd\xb8")
+					g.sw("╒═════╕")
 					gotoxy(56, 13)
-					g.lw("\xb3" + getCpic(playerHands[1][0]))
+					g.lw("│" + getCpic(playerHands[1][0]))
 					g.foreground(0)
 					gotoxy(62, 14)
-					g.sw("\xb3")
+					g.sw("│")
 					gotoxy(56, 14)
-					g.sw("\xb3     \xb3")
+					g.sw("│     │")
 					gotoxy(56, 15)
-					g.sw("\xb3     \xb3")
+					g.sw("│     │")
 					gotoxy(56, 16)
-					g.sw("\xc0\xc4\xc4\xc4\xc4\xc4\xd9")
+					g.sw("└─────┘")
 					gotoxy(0, 22)
 					g.lw("`r0`2Hand1:       Hand2:  ")
 					deal(2, 1, true, false)
@@ -469,23 +469,23 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 		g.lw("`r2")
 		g.foreground(0)
 		gotoxy(24, 1)
-		g.sw("\xd5\xcd\xcd\xcd\xcd\xcd\xb8")
+		g.sw("╒═════╕")
 		gotoxy(24, 2)
-		g.sw("\xb3\xb1\xb1\xb1\xb1 \xb3")
+		g.sw("│▒▒▒▒ │")
 		g.mswait(500)
 		gotoxy(24, 2)
-		g.sw("\xb3\xb1\xb1\xb1  \xb3")
+		g.sw("│▒▒▒  │")
 		g.mswait(500)
 		gotoxy(24, 2)
-		g.sw("\xb3\xb1\xb1   \xb3")
+		g.sw("│▒▒   │")
 		g.mswait(500)
 		gotoxy(24, 2)
-		g.sw("\xb3     ")
+		g.sw("│     ")
 		gotoxy(24, 2)
-		g.lw("\xb3" + getCpic(dealerHands[0][1]))
+		g.lw("│" + getCpic(dealerHands[0][1]))
 		g.foreground(0)
 		gotoxy(30, 2)
-		g.sw("\xb3")
+		g.sw("│")
 		showTotal(false, strconv.Itoa(handTotal(dealerHands[0], false)), 0)
 		for {
 			dtotal = handTotal(dealerHands[0], false)

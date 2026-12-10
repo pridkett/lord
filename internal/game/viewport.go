@@ -1,6 +1,9 @@
 package game
 
-import "github.com/charmbracelet/x/ansi"
+import (
+	"github.com/charmbracelet/x/ansi"
+	"github.com/pridkett/bbs-common/cells"
+)
 
 // openViewport gives a fixed-screen reader or picker exclusive use of input.
 func (g *Game) openViewport(textOnly bool) func() {
@@ -70,8 +73,7 @@ func (c *Console) viewportText(col, row, width, attr int, text string) {
 	}
 	c.GotoXY(col, row)
 	c.Attr = attr
-	// Fixed-screen labels use CP437. One byte occupies one cell.
-	c.Print(text[:min(len(text), width)])
+	c.Print(cells.Truncate(text, width, ""))
 }
 
 func (c *Console) documentHyperlink(text, target string) {

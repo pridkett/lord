@@ -284,11 +284,11 @@ func (g *Game) runIGM(ctx context.Context, cancel context.CancelFunc, cmd *exec.
 				<-done
 				return err
 			}
-			if ok && key.IsByte() {
+			if ok && key.IsRune() {
 				if f, ok := input.(*os.File); ok {
 					_ = f.SetWriteDeadline(time.Now().Add(25 * time.Millisecond))
 				}
-				_, _ = input.Write([]byte{byte(key)})
+				_, _ = io.WriteString(input, string(key.Rune()))
 			}
 		}
 	}

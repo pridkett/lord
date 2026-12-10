@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"github.com/pridkett/bbs-common/cells"
 	"net/url"
 	"strconv"
 	"strings"
@@ -12,7 +13,6 @@ import (
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
 	"github.com/yuin/goldmark/util"
-	"golang.org/x/text/encoding/charmap"
 )
 
 const documentReferenceAttr = 11
@@ -174,11 +174,7 @@ func documentText(s string) string {
 		if r < ' ' || r == 127 {
 			continue
 		}
-		if b, ok := charmap.CodePage437.EncodeRune(r); ok {
-			text.WriteByte(b)
-		} else {
-			text.WriteByte('?')
-		}
+		text.WriteRune(r)
 	}
 	return text.String()
 }
@@ -187,7 +183,7 @@ const documentLinkLabelAttr = 13
 
 func (doc readingDocument) linkAt(line screen.DocumentLine, col int) string {
 	for i, span := range line {
-		col -= len(span.Text)
+		col -= cells.Width(span.Text)
 		if col < 0 {
 			return doc.spanLink(line, i)
 		}

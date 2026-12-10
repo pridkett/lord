@@ -18,6 +18,7 @@ import (
 	"sync"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/pridkett/doorgames-common/door"
 )
@@ -44,7 +45,7 @@ func TestTwoBoardsOnSharedRealm(t *testing.T) {
 	a := openGame(dirA, "east", "First BBS alias", nil)
 	a.openRemoteRealm()
 	t.Cleanup(a.onExit)
-	if got := a.registerWarrior("Rav\x82n", "F", 2); got != registrationCreated {
+	if got := a.registerWarrior("Ravén", "F", 2); got != registrationCreated {
 		t.Fatalf("East registration = %v", got)
 	}
 	a.player.Gold = 1250
@@ -59,7 +60,7 @@ func TestTwoBoardsOnSharedRealm(t *testing.T) {
 	}
 	t.Cleanup(b.onExit)
 	players := b.allPlayers()
-	if len(players) != 2 || players[0].Name != "Rav\x82n" || players[0].Gold != 1250 ||
+	if len(players) != 2 || players[0].Name != "Ravén" || players[0].Gold != 1250 ||
 		!players[0].OnNow || players[0].remoteOwned || !players[1].remoteOwned {
 		t.Fatalf("unexpected shared players: %+v", players)
 	}
@@ -266,7 +267,7 @@ func (r *realmFixture) handle(t *testing.T, req []string, data []byte, board *st
 		p := r.players[rec]
 		p.fields["Yours"] = p.owner == *board
 		body, _ := json.Marshal(p.fields)
-		result = frame("PlayerRecord", strings.ReplaceAll(string(body), "é", "\x82"))
+		result = frame("PlayerRecord", string(body))
 	case "SetPlayer":
 		if *board != r.players[rec].owner || r.players[rec].fields["on_now"] == true {
 			return ""
@@ -277,8 +278,10 @@ func (r *realmFixture) handle(t *testing.T, req []string, data []byte, board *st
 			return ""
 		}
 		var patch map[string]any
-		// Fixture strings contain one extended CP437 byte.
-		if err := json.Unmarshal(bytes.ReplaceAll(data, []byte{0x82}, []byte("é")), &patch); err != nil || len(patch) != 59 {
+		if !utf8.Valid(data) {
+			t.Errorf("remote record is not UTF-8: %q", data)
+		}
+		if err := json.Unmarshal(data, &patch); err != nil || len(patch) != 59 {
 			t.Errorf("invalid full remote record (%d fields): %v", len(patch), err)
 			return ""
 		}
@@ -313,4 +316,15 @@ func (r *realmFixture) handle(t *testing.T, req []string, data []byte, board *st
 		return ""
 	}
 	return result
+}
+
+// The original server and boards from before UTF-8 send strings as raw
+// CP437 bytes; UTF-8 peers send UTF-8. Each field is decoded on its own.
+func TestRemoteRecordDecodesLegacyCP437Strings(t *testing.T) {
+	var r remoteRealm
+	p := &Player{Record: -1}
+	r.decodePlayer([]byte("{\"Record\":3,\"Yours\":false,\"name\":\"Rav\x82n\",\"weapon\":\"Épée\"}"), p)
+	if p.Record != 3 || p.Name != "Ravén" || p.Weapon != "Épée" {
+		t.Fatalf("decoded %d %q %q, want 3 \"Ravén\" \"Épée\"", p.Record, p.Name, p.Weapon)
+	}
 }

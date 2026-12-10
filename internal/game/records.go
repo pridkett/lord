@@ -1,6 +1,7 @@
 package game
 
 import (
+	"bytes"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	"github.com/pridkett/doorgames-common/dosbin"
 )
 
 // RecordFile is recordfile.js: fixed-length binary records described by a
@@ -192,8 +195,9 @@ func decodeRecord(fields []recField, buf []byte, v reflect.Value) {
 		case "Boolean":
 			fv.SetBool(b[0] > 0)
 		default: // String:n
-			s := strings.ReplaceAll(string(b), "\x00", "")
-			fv.SetString(s)
+			// Text is UTF-8; fields written before the move to UTF-8
+			// hold CP437 and are decoded.
+			fv.SetString(dosbin.Text(bytes.ReplaceAll(b, []byte{0}, nil)))
 		}
 	}
 }
@@ -227,7 +231,7 @@ func encodeRecord(fields []recField, n int, v reflect.Value) []byte {
 				b[0] = 255
 			}
 		default:
-			copy(b, fv.String())
+			copy(b, dosbin.FitText(fv.String(), f.size))
 		}
 	}
 	return buf

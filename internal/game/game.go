@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/pridkett/doorgames-common/door"
+	"github.com/pridkett/doorgames-common/dosbin"
 	"github.com/pridkett/lord/internal/assets"
 	"github.com/pridkett/lord/internal/rip"
 )
@@ -298,12 +299,15 @@ func (g *Game) assetExists(fname string) bool {
 	return err == nil
 }
 
+// splitLines splits a text file into UTF-8 lines. The game writes UTF-8;
+// files from the original distribution and older worlds hold CP437, decoded
+// line by line.
 func splitLines(b []byte) []string {
 	var out []string
 	sc := bufio.NewScanner(bytes.NewReader(b))
 	sc.Buffer(make([]byte, 64*1024), 1024*1024)
 	for sc.Scan() {
-		out = append(out, strings.TrimRight(sc.Text(), "\r"))
+		out = append(out, strings.TrimRight(dosbin.Text(sc.Bytes()), "\r"))
 	}
 	return out
 }

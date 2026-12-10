@@ -3,6 +3,7 @@ package game
 import (
 	"os"
 	"strings"
+	"unicode/utf8"
 )
 
 // talkWithBartender is talk_with_bartender(): the bartender of the Red
@@ -152,11 +153,11 @@ func (g *Game) talkWithBartender() {
 					g.foreground(4)
 					g.sln("  \"Try a shorter name ya stupid, ugly troll!\"")
 					g.sln("")
-				} else if len(nname) < 3 {
+				} else if utf8.RuneCountInString(nname) < 3 {
 					g.foreground(4)
 					g.sln("  Try a longer name, bonehead!")
 					g.sln("")
-				} else if len(tmp) < 3 {
+				} else if utf8.RuneCountInString(tmp) < 3 {
 					g.foreground(4)
 					g.sln("  You think yer pretty damn smart, don't ya.  Ha!")
 					g.sln("")
@@ -407,12 +408,12 @@ func (g *Game) converse(darkhorse bool) bool {
 		g.sln("                                                                         ^")
 		g.lw(" `0>`2")
 		l := g.cleanPlayerText(g.consoleGetstr(GetStrOpts{}))
-		if len(l) < 2 {
+		if utf8.RuneCountInString(l) < 2 {
 			g.sln("  You decide not to speak..You really don't have anything to say.")
 			g.sln("  (ENTRY NOT ENTERED)")
 			return true
 		}
-		if len(l) > 75 {
+		if utf8.RuneCountInString(l) > 75 {
 			g.sln("  You talk so long, that it bores the other warriors!")
 			g.sln("  (ENTRY NOT ENTERED)")
 			return true
