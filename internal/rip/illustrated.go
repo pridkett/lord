@@ -7,13 +7,14 @@ import (
 	"image/color"
 	"image/png"
 	"strings"
+	"unicode/utf8"
 )
 
 //go:embed illustrations/*.png
 var illustrations embed.FS
 
 // IllustratedHeight includes a location plate, a full-width writing surface
-// and a command rail. Text and input still use LORD's original CP437 cells.
+// and a command rail. Text is drawn with LORD's original CP437 font.
 const IllustratedHeight = 450
 
 const (
@@ -159,14 +160,14 @@ func (s *Illustration) Display(menu *ActionMenu, editing bool, hud IllustrationH
 	view.bar(image.Rect(23, 39, 282, 40), rule)
 	title := strings.Split(s.title, "|")
 	for i, line := range title {
-		for j := range len(line) {
-			view.glyph(image.Pt(23+16*j, 49+21*i), image.Pt(16, 17), line[j], vellum)
+		for j, ch := range glyphText(line) {
+			view.glyph(image.Pt(23+16*j, 49+21*i), image.Pt(16, 17), ch, vellum)
 		}
 	}
 	for i, pair := range hud.Rows {
 		y := 92 + 13*i
-		view.text(image.Pt(23, y), pair[0][:min(len(pair[0]), 19)], vellum, 1)
-		view.text(image.Pt(183, y), pair[1][:min(len(pair[1]), 15)], vellum, 1)
+		view.text(image.Pt(23, y), clip(pair[0], 19), vellum, 1)
+		view.text(image.Pt(183, y), clip(pair[1], 15), vellum, 1)
 	}
 	if hud.Health >= 0 {
 		view.bar(image.Rect(23, 149, 281, 155), scarlet)
@@ -230,17 +231,18 @@ func (s *Illustration) drawButton(view *Renderer, i int, action Action) {
 	x := drawShortcut(view, b.Min.Add(image.Pt(6, 5)), action.Keys, i)
 	label := action.Label
 	columns := (b.Max.X - 6 - x) / 8
-	if len(label) <= columns {
+	if utf8.RuneCountInString(label) <= columns {
 		view.text(image.Pt(x, b.Min.Y+7), label, ink, 1)
 		return
 	}
-	split := strings.LastIndexByte(label[:columns+1], ' ')
+	head := clip(label, columns+1)
+	split := strings.LastIndexByte(head, ' ')
 	if split <= 0 {
-		split = columns
+		split = len(clip(label, columns))
 	}
 	view.text(image.Pt(x, b.Min.Y+3), label[:split], ink, 1)
 	rest := strings.TrimSpace(label[split:])
-	view.text(image.Pt(x, b.Min.Y+12), rest[:min(len(rest), columns)], ink, 1)
+	view.text(image.Pt(x, b.Min.Y+12), clip(rest, columns), ink, 1)
 }
 
 func drawIllustratedMenu(view *Renderer, m *ActionMenu) {
@@ -254,7 +256,7 @@ func drawIllustratedMenu(view *Renderer, m *ActionMenu) {
 			view.bar(image.Rect(b.Min.X+5, y, b.Max.X-5, y+actionRowHeight), scarlet)
 		}
 		x := drawShortcut(view, image.Pt(b.Min.X+10, y+2), a.Keys, m.First+i)
-		view.text(image.Pt(x, y+4), a.Label[:min(len(a.Label), (b.Max.X-x-10)/8)], vellum, 1)
+		view.text(image.Pt(x, y+4), clip(a.Label, (b.Max.X-x-10)/8), vellum, 1)
 	}
 	view.text(image.Pt(b.Min.X+10, b.Max.Y-12), "Arrows  Move    Enter  Select    Esc  Back", dimGold, 1)
 }

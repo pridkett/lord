@@ -2,6 +2,7 @@ package game
 
 import (
 	"strings"
+	"unicode/utf8"
 
 	"github.com/pridkett/lord/internal/rip"
 )
@@ -792,14 +793,14 @@ func (g *Game) customSaying() string {
 		g.lw("  `0\"`2")
 		ret = g.consoleGetstr(GetStrOpts{})
 		ret = g.cleanPlayerText(ret)
-		if len(ret) > 50 {
+		if utf8.RuneCountInString(ret) > 50 {
 			g.sln("")
 			g.lln("  `2The press thinks you are boring and leaves!")
 			g.sln("")
 			g.moreNomail()
 			return ""
 		}
-		if len(ret) < 5 {
+		if utf8.RuneCountInString(ret) < 5 {
 			g.sln("")
 			g.lln("  `2That just isn't interesting enough.  Sorry man.")
 			g.sln("")

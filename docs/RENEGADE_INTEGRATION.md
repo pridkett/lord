@@ -13,7 +13,7 @@ What a Renegade agent needs to add `lord-native` next to `bre-native` and
 | Capacity | 1 | multi-user: `capacity` 8, all ids on the same world share `world` |
 | Normal exit codes | `[1]` / `[1,2]` | none needed: exits 0 after quit, death, time-up and hang-up; 1 only for real errors |
 | Identity | alias | `board_id:player_id` (alias changes keep the warrior) |
-| Encoding | cp437 | cp437 |
+| Encoding | cp437 | utf8 |
 
 ## Changes to make in Renegade
 
@@ -45,7 +45,7 @@ What a Renegade agent needs to add `lord-native` next to `bre-native` and
 ## Verification
 
 1. `lord --dir WORLD init` twice: the second run changes nothing.
-2. Browser caller: title screen with correct CP437 art, create a warrior,
+2. Browser caller: title screen with correct block art, create a warrior,
    fight in the forest, quit → back at the BBS menu with no error.
 3. Same account from `renegade local` → the same warrior.
 4. Two callers at once: both appear under (P)eople Online; one can attack
@@ -113,7 +113,7 @@ works with the chosen graphics mode.
 
 ### Replace words in player-entered text
 
-Place a CP437 `BADWORDS.DAT` in the realm's data directory. The
+Place a `BADWORDS.DAT` (UTF-8, or CP437 as shipped) in the realm's data directory. The
 [LORD 4.07 distribution][lord407] includes an example. The Go edition loads
 the file on login. Use one `word|replacement` per line, with semicolon
 comments. For example, `mist|fog` changes “MIST” to “fog” and leaves “misty”

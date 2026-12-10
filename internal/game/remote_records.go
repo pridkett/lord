@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/pridkett/doorgames-common/dosbin"
 	"golang.org/x/text/encoding/charmap"
 )
 
@@ -87,11 +88,7 @@ func (r *remoteRealm) decodePlayer(raw []byte, p *Player) {
 			r.fail("PlayerRecord", err)
 		}
 		if dest.Kind() == reflect.String {
-			decoded, err := charmap.ISO8859_1.NewEncoder().String(dest.String())
-			if err != nil {
-				r.fail("PlayerRecord", err)
-			}
-			dest.SetString(decoded)
+			dest.SetString(remoteText(dest.String()))
 		}
 		p.remoteBase[key] = dest.Interface()
 	}
@@ -128,8 +125,7 @@ func (r *remoteRealm) savePlayer(p *Player) {
 			src.Set(value.Field(field.index))
 		}
 		if src.Kind() == reflect.String {
-			raw := src.String()
-			fields[key], _ = charmap.ISO8859_1.NewDecoder().String(raw[:min(field.size, len(raw))])
+			fields[key] = dosbin.FitText(src.String(), field.size)
 		} else {
 			fields[key] = src.Interface()
 		}
@@ -138,11 +134,7 @@ func (r *remoteRealm) savePlayer(p *Player) {
 	if err != nil {
 		r.fail("PutPlayer", err)
 	}
-	wire, err := charmap.ISO8859_1.NewEncoder().Bytes(data)
-	if err != nil {
-		r.fail("PutPlayer", err)
-	}
-	r.putData(fmt.Sprintf("PutPlayer %d", p.Record), string(wire))
+	r.putData(fmt.Sprintf("PutPlayer %d", p.Record), string(data))
 	for _, field := range remotePlayerFields {
 		key := value.Type().Field(field.index).Tag.Get("wire")
 		value.Field(field.index).Set(stored.Field(field.index))
@@ -150,11 +142,25 @@ func (r *remoteRealm) savePlayer(p *Player) {
 	}
 }
 
+// decodeJSON reads a payload whose strings may be UTF-8 or, from the
+// original server and older boards, raw CP437 bytes. Each byte becomes one
+// code point here; remoteText turns a decoded string back into text.
 func (r *remoteRealm) decodeJSON(op string, raw []byte, dest any) {
 	data, _ := charmap.ISO8859_1.NewDecoder().Bytes(raw)
 	if err := json.Unmarshal(data, dest); err != nil {
 		r.fail(op, err)
 	}
+}
+
+// remoteText recovers a string decodeJSON produced: UTF-8 text, or legacy
+// CP437 decoded per field. A string with code points above U+00FF (sent as
+// \u escapes) is already text.
+func remoteText(s string) string {
+	b, err := charmap.ISO8859_1.NewEncoder().String(s)
+	if err != nil {
+		return s
+	}
+	return dosbin.Text([]byte(b))
 }
 
 type realmState struct {
@@ -168,11 +174,7 @@ type realmState struct {
 func (r *remoteRealm) getState() realmState {
 	state := realmState{MarriedToSeth: -1, MarriedToViolet: -1, LastBar: -1}
 	r.decodeJSON("GetState", r.data("GetState", "StateData"), &state)
-	var err error
-	state.LatestHero, err = charmap.ISO8859_1.NewEncoder().String(state.LatestHero)
-	if err != nil {
-		r.fail("GetState", err)
-	}
+	state.LatestHero = remoteText(state.LatestHero)
 	return state
 }
 

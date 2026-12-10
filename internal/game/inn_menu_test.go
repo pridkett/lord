@@ -14,11 +14,12 @@ func TestInnHotspotsMatchBundledCommands(t *testing.T) {
 			g.player = &Player{Name: "Caller", Sex: sex}
 			menu := g.innMenu()
 			for _, spot := range menu.Artwork.Hotspots {
-				row := menu.Artwork.Rows[spot.Bounds.Min.Y-1].String()
+				// The artwork's glyphs are one cell wide: columns are characters.
+				row := []rune(menu.Artwork.Rows[spot.Bounds.Min.Y-1].String())
 				start, end := spot.Bounds.Min.X-1, spot.Bounds.Max.X-1
 				shortcut := fmt.Sprintf("(%c)", spot.Key)
-				if end > len(row) || !strings.HasPrefix(row[start:end], shortcut) {
-					t.Errorf("%q does not cover its full label in row %q", shortcut, row)
+				if end > len(row) || !strings.HasPrefix(string(row[start:end]), shortcut) {
+					t.Errorf("%q does not cover its full label in row %q", shortcut, string(row))
 				}
 			}
 		})

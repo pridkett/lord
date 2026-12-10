@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // warriorsOnNow is warriors_on_now(): who is playing right now.  inhello
@@ -345,7 +346,7 @@ func (g *Game) chooseWarriorName() string {
 		if len(name) > 18 {
 			g.sln("  Try a shorter name!")
 			g.sln("")
-		} else if len(name) < 3 {
+		} else if utf8.RuneCountInString(name) < 3 {
 			g.sln("  Try a longer name!")
 			g.sln("")
 		} else if dispLen(name) < 3 {

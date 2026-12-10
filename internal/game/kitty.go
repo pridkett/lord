@@ -164,7 +164,7 @@ func (g *Game) chooseSceneAction(actions []rip.Action) {
 		case door.KeyEnter:
 			choose = true
 		default:
-			if k.IsByte() && k > ' ' {
+			if k.IsRune() && k > ' ' {
 				for i, a := range actions {
 					if len(a.Keys) > 0 && door.Key(a.Keys[0]).Upper() == k.Upper() {
 						menu.Selected = i

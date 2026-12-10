@@ -61,7 +61,7 @@ func (r *Renderer) Display(m *ActionMenu, editing bool) *image.Paletted {
 				label = "[" + strings.ToUpper(a.Keys[:1]) + "] " + label
 			}
 			maxChars := (b.Dx() - 20) / 8
-			view.text(image.Pt(b.Min.X+10, y+4), label[:min(len(label), maxChars)], ink, 1)
+			view.text(image.Pt(b.Min.X+10, y+4), clip(label, maxChars), ink, 1)
 		}
 		hint = "Arrows: move   Enter/Click: select   Esc: back"
 	}

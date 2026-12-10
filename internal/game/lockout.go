@@ -1,12 +1,10 @@
 package game
 
 import (
+	"bytes"
 	"errors"
 	"os"
 	"strings"
-	"unicode/utf8"
-
-	"golang.org/x/text/encoding/charmap"
 )
 
 // checkLockout uses the BBS caller's name, available before warrior lookup.
@@ -20,10 +18,8 @@ func (g *Game) checkLockout() {
 	if err != nil {
 		g.fatalf("Unable to read %s: %v", path, err)
 	}
-	if !utf8.Valid(data) {
-		data, _ = charmap.CodePage437.NewDecoder().Bytes(data)
-	}
-	data = []byte(strings.TrimPrefix(string(data), "\uFEFF"))
+	// splitLines decodes a CP437 list.
+	data = bytes.TrimPrefix(data, []byte("\uFEFF"))
 	caller := strings.TrimSpace(g.Ctx.Alias)
 	for _, line := range splitLines(data) {
 		name := strings.TrimSpace(line)

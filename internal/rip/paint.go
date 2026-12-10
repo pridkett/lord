@@ -5,6 +5,7 @@ import (
 	"math"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 func abs(i int) int {
@@ -184,8 +185,11 @@ func (r *Renderer) bezier(a args) {
 // available pixels so menu labels work without external DOS font files.
 func (r *Renderer) text(p image.Point, s string, ink byte, scale int) {
 	cell := image.Pt(8*scale, 8*scale)
-	for i := 0; i < len(s) && p.X < Width; i++ {
-		r.glyph(p, cell, s[i], ink)
+	for _, ch := range glyphText(s) {
+		if p.X >= Width {
+			break
+		}
+		r.glyph(p, cell, ch, ink)
 		p.X += cell.X
 	}
 }
@@ -237,8 +241,9 @@ func (r *Renderer) button(a args) {
 		return
 	}
 	label := fields[1]
-	scale := min(r.size, max(1, b.Dy()/8), max(1, b.Dx()/(len(label)*8)))
-	p := image.Pt((b.Min.X+b.Max.X-len(label)*8*scale)/2, (b.Min.Y+b.Max.Y-8*scale)/2)
+	chars := utf8.RuneCountInString(label)
+	scale := min(r.size, max(1, b.Dy()/8), max(1, b.Dx()/(chars*8)))
+	p := image.Pt((b.Min.X+b.Max.X-chars*8*scale)/2, (b.Min.Y+b.Max.Y-8*scale)/2)
 	surface := r.ColorIndexAt(p.X, p.Y)
 	ink := r.legible(byte(style.n(12)&15), surface)
 	if flags&32 != 0 && ink == byte(style.n(12)&15) {

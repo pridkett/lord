@@ -152,7 +152,7 @@ func (g *Game) illustratedRoomMenu(menu screen.Menu, cancel string) string {
 					return string(item.Key)
 				}
 			}
-			if key.IsByte() && strings.ContainsRune(menu.CancelKeys, rune(key.Upper())) {
+			if key.IsRune() && strings.ContainsRune(menu.CancelKeys, key.Upper().Rune()) {
 				return cancel
 			}
 		}

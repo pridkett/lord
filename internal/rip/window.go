@@ -5,6 +5,8 @@ import (
 	"image"
 	"image/color"
 	"math"
+
+	"github.com/pridkett/bbs-common/cp437"
 )
 
 // CP437 console glyphs from Linux v6.12, lib/fonts/font_8x8.c, GPL-2.0.
@@ -42,6 +44,31 @@ func (r *Renderer) legible(ink, surface byte) byte {
 		return 16
 	}
 	return 31
+}
+
+// glyphText maps UTF-8 text onto the CP437 font: one byte per character,
+// '?' for a character the font lacks.
+func glyphText(s string) []byte {
+	b := make([]byte, 0, len(s))
+	for _, r := range s {
+		ch, ok := cp437.Byte(r)
+		if !ok {
+			ch = '?'
+		}
+		b = append(b, ch)
+	}
+	return b
+}
+
+// clip cuts s to at most n characters.
+func clip(s string, n int) string {
+	for i := range s {
+		if n <= 0 {
+			return s[:i]
+		}
+		n--
+	}
+	return s
 }
 
 func (r *Renderer) glyph(p, size image.Point, ch, ink byte) {
@@ -138,8 +165,8 @@ func (r *Renderer) WriteText(s string, attr int) {
 		b.Min.Y = b.Max.Y - w.Cell.Y
 		r.bar(b, bg)
 	}
-	for i := 0; i < len(s); i++ {
-		switch ch := s[i]; ch {
+	for _, ch := range glyphText(s) {
+		switch ch {
 		case '\r':
 			w.Cursor.X = 0
 		case '\n':
