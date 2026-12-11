@@ -116,6 +116,13 @@ func (g *Game) illustratedStatus() rip.IllustrationHUD {
 	if atBank {
 		hud.Rows[0][0] = "Bank " + prettyInt(p.Bank)
 	}
+	// The shops ask for strength and defense, not forest fights.
+	switch g.illustratedAt {
+	case weaponsmith:
+		hud.Rows[3][0] = "Strength " + prettyInt(p.Str)
+	case armourer:
+		hud.Rows[3][0] = "Defense " + prettyInt(p.Def)
+	}
 	op := g.illustratedOpponent
 	if op != nil && g.illustratedAt != warriorFolio {
 		hud.Rows[0][0] = "Enemy HP " + prettyInt(max(0, op.HP))

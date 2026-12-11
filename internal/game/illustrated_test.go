@@ -520,3 +520,17 @@ func TestIllustratedVioletAnswerWaitsAndIsRecalled(t *testing.T) {
 		t.Fatalf("wink awarded %d experience", g.player.Exp)
 	}
 }
+
+func TestIllustratedWeaponQuoteShowsStrength(t *testing.T) {
+	// Inspect the Huge Axe, then keep the gold.
+	g, frames := illustratedFlow(t, "b\x1b[B\x1b[B\x1b[B\x1b[B\rn\rr")
+	g.player.Level, g.player.Gold = 2, 2802
+	g.Settings.ShopLimit = true
+	g.kingArthurs()
+
+	quote := findIllustratedFrame(t, *frames, weaponsmith, "Y,N")
+	expectIllustratedRow(t, quote.image, 0, 224, "  Your strength: 10  (22 short)")
+	if got := quote.hud.Rows[3][0]; got != "Strength 10" {
+		t.Fatalf("weaponsmith status shows %q", got)
+	}
+}
