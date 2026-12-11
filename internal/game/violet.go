@@ -36,7 +36,10 @@ func violetUpstairsPortrait(charm int64) illustratedLocation {
 	}
 }
 
-func (g *Game) violetReaction(receptive bool) {
+// violetReaction shows how Violet took the player's advance and remembers
+// it, so the inn can recall tonight's encounter after the moment has passed.
+func (g *Game) violetReaction(action string, receptive bool) {
+	g.violetRecap = action + pick(receptive, "+", "-")
 	if g.illustratedLayout() {
 		g.showLocation(pick(receptive, violetDelighted, violetDismissive))
 	}
@@ -57,4 +60,36 @@ func (g *Game) violetMenu(cue string) screen.Menu {
 			{Key: 'R', Label: "Return to the inn"},
 		},
 	}
+}
+
+// showVioletRecap reminds the player how tonight's encounter with Violet went.
+func (g *Game) showVioletRecap() {
+	if g.violetRecap == "" || g.player.Sex != "M" {
+		return
+	}
+	if recap := g.sceneEntry("VIOLET-RECAP", g.violetRecap); recap != "" {
+		g.sln("")
+		g.showScene("VIOLET-EARLIER", "{recap}", recap)
+	}
+}
+
+// violetMore holds Violet's answer on screen. In the illustrated layout only
+// Enter, Space, Esc or the Continue button move on: pressing the action's key
+// again while she considers it must not skip her reaction unseen.
+func (g *Game) violetMore() {
+	if !g.illustratedLayout() {
+		g.more()
+		return
+	}
+	oa := g.con.Attr
+	g.curlinenum = 1
+	g.player.Put()
+	g.checkMail()
+	for {
+		if k := g.illustratedKey(command("\r", "Continue")); k == "\r" || k == " " || k == "\x1b" {
+			break
+		}
+	}
+	g.dismissMore()
+	g.con.Attr = oa
 }

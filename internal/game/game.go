@@ -56,9 +56,11 @@ type Game struct {
 	remoteState realmState
 
 	wordReplacements map[string]string
-	customText       bool           // operator-supplied text menus use their original layout
-	txt              []string       // lordtxt.lrd
-	txtindex         map[string]int // @#NAME -> index of the line after it
+	customText       bool                // operator-supplied text menus use their original layout
+	txt              []string            // lordtxt.lrd
+	txtindex         map[string]int      // @#NAME -> index of the line after it
+	sceneTxt         map[string][]string // illustrated.lrd sections
+	violetRecap      string              // illustrated.lrd VIOLET-RECAP key of tonight's encounter
 
 	whichCastle  int64
 	curlinenum   int
