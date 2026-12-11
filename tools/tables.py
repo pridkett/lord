@@ -9,6 +9,8 @@ def block(start_pat):
 fieldmap = {'name':'Name','str':'Str','gold':'Gold','weapon':'Weapon','exp':'Exp','hp':'HP','death':'Death',
  'is_arena':'IsArena','swear':'Swear','needstr1':'NeedStr1','needstr2':'NeedStr2','hp_gained':'HPGained',
  'str_gained':'StrGained','def':'Def','need':'Need','price':'Price','num':'Num'}
+# Spelling fixes laid over the reference tables.
+corrections = {'Flirtatios Behavior': 'Flirtatious Behavior'}
 def jsstr(v):
     v = v.strip()
     q=v[0]; body=v[1:-1]
@@ -20,7 +22,9 @@ def objs(text):
         body=m.group(1); fields=[]
         for fm in re.finditer(r"([a-z_0-9]+)\s*:\s*('(?:[^'\\]|\\.)*'|[^,\n}]+)", body):
             k,v=fm.group(1),fm.group(2).strip()
-            if v.startswith("'"): v=jsstr(v)
+            if v.startswith("'"):
+                v=jsstr(v)
+                for bad, good in corrections.items(): v=v.replace(bad, good)
             fields.append('%s: %s'%(fieldmap[k],v))
         res.append(fields)
     return res

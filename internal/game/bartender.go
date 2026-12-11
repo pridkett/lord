@@ -4,7 +4,39 @@ import (
 	"os"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/pridkett/lord/internal/rip"
 )
+
+var bartenderPlace = illustratedLocation{"inn", "RED DRAGON INN / BAR", "THE BARTENDER"}
+
+// bartenderWelcome explains, in the illustrated layout, what the bartender
+// will do for the player and what each trade costs.
+func (g *Game) bartenderWelcome() {
+	p := g.player
+	g.sln("")
+	g.showScene("BARTENDER")
+	g.sln("")
+	g.showScene("BARTENDER-HELP",
+		"{sweetheart}", pick(p.Sex == "M", "Violet", "Seth  "),
+		"{pronoun}", pick(p.Sex == "M", "her", "him"),
+		"{gems}", prettyInt(p.Gem),
+		"{bribe}", prettyInt(p.Level*1600),
+		"{rename}", prettyInt(p.Level*500))
+	if p.Level == 12 {
+		g.showScene("BARTENDER-DRAGON")
+	}
+}
+
+func (g *Game) bartenderChoices() []rip.Action {
+	p := g.player
+	choices := []rip.Action{pick(p.Sex == "M", command("V", "Ask about Violet"), command("S", "Ask about Seth"))}
+	choices = append(choices, command("G", "Trade gems"), command("B", "Bribe"), command("C", "Change name"))
+	if p.Level == 12 {
+		choices = append(choices, command("D", "Ask about the dragon"))
+	}
+	return append(choices, command("?", "Help"), command("R", "Back to the inn"))
+}
 
 // talkWithBartender is talk_with_bartender(): the bartender of the Red
 // Dragon Inn (gems for elixirs, name changes, bribes).
@@ -70,22 +102,46 @@ func (g *Game) talkWithBartender() {
 		}
 	}
 
-	menu()
+	illustrated := g.illustratedLayout()
+	if illustrated {
+		// The BT screens are 80-column ANSI art; the illustrated layout
+		// introduces the bartender in prose and offers his trades as buttons.
+		defer g.location(bartenderPlace)()
+		g.sclrscr()
+		g.bartenderWelcome()
+	} else {
+		menu()
+	}
 
 	for !done {
-		g.foreground(5)
-		g.sln("")
-		g.sw("  \"Well?\"")
-		g.lln(" The bartender inquires.  (`0? for menu`2)")
-		g.commandPrompt()
-		ch := strings.ToUpper(g.getkey())
-		if ch == "\r" {
-			ch = "R"
+		var ch string
+		if illustrated {
+			ch = strings.ToUpper(g.illustratedKey(g.bartenderChoices()...))
+			if ch == "\r" || ch == "\x1b" {
+				ch = "R"
+			}
+			if ch != "R" && ch != "Q" {
+				g.sclrscr()
+			}
+		} else {
+			g.foreground(5)
+			g.sln("")
+			g.sw("  \"Well?\"")
+			g.lln(" The bartender inquires.  (`0? for menu`2)")
+			g.commandPrompt()
+			ch = strings.ToUpper(g.getkey())
+			if ch == "\r" {
+				ch = "R"
+			}
+			g.sln(ch)
 		}
-		g.sln(ch)
 		switch ch {
 		case "?":
-			menu()
+			if illustrated {
+				g.bartenderWelcome()
+			} else {
+				menu()
+			}
 		case "R", "Q":
 			done = true
 		case "V":
@@ -294,13 +350,18 @@ func (g *Game) talkWithBartenderGems(menu func()) {
 	} else {
 		g.sln("  The bartender retrieves a steaming tankard. ")
 	}
-	g.sln("")
-	g.lln("  `2(`0H`2)it Points")
-	g.lln("  `2(`%S`2)trength")
-	g.lln("  `2(`#V`2)itality")
-	g.commandPrompt()
-	ch = strings.ToUpper(g.getkey())
-	if !strings.Contains("HSV", ch) {
+	if g.illustratedLayout() {
+		ch = strings.ToUpper(g.illustratedKey(
+			command("H", "Hit points"), command("S", "Strength"), command("V", "Vitality")))
+	} else {
+		g.sln("")
+		g.lln("  `2(`0H`2)it Points")
+		g.lln("  `2(`%S`2)trength")
+		g.lln("  `2(`#V`2)itality")
+		g.commandPrompt()
+		ch = strings.ToUpper(g.getkey())
+	}
+	if ch == "" || !strings.Contains("HSV", ch) {
 		ch = "V"
 	}
 	g.sln(ch)

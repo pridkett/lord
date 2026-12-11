@@ -475,3 +475,62 @@ func TestIllustratedFieldTargetCanBeCanceled(t *testing.T) {
 		t.Fatalf("attack choice visible=%v, player fights=%d, rival dead=%v", sawAttackChoice, g.player.PvPFights, rival.Dead)
 	}
 }
+
+func TestIllustratedBartenderExplainsTrades(t *testing.T) {
+	g, frames := illustratedFlow(t, "v?r")
+	g.player.Sex, g.player.Level, g.player.Name = "M", 2, "Test Warrior"
+	g.talkWithBartender()
+
+	choices := "V,G,B,C,?,R"
+	welcome := findIllustratedFrame(t, *frames, bartenderPlace, choices)
+	expectIllustratedRow(t, welcome.image, 0, 184, "  Behind the bar")
+	var sawGossip, sawHelpAgain bool
+	for _, frame := range *frames {
+		if frame.place != bartenderPlace || frame.keys != choices {
+			continue
+		}
+		sawGossip = sawGossip || hasIllustratedRow(frame.image, 0, 184, "  \"Ya want to know about Violet do ya?")
+		sawHelpAgain = sawGossip && hasIllustratedRow(frame.image, 0, 184, "  Behind the bar")
+	}
+	if !sawGossip || !sawHelpAgain {
+		t.Fatalf("gossip shown=%t, ? re-explained=%t", sawGossip, sawHelpAgain)
+	}
+}
+
+func TestIllustratedVioletAnswerWaitsAndIsRecalled(t *testing.T) {
+	// The second W arrives while she considers the wink; it must not
+	// dismiss her answer. Flirting again recalls it.
+	g, frames := illustratedFlow(t, "fww\rf\rr")
+	g.player.Sex, g.player.Cha, g.player.Name = "M", 10, "Test Warrior"
+	g.redDragonInn()
+
+	answer := findIllustratedFrame(t, *frames, violetDelighted, "\r")
+	expectIllustratedRow(t, answer.image, 0, 194, "  She blushes and smiles!!")
+	var recalled illustratedFrame
+	for _, frame := range *frames {
+		if frame.place == violetDelighted && hasIllustratedRow(frame.image, 0, 194, "  You feel you had better not go too fast, maybe tomorrow.") {
+			recalled = frame
+		}
+	}
+	if recalled.image == nil {
+		t.Fatal("flirting again did not return to Violet's answer")
+	}
+	expectIllustratedRow(t, recalled.image, 0, 234, "  You winked, and Violet blushed and smiled back. You are making progress.")
+	if g.player.Exp != 5 {
+		t.Fatalf("wink awarded %d experience", g.player.Exp)
+	}
+}
+
+func TestIllustratedWeaponQuoteShowsStrength(t *testing.T) {
+	// Inspect the Huge Axe, then keep the gold.
+	g, frames := illustratedFlow(t, "b\x1b[B\x1b[B\x1b[B\x1b[B\rn\rr")
+	g.player.Level, g.player.Gold = 2, 2802
+	g.Settings.ShopLimit = true
+	g.kingArthurs()
+
+	quote := findIllustratedFrame(t, *frames, weaponsmith, "Y,N")
+	expectIllustratedRow(t, quote.image, 0, 224, "  Your strength: 10  (22 short)")
+	if got := quote.hud.Rows[3][0]; got != "Strength 10" {
+		t.Fatalf("weaponsmith status shows %q", got)
+	}
+}

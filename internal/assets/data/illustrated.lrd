@@ -1,0 +1,44 @@
+; Prose for LORD's illustrated interface.
+;
+; Each section starts with @#NAME. Text uses LORD's backtick colour codes,
+; and {field} names are filled in by the game. Lines starting with ; are
+; notes. A copy of this file in the world directory takes precedence.
+
+@#BARTENDER
+`%Behind the bar
+`2The bartender sets down the glass he was pretending to polish and looks
+`2you over. `5"I've heard yer name before, kid. What'll it be?"
+
+@#BARTENDER-HELP
+`0Ask about {sweetheart}`2  He knows what it takes to win {pronoun} over.
+`0Trade gems`2        Two gems buy a pint of magic elixir. You carry `0{gems}`2.
+`0Bribe`2             `0{bribe}`2 gold for his room keys. Ambush a warrior upstairs.
+`0Change name`2       `0{rename}`2 gold, and the town forgets your old name.
+
+@#BARTENDER-DRAGON
+`0Ask about the dragon`2  Rumours have drifted in from the forest.
+
+; Tonight's encounter with Violet, shown when you return to the inn and if
+; you try your luck again. Keys are the action, then + or - for how she took it.
+@#VIOLET-RECAP
+wink+ You winked, and Violet blushed and smiled back. You are making progress.
+wink- You winked, and Violet emptied a tankard of ale over your head.
+kiss+ You kissed Violet's hand. She pulled it away, laughing merrily.
+kiss- You kissed Violet's hand, and she slapped your face for it.
+peck+ You tried for a kiss, and Violet pulled you in and kissed you soundly.
+peck- You tried for a kiss, and Violet kicked you in the shin.
+sit+ You pulled Violet onto your lap. She laughed and hugged your neck.
+sit- You pulled Violet onto your lap. She punched you and over went your chair.
+grab+ You got bold with Violet, and she didn't object one bit.
+grab- You got bold with Violet, and she broke a tankard over your head.
+upstairs+ Violet went upstairs with you. The drunks are still mystified.
+upstairs- Violet turned down your invitation upstairs. Maybe another night.
+married- Violet called you a dirty old man. You are a married warrior.
+kick- Violet answered your invitation upstairs with a swift kick.
+propose+ Violet said yes! She is yours, and the whole town knows it.
+propose- You asked Violet to marry you. She said no, and the bar laughed.
+taken- You hurried to the chapel, only to see Violet leave on another's arm.
+
+@#VIOLET-EARLIER
+`#Violet`2, earlier tonight:
+`0{recap}

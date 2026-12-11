@@ -225,7 +225,8 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 	}
 	equippedNum, equipped := shop.equipped(g.player)
 	line(0, 14, strings.ToUpper(shop.title)+pick(buying, "  /  BUY", "  /  PRICE LIST"))
-	line(1, 7, "Purse: "+prettyInt(g.player.Gold)+" gold   Equipped: "+dispStr(equipped))
+	line(1, 7, "Purse: "+prettyInt(g.player.Gold)+" gold   "+capitalize(shop.requirement)+": "+
+		prettyInt(shop.ability(g.player))+"   Equipped: "+dispStr(equipped))
 	nameWidth := max(1, width-17)
 	line(3, 11, fmt.Sprintf("   %-*s %12s", nameWidth, strings.ToUpper(shop.item[:1])+shop.item[1:], "Gold"))
 	for n := first; n < end; n++ {
@@ -257,7 +258,7 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 	case equippedNum > 0:
 		status = "Sell your " + shop.item + " first"
 	case shop.ability(g.player) < shop.required(g, int64(selected)):
-		status = "More " + shop.requirement + " needed"
+		status = prettyInt(shop.required(g, int64(selected))-shop.ability(g.player)) + " " + shop.requirement + " short"
 	case w.Price > g.player.Gold:
 		status = prettyInt(w.Price-g.player.Gold) + " gold short"
 	}
@@ -285,12 +286,28 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 	c.Flush()
 }
 
+// readiness tells the player, before they pay, whether they can use item n.
+func (shop equipmentShop) readiness(g *Game, n int64) string {
+	have, need := shop.ability(g.player), shop.required(g, n)
+	verdict := "strong enough"
+	if shop.requirement != "strength" {
+		verdict = "enough"
+	}
+	if have < need {
+		verdict = prettyInt(need-have) + " short"
+	}
+	return fmt.Sprintf("Your %s: %s  (%s)", shop.requirement, prettyInt(have), verdict)
+}
+
+func capitalize(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
+
 func (g *Game) confirmEquipmentPurchase(shop equipmentShop, n int64) bool {
 	p, item := g.player, shop.stock(g, n)
 	quote := fmt.Sprintf("%s  /  %s gold", dispStr(item.Name), prettyInt(item.Price))
 	details := []string{
 		quote,
 		fmt.Sprintf("Bonus: %+d %s   Required: %s %s", item.Num, shop.bonus, prettyInt(shop.required(g, n)), shop.requirement),
+		shop.readiness(g, n),
 		"Purse: " + prettyInt(p.Gold) + " gold",
 	}
 	if g.lightbars() {
