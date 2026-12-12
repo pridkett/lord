@@ -60,6 +60,7 @@ func NewIllustration() *Illustration {
 	r.Palette[16] = color.RGBA{11, 24, 22, 255}
 	r.Palette[18] = manuscript[verdigris-vellum]
 	r.Palette[20] = color.RGBA{255, 135, 137, 255}
+	r.Palette[28] = color.RGBA{255, 121, 106, 255} // warnings: the deepest red that stays legible on the page
 	r.Window = TextWindow{Bounds: writingBounds, Cell: image.Pt(8, 10), Wrap: true}
 	r.Paletted = image.NewPaletted(image.Rect(0, 0, Width, IllustratedHeight), r.Palette)
 	return &Illustration{Text: r, ChoiceFocus: -1, Hover: -1}

@@ -23,6 +23,8 @@ type equipmentShop struct {
 	ability                         func(*Player) int64
 	stock                           func(*Game, int64) WeaponArmour
 	required                        func(*Game, int64) int64
+	// floor is the lowest ability selling the equipped item can leave.
+	floor int64
 }
 
 var weaponShop = equipmentShop{
@@ -30,6 +32,7 @@ var weaponShop = equipmentShop{
 	equipped: func(p *Player) (int64, string) { return p.WeaponNum, p.Weapon },
 	ability:  func(p *Player) int64 { return p.Str },
 	stock:    (*Game).getWeapon, required: (*Game).kingArthursStrNeeded,
+	floor: 5,
 }
 
 var armourShop = equipmentShop{
@@ -37,6 +40,57 @@ var armourShop = equipmentShop{
 	equipped: func(p *Player) (int64, string) { return p.ArmNum, p.Arm },
 	ability:  func(p *Player) int64 { return p.Def },
 	stock:    (*Game).getArmour, required: (*Game).abdulsArmourDefNeeded,
+}
+
+// The counter sells to empty hands only, so what matters when choosing is the
+// ability left once the equipped item is sold.
+func (shop equipmentShop) abilityAfterSale(g *Game) int64 {
+	have := shop.ability(g.player)
+	if n, _ := shop.equipped(g.player); n > 0 {
+		return max(shop.floor, have-shop.stock(g, n).Num)
+	}
+	return have
+}
+
+// usable reports whether the player could use item n after selling the
+// equipped one. The equipped item itself is already in use.
+func (shop equipmentShop) usable(g *Game, n int64) bool {
+	equipped, _ := shop.equipped(g.player)
+	return n == equipped || shop.abilityAfterSale(g) >= shop.required(g, n)
+}
+
+// wasted reports whether the player has the gold for item n but not the
+// ability to use it.
+func (shop equipmentShop) wasted(g *Game, n int64) bool {
+	return shop.stock(g, n).Price <= g.player.Gold && !shop.usable(g, n)
+}
+
+func (shop equipmentShop) anyWasted(g *Game) bool {
+	for n := int64(1); n <= equipmentCount; n++ {
+		if shop.wasted(g, n) {
+			return true
+		}
+	}
+	return false
+}
+
+// standing is the ability now and, with an item equipped, without it.
+func (shop equipmentShop) standing(g *Game) string {
+	s := capitalize(shop.requirement) + ": " + prettyInt(shop.ability(g.player))
+	if n, name := shop.equipped(g.player); n > 0 {
+		s += " (" + prettyInt(shop.abilityAfterSale(g)) + " without " + dispStr(name) + ")"
+	}
+	return s
+}
+
+// shortfall explains why the player couldn't use item n.
+func (shop equipmentShop) shortfall(g *Game, n int64) string {
+	s := "Needs " + prettyInt(shop.required(g, n)) + " " + shop.requirement
+	have := prettyInt(shop.abilityAfterSale(g))
+	if num, name := shop.equipped(g.player); num > 0 {
+		return s + "; you'd have " + have + " after selling your " + dispStr(name)
+	}
+	return s + "; you have " + have
 }
 
 func (g *Game) equipmentMenu(shop equipmentShop, buy, sell func()) {
@@ -97,7 +151,7 @@ func (g *Game) equipmentCatalog(shop equipmentShop, buying bool) int64 {
 	var drawn catalogFrame
 	for {
 		cols, rows := g.viewportSize()
-		if cols < 22 || rows < 8 {
+		if cols < 22 || rows < 9 {
 			drawn = catalogFrame{}
 			g.con.Clear()
 			g.con.viewportText(0, 0, cols, 14, "Resize or press Esc")
@@ -114,7 +168,7 @@ func (g *Game) equipmentCatalog(shop equipmentShop, buying bool) int64 {
 			height := max(1, g.sess.ScreenProfile().Rows) * s.Text.Window.Cell.Y
 			stride = (rip.IllustratedHeight + height - 1) / height
 		}
-		capacity := min(equipmentCount, max(1, (rows-catalogTop-3)/stride))
+		capacity := min(equipmentCount, max(1, (rows-catalogTop-4)/stride))
 		first = min(selected, equipmentCount-capacity+1, max(first, selected-capacity+1))
 		end := first + capacity
 		width := min(cols-2*catalogLeft, 70)
@@ -225,8 +279,11 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 	}
 	equippedNum, equipped := shop.equipped(g.player)
 	line(0, 14, strings.ToUpper(shop.title)+pick(buying, "  /  BUY", "  /  PRICE LIST"))
-	line(1, 7, "Purse: "+prettyInt(g.player.Gold)+" gold   "+capitalize(shop.requirement)+": "+
-		prettyInt(shop.ability(g.player))+"   Equipped: "+dispStr(equipped))
+	header := "Purse: " + prettyInt(g.player.Gold) + " gold   " + shop.standing(g)
+	if equippedNum == 0 {
+		header += "   Equipped: " + dispStr(equipped)
+	}
+	line(1, 7, header)
 	nameWidth := max(1, width-17)
 	line(3, 11, fmt.Sprintf("   %-*s %12s", nameWidth, strings.ToUpper(shop.item[:1])+shop.item[1:], "Gold"))
 	for n := first; n < end; n++ {
@@ -238,34 +295,41 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 		if w.Price <= g.player.Gold {
 			priceAttr = 14
 		}
+		wasted := shop.wasted(g, int64(n))
+		if wasted {
+			attr, priceAttr = 12, 12
+		}
 		if n == selected {
-			attr, priceAttr, cursor = 0x6f, 0x6f, ">"
+			attr, cursor = pick(wasted, 0x4f, 0x6f), ">"
+			priceAttr = attr
 		}
 		row := catalogTop + (n-first)*stride
 		// Keep prices aligned and legible even when names must be clipped.
 		line(row, attr, fmt.Sprintf("%s%2d %s ", cursor, n, cells.Fit(name, nameWidth)))
 		c.viewportText(catalogLeft+width-12, row, 12, priceAttr, fmt.Sprintf("%12s", price))
 	}
-	w := shop.stock(g, int64(selected))
-	detail := fmt.Sprintf("%+d %s", w.Num, shop.bonus)
-	if need := shop.required(g, int64(selected)); need > 0 {
+	n := int64(selected)
+	w := shop.stock(g, n)
+	detail, detailAttr := fmt.Sprintf("%+d %s", w.Num, shop.bonus), 14
+	if need := shop.required(g, n); need > 0 && shop.usable(g, n) {
 		detail += "  |  " + prettyInt(need) + " " + shop.requirement + " required"
 	}
-	status := ""
+	status, reason := "", ""
 	switch {
-	case equippedNum == int64(selected):
+	case equippedNum == n:
 		status = "Equipped"
+	case !shop.usable(g, n):
+		status, reason, detailAttr = "You couldn't use it", shop.shortfall(g, n), 12
 	case equippedNum > 0:
 		status = "Sell your " + shop.item + " first"
-	case shop.ability(g.player) < shop.required(g, int64(selected)):
-		status = prettyInt(shop.required(g, int64(selected))-shop.ability(g.player)) + " " + shop.requirement + " short"
 	case w.Price > g.player.Gold:
 		status = prettyInt(w.Price-g.player.Gold) + " gold short"
 	}
 	if status != "" {
 		detail += "  |  " + status
 	}
-	line(rows-3, 14, detail)
+	line(rows-4, detailAttr, detail)
+	line(rows-3, detailAttr, reason)
 	hint := "Arrows / PgUp / PgDn"
 	if buying {
 		hint += "   Type item number"
@@ -288,15 +352,15 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 
 // readiness tells the player, before they pay, whether they can use item n.
 func (shop equipmentShop) readiness(g *Game, n int64) string {
-	have, need := shop.ability(g.player), shop.required(g, n)
-	verdict := "strong enough"
-	if shop.requirement != "strength" {
-		verdict = "enough"
+	verdict := pick(shop.requirement == "strength", "strong enough", "enough")
+	if short := shop.required(g, n) - shop.abilityAfterSale(g); short > 0 {
+		verdict = prettyInt(short) + " short"
 	}
-	if have < need {
-		verdict = prettyInt(need-have) + " short"
+	s := "Your " + shop.requirement + ": " + prettyInt(shop.ability(g.player))
+	if num, name := shop.equipped(g.player); num > 0 {
+		s += ", " + prettyInt(shop.abilityAfterSale(g)) + " without " + dispStr(name)
 	}
-	return fmt.Sprintf("Your %s: %s  (%s)", shop.requirement, prettyInt(have), verdict)
+	return s + "  (" + verdict + ")"
 }
 
 func capitalize(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
@@ -310,9 +374,13 @@ func (g *Game) confirmEquipmentPurchase(shop equipmentShop, n int64) bool {
 		shop.readiness(g, n),
 		"Purse: " + prettyInt(p.Gold) + " gold",
 	}
+	var warning []string
+	if !shop.usable(g, n) {
+		warning = []string{"You couldn't use this " + shop.item + ".", shop.shortfall(g, n)}
+	}
 	if g.lightbars() {
 		return g.menuKey(screen.Menu{
-			Title: shop.title, Subtitle: "Confirm purchase", Info: details, Theme: screen.Amber,
+			Title: shop.title, Subtitle: "Confirm purchase", Info: append(details, warning...), Theme: screen.Amber,
 			Dialog: true, Default: 1, CancelKeys: "RrQq",
 			Items: []screen.Item{{Key: 'Y', Label: "Buy " + shop.item}, {Key: 'N', Label: "Keep my gold"}},
 		}, "N") == "Y"
@@ -322,6 +390,9 @@ func (g *Game) confirmEquipmentPurchase(shop equipmentShop, n int64) bool {
 	g.sln("")
 	for _, line := range details {
 		g.sln("  " + line)
+	}
+	for _, line := range warning {
+		g.lln("  `@" + line)
 	}
 	return g.yesNoKey("N", "Buy "+shop.item, "Keep my gold") == "Y"
 }

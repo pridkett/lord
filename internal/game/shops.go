@@ -33,9 +33,13 @@ func (g *Game) kingArthurs() {
 		}
 	}
 
+	listed := false // the price list already ends with a spaced line
 	prompt := func() {
 		if !g.rip {
-			g.sln("")
+			if !listed {
+				g.sln("")
+			}
+			listed = false
 			g.lln("  `2Current weapon: `0" + p.Weapon)
 			g.lln("  `5King Arthur's Weapons `8(B,S,Y,R)  (? for menu)")
 		}
@@ -63,6 +67,9 @@ func (g *Game) kingArthurs() {
 				g.lrdfile("BUYWEP")
 			}
 			g.kingArthursDisplayWeapons()
+			g.sln("")
+			g.streamStanding(weaponShop, true)
+			listed = true
 		case "Y":
 			g.showStats()
 			menu()
@@ -99,25 +106,54 @@ func (g *Game) kingArthurs() {
 }
 
 // kingArthursDisplayWeapons is king_arthurs' display_weapons().
-func (g *Game) kingArthursDisplayWeapons() {
+func (g *Game) kingArthursDisplayWeapons() { g.displayStock(weaponShop) }
+
+// displayStock streams a shop's price list, with items the player could pay
+// for but not use in red.
+func (g *Game) displayStock(shop equipmentShop) {
 	// This screen places text at fixed rows across the full terminal.
 	if g.kitty != nil && g.con.scene != nil {
 		g.closeKitty()
 	}
 	mc := g.morechk
 	g.morechk = false
-	for i := int64(1); i < 16; i++ {
-		w := g.getWeapon(i)
-		l := w.Name
-		pr := prettyInt(w.Price)
+	for i := int64(1); i <= equipmentCount; i++ {
+		item := shop.stock(g, i)
+		l := item.Name
+		pr := prettyInt(item.Price)
 		n := fmt.Sprintf("%2d", i)
 		for dispLen(l)+len(pr) < 42 {
 			l += "."
 		}
 		g.con.GotoXY(17, int(i)+3)
-		g.lln("`2" + n + ". " + l + "`0" + pr)
+		if shop.wasted(g, i) {
+			g.lln("`@" + n + ". " + dispStr(l) + pr)
+		} else {
+			g.lln("`2" + n + ". " + l + "`0" + pr)
+		}
 	}
 	g.morechk = mc
+}
+
+// streamStanding shows the ability the player would shop with, and what the
+// red items mean while any are on screen.
+func (g *Game) streamStanding(shop equipmentShop, listed bool) {
+	text := "  `2" + shop.standing(g)
+	if listed && shop.anyWasted(g) {
+		text += "  `@Red: you couldn't use it"
+	}
+	g.lln(text)
+}
+
+// streamUnusable warns at the classic purchase prompt.
+func (g *Game) streamUnusable(shop equipmentShop, n int64) {
+	if !shop.usable(g, n) {
+		text := "  `@You couldn't use this " + shop.item
+		if num, name := shop.equipped(g.player); num > 0 {
+			text += " after selling your " + dispStr(name)
+		}
+		g.lln(text + ".")
+	}
 }
 
 // kingArthursSellWeapon is king_arthurs' sell_weapon().
@@ -174,6 +210,7 @@ func (g *Game) kingArthursSellWeapon() {
 	g.sln("")
 	g.lln("  `2\"`0Great!`2\" The fat man takes your weapon, and gives you the")
 	g.sln("  money.")
+	strength := weaponShop.abilityAfterSale(g)
 	p.WeaponNum = 0
 	neww := g.getWeapon(p.WeaponNum)
 	p.Weapon = neww.Name
@@ -182,10 +219,7 @@ func (g *Game) kingArthursSellWeapon() {
 		p.Gold = 2000000000
 		g.lln("Wow, you have a lot of money!")
 	}
-	p.Str -= oldw.Num
-	if p.Str < 5 {
-		p.Str = 5
-	}
+	p.Str = strength
 	g.moreNomail()
 }
 
@@ -223,13 +257,12 @@ func (g *Game) kingArthursBuyWeapon() {
 			g.kingArthursDisplayWeapons()
 		}
 		g.sln("")
-		g.sln("")
+		g.streamStanding(weaponShop, g.rip || !p.Expert)
 		g.lln("  `2(`0Gold: `%" + prettyInt(p.Gold) + "`2)  (`00 to exit`2)")
 		g.lw("  `0Number Of Weapon `2: `%")
 		n, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 2, Integer: true}))
 	}
 	if n > 0 && n <= equipmentCount {
-		oldw := g.getWeapon(p.WeaponNum)
 		neww := g.getWeapon(n)
 		need := g.kingArthursStrNeeded(n)
 		g.sclrscr()
@@ -256,7 +289,8 @@ func (g *Game) kingArthursBuyWeapon() {
 			g.sln("")
 			g.sln("")
 			g.lln("  `2Note: It takes `%" + prettyInt(need) + " `2strength points to weild this weapon.")
-			g.lln("  `2You currently have `%" + prettyInt(p.Str-oldw.Num) + " `2strength points.")
+			g.lln("  `2You currently have `%" + prettyInt(weaponShop.abilityAfterSale(g)) + " `2strength points.")
+			g.streamUnusable(weaponShop, n)
 			g.sln("")
 			if !g.illustratedLayout() {
 				g.lw("  `2Buy it?  [`0N`2] : `%")
@@ -342,9 +376,13 @@ func (g *Game) abdulsArmour() {
 	}
 	menu()
 
+	listed := false // the price list already ends with a spaced line
 	for {
 		if !g.rip {
-			g.sln("")
+			if !listed {
+				g.sln("")
+			}
+			listed = false
 			g.lln("  `2Current armour: `0" + p.Arm)
 			g.lln("  `5Abduls Armour `8(B,S,Y,R)  (? for menu)")
 		}
@@ -362,6 +400,9 @@ func (g *Game) abdulsArmour() {
 				g.lrdfile("BUYARM")
 			}
 			g.abdulsArmourDisplayArmour()
+			g.sln("")
+			g.streamStanding(armourShop, true)
+			listed = true
 		case "V", "Y":
 			g.showStats()
 			if g.rip {
@@ -402,26 +443,7 @@ func (g *Game) abdulsArmour() {
 }
 
 // abdulsArmourDisplayArmour is abduls_armour's display_armour().
-func (g *Game) abdulsArmourDisplayArmour() {
-	// This screen places text at fixed rows across the full terminal.
-	if g.kitty != nil && g.con.scene != nil {
-		g.closeKitty()
-	}
-	mc := g.morechk
-	g.morechk = false
-	for i := int64(1); i < 16; i++ {
-		a := g.getArmour(i)
-		l := a.Name
-		pr := prettyInt(a.Price)
-		n := fmt.Sprintf("%2d", i)
-		for dispLen(l)+len(pr) < 42 {
-			l += "."
-		}
-		g.con.GotoXY(17, int(i)+3)
-		g.lln("`2" + n + ". " + l + "`0" + pr)
-	}
-	g.morechk = mc
-}
+func (g *Game) abdulsArmourDisplayArmour() { g.displayStock(armourShop) }
 
 // abdulsArmourDefNeeded is abduls_armour's def_needed().
 func (g *Game) abdulsArmourDefNeeded(arm int64) int64 {
@@ -458,14 +480,13 @@ func (g *Game) abdulsArmourBuyArmour() {
 			g.abdulsArmourDisplayArmour()
 		}
 		g.sln("")
-		g.sln("")
+		g.streamStanding(armourShop, g.rip || !p.Expert)
 		g.lln("`2  (`0Gold: `%" + prettyInt(p.Gold) + "`2)  (`00 to Exit`2) ")
 		g.lw("  `0Number Of Armour `2: `%")
 		n, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 2, Integer: true}))
 	}
 	if n > 0 && n <= equipmentCount {
 		newa := g.getArmour(n)
-		olda := g.getArmour(p.ArmNum)
 		need := g.abdulsArmourDefNeeded(n)
 		g.sclrscr()
 		ich := "N"
@@ -491,7 +512,8 @@ func (g *Game) abdulsArmourBuyArmour() {
 			g.sln("")
 			g.foreground(2)
 			g.lln("  Note: It takes `%" + prettyInt(need) + "`2 defense points to wear this armor.")
-			g.lln("  `2You currently have `%" + prettyInt(p.Def-olda.Num) + " `2defense points.")
+			g.lln("  `2You currently have `%" + prettyInt(armourShop.abilityAfterSale(g)) + " `2defense points.")
+			g.streamUnusable(armourShop, n)
 			g.sln("")
 			if !g.illustratedLayout() {
 				g.lw("   `2Buy it?  [`0N`2] : `%")
@@ -591,6 +613,7 @@ func (g *Game) abdulsArmourSellArmour() {
 	g.sln("")
 	g.lln("  `2\"`0Good doing business with you!`2\" The girl takes your armour")
 	g.sln("  and gives you the money.")
+	defense := armourShop.abilityAfterSale(g)
 	p.Arm = "Nothing!"
 	p.ArmNum = 0
 	p.Gold += price
@@ -598,10 +621,7 @@ func (g *Game) abdulsArmourSellArmour() {
 		p.Gold = 2000000000
 		g.sln("Wow, you have a lot of money!")
 	}
-	p.Def -= olda.Num
-	if p.Def < 1 {
-		p.Def = 0
-	}
+	p.Def = defense
 	g.moreNomail()
 }
 
