@@ -199,3 +199,16 @@ mail uses the normal delivery rules and may require an answer.
 The worker accepts one MCP console at a time. Terminal callers with other
 warriors can keep playing. Both channels use the same player account key and
 LORD liveness lock.
+
+## Renegade SysOp menu
+
+Board operators see a menu before play. Press **P** or Enter to play, or
+**Q** to return to the BBS. Only **Y** confirms a change. The board role
+and account identity are required. Alias and security level alone grant
+no access.
+
+**R** refills forest and player fights for offline warriors. **E** sets one
+offline warrior's remaining forest fights. **A** rotates the log, advances
+the realm day and runs daily and module maintenance, including normal
+retirement and tournament rules. Warriors get their usual new-day effects
+on entry. Shared GameServer realms remain under server control.

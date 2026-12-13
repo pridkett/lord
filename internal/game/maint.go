@@ -475,7 +475,9 @@ func (g *Game) dailyMaint() {
 			}
 		}
 	}
-	g.more()
+	if g.player != nil { // Pre-game operator maintenance has no warrior.
+		g.more()
+	}
 }
 
 // tday is create_log()'s day number: unique for each calendar day
@@ -501,6 +503,12 @@ var happenings = []string{
 // createLog is create_log(): start today's lognow.lrd (moving yesterday's
 // to logold.lrd) and run the daily maintenance once per day.
 func (g *Game) createLog(havelock bool) {
+	g.rollLog(havelock, false)
+}
+
+// A forced rollover increments Days but still stamps the real date so
+// another login will neither repeat maintenance nor skip tomorrow.
+func (g *Game) rollLog(havelock, force bool) {
 	if g.remote != nil {
 		g.getState(true)
 		if day := g.tday(); g.state.LogDate != day {
@@ -519,7 +527,7 @@ func (g *Game) createLog(havelock bool) {
 
 	g.getState(true)
 	if fileExists(f) {
-		if g.state.LogDate != tday {
+		if force || g.state.LogDate != tday {
 			fileRemove(g.gamedir("logold.lrd"))
 			fileRename(g.gamedir("lognow.lrd"), g.gamedir("logold.lrd"))
 		} else {
