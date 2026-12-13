@@ -6,7 +6,7 @@ require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/creack/pty v1.1.24
 	github.com/pridkett/bbs-common v0.7.1-0.20261211221427-49f046ec3c55
-	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261213205305-cfce2d455512
+	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261213225828-0b7b5cf3bc27
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/text v0.45.0
 )
