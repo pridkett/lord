@@ -220,7 +220,13 @@ The ANSI console features a red dragon on color terminals
 at least 78 columns by 24 rows. Smaller or monochrome screens use a compact
 menu. Use the arrows and Enter, click an action or press its shortcut.
 **Y** applies the proposed change. **N** or Escape cancels it.
-Kitty terminals use the game's illustrated panels.
+
+The Royal Ledger opens across two pages in Kitty. Check the realm day and
+warrior count on the left and choose an order on the right.
+Use Tab or the arrow keys to move focus, or click a control.
+
+![LORD Kitty SysOp console](docs/kitty-sysop.png)
+
 The game respects negotiated audio capabilities. Review each proposed change
 before saving. Account bindings and live session state remain protected.
 

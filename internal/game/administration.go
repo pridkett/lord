@@ -12,6 +12,7 @@ func (g *Game) administration() (bool, error) {
 	return admin.Run(g.sess, admin.Menu{
 		Style: admin.Style{
 			ANSI:  &sysopArt,
+			Kitty: royalLedger,
 			Theme: screen.Copper, Accent: 12,
 			Rule:         "-=",
 			Banner:       `<=={ LORD }==>   The Royal Ledger   <=={ Red Dragon Inn }==>`,
