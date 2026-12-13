@@ -36,7 +36,8 @@ esac
 	ctx := door.Local("Tester")
 	session, err := door.Open(ctx, nil, &output, door.Options{
 		ReadKey: func(wait time.Duration) (door.Key, bool, error) {
-			if wait < time.Second {
+			// KeyWithin passes the remaining duration, just under a second for input.
+			if wait < 900*time.Millisecond {
 				time.Sleep(wait)
 				return 0, false, nil
 			}

@@ -1,10 +1,13 @@
 package game
 
 import (
+	"errors"
 	"regexp"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/pridkett/doorgames-common/door"
 )
 
 // warriorsOnNow is warriors_on_now(): who is playing right now.  inhello
@@ -684,8 +687,23 @@ func (g *Game) start() {
 	g.checkLockout()
 	g.loadWordReplacements()
 	g.openRemoteRealm()
+	if g.remote != nil && g.sess != nil && g.sess.AdminOnly() {
+		return
+	}
 	g.buildTxtIndex()
 	g.buildRipIndex()
+	if g.remote == nil && g.sess != nil {
+		play, err := g.administration()
+		if errors.Is(err, door.ErrHangup) || errors.Is(err, door.ErrTimeUp) {
+			return
+		}
+		if err != nil {
+			panic(err)
+		}
+		if !play {
+			return
+		}
+	}
 	g.detectRip()
 	g.showLocation(realmGate)
 

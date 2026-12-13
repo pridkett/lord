@@ -261,3 +261,22 @@ func drawIllustratedMenu(view *Renderer, m *ActionMenu) {
 	}
 	view.text(image.Pt(b.Min.X+10, b.Max.Y-12), "Arrows  Move    Enter  Select    Esc  Back", dimGold, 1)
 }
+
+// LedgerArtwork selects the same location plates used during play.
+func LedgerArtwork(group string) []byte {
+	scene := "ledger"
+	switch group {
+	case "Warrior", "Skills":
+		scene = "training"
+	case "Equipment":
+		scene = "forge"
+	case "Relationships":
+		scene = "violet-amused"
+	case "Story":
+		scene = "olivia"
+	case "Daily":
+		scene = "forest"
+	}
+	p, _ := illustrations.ReadFile("illustrations/" + scene + ".png")
+	return p
+}

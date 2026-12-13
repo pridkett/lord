@@ -13,7 +13,7 @@ func serveMCP(dir string, o options) error {
 		"Open your character's console and follow the current prompt. Read character mail from the Town Square; the game can also deliver it between moves.")
 	// LORD's byte-range liveness locks belong to the OS process. Terminal
 	// sessions run in separate processes, so the worker hosts one at a time.
-	console := doormcp.AddConsoleTools(server, 1,
+	console := doormcp.AddGameConsoleTools(server, 1,
 		func(c doormcp.Caller) (door.Context, error) {
 			return doormcp.ConsoleContext(c, c.Alias), nil
 		},
