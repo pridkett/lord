@@ -10,6 +10,7 @@ import (
 
 // forestFindLostGold is forest()'s find_lost_gold().
 func (g *Game) forestFindLostGold() {
+	defer g.location(forestScene("lost-gold"))()
 	var found int64
 	left := g.player.Gold / 15
 
@@ -56,6 +57,7 @@ var towerExteriorArt = [...]string{
 
 // forestRescueThePrincess is forest()'s rescue_the_princess().
 func (g *Game) forestRescueThePrincess() {
+	defer g.location(forestScene("messenger"))()
 	var him string
 	var lad string
 	var ich string
@@ -429,6 +431,7 @@ func (g *Game) forestRescueThePrincess() {
 
 // forestFlowerGarden is forest()'s flower_garden().
 func (g *Game) forestFlowerGarden() {
+	defer g.location(forestScene("flower-garden"))()
 	var ich string
 	var message string
 	var pname string

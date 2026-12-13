@@ -10,7 +10,7 @@ import (
 	"unicode/utf8"
 )
 
-//go:embed illustrations/*.png
+//go:embed illustrations/*.png illustrations/bestiary/*.png illustrations/forest/*.png
 var illustrations embed.FS
 
 // IllustratedHeight includes a location plate, a full-width writing surface

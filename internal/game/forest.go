@@ -33,12 +33,15 @@ func (g *Game) forest() {
 			choices = append(choices, command("T", "Ride to tavern"))
 		}
 		ch = strings.ToUpper(g.illustratedKey(choices...))
+		// The vulture message stays on screen until the next command.
+		g.showLocation(forestPath)
 		if !g.rip && !g.illustratedLayout() && ch != "J" {
 			g.sln(ch)
 		}
 		switch ch {
 		case "B":
 			if g.player.Gold > 0 {
+				g.showLocation(forestScene("vulture"))
 				g.sln("")
 				g.sln("")
 				g.sln("  You throw your gold pouch up into the air gleefully.")
@@ -97,17 +100,7 @@ func (g *Game) forest() {
 				g.lln("  `2You nudge your horse deeper into the woods.")
 				g.sln("")
 				g.moreNomail()
-				g.sln("")
-				g.sln("")
-				g.foreground(15)
-				g.sln("  Event In The Forest")
-				g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-				g.foreground(2)
-				g.sln("  In the gloom of the shady forest, you see smoke coming from a bright")
-				g.sln("  chimney.")
-				g.sln("")
-				g.more()
-				g.forestDarkhorseTavern()
+				g.forestTavernApproach()
 				g.sclrscr()
 				g.forestMenu()
 				break
@@ -322,6 +315,21 @@ func (g *Game) forest() {
 	}
 }
 
+func (g *Game) forestTavernApproach() {
+	defer g.location(forestScene("darkcloak"))()
+	g.sln("")
+	g.sln("")
+	g.foreground(15)
+	g.sln("  Event In The Forest")
+	g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+	g.foreground(2)
+	g.sln("  In the gloom of the shady forest, you see smoke coming from a bright")
+	g.sln("  chimney.")
+	g.sln("")
+	g.more()
+	g.forestDarkhorseTavern()
+}
+
 // forestEventHeader is forest()'s event_header().
 func (g *Game) forestEventHeader(draw bool) {
 	if draw && g.rip {
@@ -393,6 +401,7 @@ func (g *Game) forestLookToKill() {
 		// TODO: Allow JS events...
 		switch g.random(15 + pick(g.player.Horse, int64(1), 0)) {
 		case 0:
+			defer g.location(forestScene("lost-traveler"))()
 			if g.rip {
 				g.lrdrip("W5")
 			}
@@ -427,6 +436,7 @@ func (g *Game) forestLookToKill() {
 			g.sln("")
 			g.moreNomail()
 		case 1:
+			defer g.location(forestScene("gem-healer"))()
 			if g.rip {
 				g.lrdrip("W5")
 			}
@@ -465,6 +475,7 @@ func (g *Game) forestLookToKill() {
 			g.sln("")
 			g.moreNomail()
 		case 2:
+			defer g.location(forestScene("gold-sack"))()
 			g.lln("`c  `%Event In The Forest`0")
 			g.lln("`l")
 			g.sln("")
@@ -475,6 +486,7 @@ func (g *Game) forestLookToKill() {
 			g.moreNomail()
 			g.sclrscr()
 		case 3:
+			defer g.location(forestScene("merry-men"))()
 			g.player.HP = g.player.HPMax
 			g.lln("`c  `%Event In The Forest`0")
 			g.lln("`l")
@@ -485,6 +497,7 @@ func (g *Game) forestLookToKill() {
 			g.moreNomail()
 			g.sclrscr()
 		case 4:
+			defer g.location(forestScene("gem"))()
 			g.lln("`c  `%Event In The Forest`0")
 			g.lln("`l")
 			g.sln("")
@@ -497,6 +510,7 @@ func (g *Game) forestLookToKill() {
 			if g.random(2) == 1 {
 				g.forestFlowerGarden()
 			} else {
+				defer g.location(forestScene("hammer-stone"))()
 				g.lln("`c  `%Event In The Forest`0")
 				g.lln("`l")
 				g.sln("")
@@ -523,6 +537,7 @@ func (g *Game) forestLookToKill() {
 				g.forestThiefLevel()
 			}
 		case 7:
+			defer g.location(forestScene("charm-stick"))()
 			/* for the longest time, this event has always given 5 charm and
 			 * taken 1 charm. Doing that kinda throws off the balance of the game,
 			 * since a player could get very very pretty and never have a chance
@@ -568,6 +583,7 @@ func (g *Game) forestLookToKill() {
 		case 8:
 			g.forestTradeHorses()
 		case 9:
+			defer g.location(forestScene("fairies"))()
 			if g.rip {
 				g.lrdrip("W1")
 			}
@@ -747,6 +763,7 @@ func (g *Game) forestLookToKill() {
 		case 12:
 			g.forestFindLostGold()
 		case 13:
+			defer g.location(forestScene("cutpurse"))()
 			// Ive always wondered why a random event couldnt kill you..
 			// Ive also wondered why there arent as many bad guys in the random
 			// events.. Another funny thought. This must be a huge forest.. How
@@ -802,17 +819,7 @@ func (g *Game) forestLookToKill() {
 		case 14:
 			// TODO: Nothing.. annoy the player. :D
 		case 15:
-			g.sln("")
-			g.sln("")
-			g.foreground(15)
-			g.sln("  Event In The Forest")
-			g.lln("`0-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-			g.foreground(2)
-			g.sln("  In the gloom of the shady forest, you see smoke coming from a bright")
-			g.sln("  chimney.")
-			g.sln("")
-			g.more()
-			g.forestDarkhorseTavern()
+			g.forestTavernApproach()
 		}
 		return
 	}
@@ -897,6 +904,7 @@ func (g *Game) forestLookToKill() {
 
 // forestSpecial is forest()'s forest_special(): the WIERD EVENT.
 func (g *Game) forestSpecial() {
+	defer g.location(forestScene("angel-song"))()
 	var gems int64
 
 	if g.rip {
@@ -946,6 +954,7 @@ func (g *Game) forestAttackDragon() {
 		g.more()
 		return
 	}
+	defer g.location(dragonLair)()
 	dragonScreen()
 	for {
 		for {

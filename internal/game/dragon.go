@@ -148,7 +148,7 @@ func (g *Game) fightDragonStory() {
 
 // fightDragon is fight_dragon(): the Red Dragon encounter.
 func (g *Game) fightDragon(cantRun bool) {
-	defer g.location(dragonLair)()
+	defer g.location(dragonAwake)()
 	player := g.player
 	var dragon *Player
 
