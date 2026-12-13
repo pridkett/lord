@@ -12,7 +12,7 @@ import (
 func TestIllustratedLocationArt(t *testing.T) {
 	scene := rip.NewIllustration()
 	for _, place := range []illustratedLocation{
-		realmGate, recruit, townSquare, duelingField, forestPath, forestTrader, forestCave, oliviaPortrait, forestFight, dragonLair,
+		realmGate, recruit, townSquare, duelingField, forestPath, forestTrader, forestCave, oliviaPortrait, forestFight, dragonLair, dragonAwake,
 		redDragonInn, weaponsmith, armourer, bankVault, healersHut, trainingYard,
 		chronicle, correspond, warriorFolio, darkTavern, cardTable, memorial,
 	} {
@@ -91,7 +91,7 @@ func TestIllustratedForestEvents(t *testing.T) {
 		g.rng = forestRoll(7, false)
 		g.forest()
 		place := forestFight
-		place.art = "bran"
+		place.art = "bestiary/bran-the-warrior"
 		frame := findIllustratedFrame(t, *frames, place, "A,S,R")
 		if frame.hud.Rows[0][0] != "Enemy HP 15" || frame.hud.Rows[3][0] != "Fights 6" || !strings.HasPrefix(frame.hud.Rows[3][1], "Time ") {
 			t.Fatalf("wrong combat stats: %v", frame.hud.Rows)
@@ -105,14 +105,51 @@ func TestIllustratedForestEvents(t *testing.T) {
 
 func TestForestPortraits(t *testing.T) {
 	scene := rip.NewIllustration()
-	for index, art := range map[int]string{0: "thief", 7: "bran", 9: "bear", 38: "bear", 114: "white-bear", 4: "battle"} {
-		place := forestEncounter(&monsterStats[index])
-		if place.art != art {
-			t.Fatalf("%s artwork = %s, want %s", monsterStats[index].Name, place.art, art)
+	seen := make(map[string]string)
+	for i := range monsterStats {
+		op := &monsterStats[i]
+		place := forestEncounter(op)
+		if place == forestFight {
+			t.Errorf("no portrait for %q", op.Name)
 		}
+		if name, ok := seen[place.art]; ok && name != op.Name {
+			t.Errorf("%s and %s share %s", name, op.Name, place.art)
+		}
+		seen[place.art] = op.Name
 		if err := scene.SetLocation(place.art, place.section, place.title); err != nil {
-			t.Fatal(err)
+			t.Errorf("%s: %v", op.Name, err)
 		}
+	}
+	for name, want := range map[string]string{
+		"  `4wILd Boar`2 ":  "bestiary/wild-boar",
+		"Toraks Son, Korak": "bestiary/toraks-son-korak",
+		"Unknown Beast":     forestFight.art,
+		"../forest/gem":     forestFight.art,
+	} {
+		if got := forestEncounter(&Player{Name: name}).art; got != want {
+			t.Errorf("%q artwork = %q, want %q", name, got, want)
+		}
+	}
+}
+
+func TestForestEventPortraits(t *testing.T) {
+	for _, tc := range []struct {
+		roll int64
+		art  string
+	}{
+		{0, "lost-traveler"}, {1, "gem-healer"}, {2, "gold-sack"},
+		{3, "merry-men"}, {4, "gem"}, {7, "charm-stick"}, {13, "cutpurse"},
+	} {
+		t.Run(tc.art, func(t *testing.T) {
+			g, frames := illustratedFlow(t, "n\r")
+			g.showLocation(forestPath)
+			g.rng = forestRoll(tc.roll, true)
+			g.forestLookToKill()
+			page := findIllustratedFrame(t, *frames, forestScene(tc.art), "\r")
+			if !strings.HasPrefix(page.hud.Rows[3][1], "Time ") || g.illustratedAt != forestPath {
+				t.Fatalf("timer = %q, returned to %s", page.hud.Rows[3][1], g.illustratedAt.art)
+			}
+		})
 	}
 }
 
@@ -152,6 +189,7 @@ func TestIllustratedTowerRescue(t *testing.T) {
 			}
 			g.forestRescueThePrincess()
 
+			findIllustratedFrame(t, *frames, forestScene("messenger"), "\r")
 			title := strings.ToUpper(castle)
 			approach := findIllustratedFrame(t, *frames, illustratedLocation{towerExteriorArt[i], towerApproach, title}, "\r")
 			expectIllustratedRow(t, approach.image, 0, 184, "  You reach "+castle+" and fight your way up the tower.")

@@ -95,6 +95,11 @@ text area, live health and gold, and clickable commands. Use Tab or the
 arrow keys to open all commands, or type the regular LORD shortcuts. The
 illustrations are embedded in the binary.
 
+The upper-right panel shows each forest opponent and changes with random
+events. Custom `lenemy.bin` entries use the [bestiary](docs/FOREST_ART.md)
+portrait when the name matches a built-in monster, ignoring color codes,
+case and surrounding spaces. Other names keep the general battle scene.
+
 Confirmation prompts such as renting a room at the Inn put their choices in
 the command bar. Click an answer, press Y or N, or move the highlight with
 the arrows or Tab and press Enter. Esc declines.

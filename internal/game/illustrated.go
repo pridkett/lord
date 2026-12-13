@@ -18,11 +18,12 @@ var (
 	townSquare     = illustratedLocation{"town", "THE REALM / TOWN", "TOWN SQUARE"}
 	duelingField   = illustratedLocation{"dueling-field", "THE REALM / OUTSKIRTS", "THE DUELING|FIELD"}
 	forestPath     = illustratedLocation{"forest", "THE WILDS / FOREST", "THE FOREST"}
-	forestTrader   = illustratedLocation{"forest", "THE WILDS / CLEARING", "HORSE TRADER"}
+	forestTrader   = illustratedLocation{"forest/horse-trader", "THE WILDS / CLEARING", "HORSE TRADER"}
 	forestCave     = illustratedLocation{"cave", "THE WILDS / CAVE", "CREEPY EVENT"}
 	oliviaPortrait = illustratedLocation{"olivia", "THE WILDS / CAVE", "OLIVIA"}
 	forestFight    = illustratedLocation{"battle", "THE WILDS / ENCOUNTER", "IN COMBAT"}
 	dragonLair     = illustratedLocation{"dragon", "THE WILDS / LAIR", "THE RED DRAGON"}
+	dragonAwake    = illustratedLocation{"forest/dragon-awake", dragonLair.section, dragonLair.title}
 	redDragonInn   = illustratedLocation{"inn", "TOWN / HOSPITALITY", "RED DRAGON INN"}
 	weaponsmith    = illustratedLocation{"forge", "TOWN / EQUIPMENT", "KING ARTHUR'S|WEAPONS"}
 	armourer       = illustratedLocation{"forge", "TOWN / EQUIPMENT", "ABDUL'S ARMOUR"}
@@ -36,21 +37,26 @@ var (
 	darkTavern     = illustratedLocation{"tavern", "THE WILDS / HOSPITALITY", "DARKCLOAK TAVERN"}
 )
 
-// Named portraits also work with an operator's monster table when it uses
-// the same display names. Other encounters use the standard combat plate.
-func forestEncounter(op *Player) illustratedLocation {
-	place := forestFight
-	switch strings.ToLower(strings.TrimSpace(dispStr(op.Name))) {
-	case "bran the warrior":
-		place.art = "bran"
-	case "small bear", "huge black bear":
-		place.art = "bear"
-	case "white bear of lore":
-		place.art = "white-bear"
-	case "small thief":
-		place.art = "thief"
-	}
+func forestScene(art string) illustratedLocation {
+	place := forestPath
+	place.art = "forest/" + art
 	return place
+}
+
+// Only use built-in names for file paths. Operator tables can reorder,
+// recolor or replace monsters, and several levels share a monster.
+func forestEncounter(op *Player) illustratedLocation {
+	name := strings.TrimSpace(dispStr(op.Name))
+	for i := range monsterStats {
+		builtIn := monsterStats[i].Name
+		if strings.EqualFold(name, builtIn) {
+			place := forestFight
+			slug := strings.ReplaceAll(strings.ToLower(builtIn), ",", "")
+			place.art = "bestiary/" + strings.ReplaceAll(slug, " ", "-")
+			return place
+		}
+	}
+	return forestFight
 }
 
 func graphicsPreference() string {
@@ -127,7 +133,7 @@ func (g *Game) illustratedStatus() rip.IllustrationHUD {
 	if op != nil && g.illustratedAt != warriorFolio {
 		hud.Rows[0][0] = "Enemy HP " + prettyInt(max(0, op.HP))
 	}
-	if op != nil || g.illustratedAt == forestPath || g.illustratedAt == forestTrader ||
+	if op != nil || g.illustratedAt.section == forestPath.section || g.illustratedAt == forestTrader ||
 		g.illustratedAt == forestCave || g.illustratedAt == oliviaPortrait || g.illustratedAt == weaponsmith ||
 		g.illustratedAt == townSquare || g.illustratedAt == trainingYard || g.illustratedAt == duelingField || atBank ||
 		g.illustratedAt.section == towerApproach || g.illustratedAt.section == towerChamber {

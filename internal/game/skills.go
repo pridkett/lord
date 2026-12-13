@@ -6,6 +6,7 @@ import (
 
 // forestDeathKnightLevel is forest()'s death_knight_level().
 func (g *Game) forestDeathKnightLevel() {
+	defer g.location(forestScene("black-knights"))()
 	var title string
 	var ich string
 	var guilty bool
@@ -143,6 +144,7 @@ func (g *Game) forestDeathKnightLevel() {
 
 // forestMysticalLevel is forest()'s mystical_level().
 func (g *Game) forestMysticalLevel() {
+	defer g.location(forestScene("wizard-hut"))()
 	var ich string
 	var thenum int64
 	var guesses int64
@@ -192,6 +194,7 @@ func (g *Game) forestMysticalLevel() {
 		g.more()
 		return
 	}
+	g.showLocation(forestScene("wizard"))
 	if g.rip {
 		g.lrdrip("WIZARD")
 	}
@@ -266,6 +269,7 @@ func (g *Game) forestMysticalLevel() {
 
 // forestThiefLevel is forest()'s thief_level().
 func (g *Game) forestThiefLevel() {
+	defer g.location(forestScene("master-thieves"))()
 	var ich string
 
 	if g.rip {
