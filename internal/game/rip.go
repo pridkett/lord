@@ -74,27 +74,68 @@ func (g *Game) lrdrip(fname string, update ...bool) {
 	if len(update) == 0 || update[0] {
 		g.lastrip = fname
 	}
+	end := idx
+	for end < len(g.riplines) && !strings.HasPrefix(g.riplines[end], "@#") {
+		end++
+	}
+	lines := g.riplines[idx:end]
+	switch fname {
+	case "BUYWEP":
+		lines = g.ripStock(weaponShop, lines)
+	case "BUYARM":
+		lines = g.ripStock(armourShop, lines)
+	}
 	if g.kitty != nil {
 		// Overlay sections may depend on the previous framebuffer.
-		end := idx
-		for end < len(g.riplines) && !strings.HasPrefix(g.riplines[end], "@#") {
-			end++
-		}
-		g.kitty.Draw(g.riplines[idx:end], ripMouseLabels[fname])
+		g.kitty.Draw(lines, ripMouseLabels[fname])
 		g.showKitty()
 		g.curlinenum = 1
 		return
 	}
 	mc := g.morechk
 	g.morechk = false
-	for i := idx; i < len(g.riplines); i++ {
-		if strings.HasPrefix(g.riplines[i], "@#") {
-			break
-		}
-		g.lln(g.riplines[i])
+	for _, line := range lines {
+		g.lln(line)
 	}
 	g.morechk = mc
 	g.curlinenum = 1
+}
+
+var ripItemButton = regexp.MustCompile(`<>([0-9]{1,2})\^M$`)
+
+// ripStock gives a red face to the scene buttons of items the player could
+// pay for but not use. A button's host command is its item number, and the
+// last |1B sets its style.
+func (g *Game) ripStock(shop equipmentShop, lines []string) []string {
+	const (
+		ink, shadow, face = 12, 14, 20 // offsets into a button style
+		styleLen          = 36
+	)
+	paint := func(style string, at int, color string) string { return style[:at] + color + style[at+2:] }
+	var out []string
+	style := ""
+	for _, line := range lines {
+		for _, cmd := range strings.Split(line, "|") {
+			if s, ok := strings.CutPrefix(cmd, "1B"); ok {
+				style = s
+			}
+		}
+		// The shipped scenes give each item a line of its own.
+		m := ripItemButton.FindStringSubmatch(line)
+		if m == nil || !strings.HasPrefix(line, "!|1U") || len(style) != styleLen {
+			out = append(out, line)
+			continue
+		}
+		n, _ := strconv.ParseInt(m[1], 10, 64)
+		if n < 1 || n > equipmentCount || !shop.wasted(g, n) {
+			out = append(out, line)
+			continue
+		}
+		// In the shop palette 5 is red, 0 black and F white.
+		red := paint(paint(paint(style, ink, "0F"), shadow, "00"), face, "05")
+		out = append(out, "!|1B"+red, line, "!|1B"+style)
+	}
+	return out
 }
 
 // buildRipIndex is build_rip_index().
