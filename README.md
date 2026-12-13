@@ -202,8 +202,10 @@ LORD liveness lock.
 
 ## Renegade SysOp menu
 
+![LORD ANSI SysOp console with a red dragon](docs/ansi-sysop.png)
+
 Board operators see a menu before play. Press **P** or Enter to play, or
-**Q** to return to the BBS. Only **Y** confirms a change. The board role
+**Q** to return to the BBS. Confirmations start on Cancel. The board role
 and account identity are required. Alias and security level alone grant
 no access.
 
@@ -213,7 +215,12 @@ retirement and tournament rules. Warriors get their usual new-day effects
 on entry. Shared GameServer realms remain under server control.
 
 Use **C** to edit offline warriors, equipment, class, skills, charm and relationships.
-The ANSI menu supports shortcuts and arrows. Kitty adds illustrated panels.
+
+The ANSI console features a red dragon on color terminals
+at least 78 columns by 24 rows. Smaller or monochrome screens use a compact
+menu. Use the arrows and Enter, click an action or press its shortcut.
+**Y** applies the proposed change. **N** or Escape cancels it.
+Kitty terminals use the game's illustrated panels.
 The game respects negotiated audio capabilities. Review each proposed change
 before saving. Account bindings and live session state remain protected.
 
