@@ -1,14 +1,23 @@
 package game
 
 import (
-	"errors"
 	"fmt"
 
-	"github.com/pridkett/doorgames-common/door"
+	"github.com/pridkett/doorgames-common/admin"
+	"github.com/pridkett/doorgames-common/screen"
+	"github.com/pridkett/lord/internal/rip"
 )
 
 func (g *Game) administration() (bool, error) {
-	return g.sess.Administer(door.Administration{
+	return admin.Run(g.sess, admin.Menu{
+		Style: admin.Style{
+			Theme: screen.Copper, Accent: 12,
+			Rule:         "-=",
+			Banner:       `<=={ LORD }==>   The Royal Ledger   <=={ Red Dragon Inn }==>`,
+			Illustration: rip.LedgerArtwork,
+			Saved:        func() { g.playCue(purchaseCue) },
+		},
+		RecordsLabel: "Edit offline warriors", Records: g.warriors,
 		Title: "Legend of the Red Dragon",
 		Status: func() (string, error) {
 			g.getState(false)
@@ -36,48 +45,5 @@ func (g *Game) administration() (bool, error) {
 			g.rollLog(false, true)
 			return nil
 		},
-		EditLabel: "Edit a warrior's remaining forest fights",
-		Edit:      g.editFights,
 	})
-}
-
-func (g *Game) editFights() (string, func() error, error) {
-	g.sweepOffline()
-	list := g.allPlayers()
-	available := false
-	for _, p := range list {
-		if p.OnNow || p.Name == "X" {
-			continue
-		}
-		available = true
-		fmt.Fprintf(g.sess, "\r\n%4d  %q  (%d fights)", p.Record+1, p.Name, p.ForestFights)
-	}
-	if !available {
-		return "", nil, nil
-	}
-	slot, ok, err := g.sess.OperatorNumber("Offline warrior", 1, len(list))
-	if !ok {
-		return "", nil, err
-	}
-	old := list[slot-1]
-	if old.OnNow || old.Name == "X" {
-		return "", nil, nil
-	}
-	n, ok, err := g.sess.OperatorNumber("Forest fights", 0, 32000)
-	if !ok {
-		return "", nil, err
-	}
-	return fmt.Sprintf("Set %q to %d forest fights", old.Name, n), func() error {
-		p := g.playerGetLocked(int64(old.Record))
-		if p == nil {
-			return errors.New("warrior no longer exists")
-		}
-		defer p.UnLock()
-		if p.OnNow || p.RealName != old.RealName || p.Name != old.Name || p.ForestFights != old.ForestFights {
-			return errors.New("warrior is online or has changed")
-		}
-		p.ForestFights = int64(n)
-		p.Put()
-		return nil
-	}, nil
 }

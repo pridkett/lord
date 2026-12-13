@@ -29,7 +29,7 @@ func newApp(o *options) *cli.App {
 	fs.StringVar(&o.prefix, "P", "", "legacy game data prefix")
 	fs.StringVar(&o.menu, "M", "", "legacy menu directory")
 	door.AddFlags(fs)
-	o.worker.AddFlags(fs)
+	o.worker.AddAdminFlags(fs)
 	moduleArg := false
 	return &cli.App{
 		Name:    "lord",

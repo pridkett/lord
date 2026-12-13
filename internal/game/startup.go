@@ -687,6 +687,9 @@ func (g *Game) start() {
 	g.checkLockout()
 	g.loadWordReplacements()
 	g.openRemoteRealm()
+	if g.remote != nil && g.sess != nil && g.sess.AdminOnly() {
+		return
+	}
 	g.buildTxtIndex()
 	g.buildRipIndex()
 	if g.remote == nil && g.sess != nil {

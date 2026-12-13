@@ -207,8 +207,18 @@ Board operators see a menu before play. Press **P** or Enter to play, or
 and account identity are required. Alias and security level alone grant
 no access.
 
-**R** refills forest and player fights for offline warriors. **E** sets one
-offline warrior's remaining forest fights. **A** rotates the log, advances
+**R** refills forest and player fights for offline warriors. **A** rotates the log, advances
 the realm day and runs daily and module maintenance, including normal
 retirement and tournament rules. Warriors get their usual new-day effects
 on entry. Shared GameServer realms remain under server control.
+
+Use **C** to edit offline warriors, equipment, class, skills, charm and relationships.
+The ANSI menu supports shortcuts and arrows. Kitty adds illustrated panels.
+The game respects negotiated audio capabilities. Review each proposed change
+before saving. Account bindings and live session state remain protected.
+
+A Renegade **Administer world** credential exposes the same controls via
+`open_admin`, `admin_records`, `admin_select`, `admin_value`, `admin_reset_day`
+and `admin_advance_day`. Use the session ID and next step number. Only
+`admin_confirm` commits. Use `admin_cancel` to discard and `close_admin` to
+release the session. Read and play credentials cannot use these tools.
