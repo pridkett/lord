@@ -12,7 +12,7 @@ func (g *Game) openViewport(textOnly bool) func() {
 	scene, refresh := c.scene, c.refreshScene
 	c.sceneMouse = nil
 	if textOnly && scene != nil {
-		c.Raw(deleteScene)
+		c.Raw(g.images.reset())
 		c.scene, c.refreshScene = nil, nil
 	}
 	terminal := c.scene == nil

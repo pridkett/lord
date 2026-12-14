@@ -79,6 +79,7 @@ type Game struct {
 	illustration         *rip.Illustration
 	kitty                *rip.Renderer
 	sceneCols, sceneRows int
+	images               sceneCache
 	actionMenu           *rip.ActionMenu
 	rip                  bool
 	ripCapable           bool // the terminal answered the RIP query

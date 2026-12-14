@@ -1,19 +1,12 @@
 package game
 
 import (
-	"fmt"
 	"image"
 
 	"github.com/charmbracelet/x/ansi"
-	"github.com/charmbracelet/x/ansi/kitty"
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/lord/internal/rip"
 )
-
-// Scope deletions to LORD. Other doors and the BBS own their own images.
-const sceneImageID = 4242003
-
-var deleteScene = ansi.KittyGraphics(nil, "a=d", "d=I", fmt.Sprintf("i=%d", sceneImageID), "q=2")
 
 func (g *Game) showKitty() {
 	if g.con.scene == nil {
@@ -36,22 +29,30 @@ func (g *Game) showKitty() {
 
 func (g *Game) paintKitty() {
 	p := g.sess.ScreenProfile()
-	if !g.con.sceneDirty && p.Cols == g.sceneCols && p.Rows == g.sceneRows {
+	cols, rows := max(1, p.Cols), max(1, p.Rows)
+	if epoch := g.sess.KittyEpoch(); epoch != g.images.epoch || g.con.sceneReset ||
+		cols != g.sceneCols || rows != g.sceneRows {
+		g.con.Raw(g.images.reset())
+		g.images.epoch = epoch
+		g.con.sceneReset = false
+	} else if !g.con.sceneDirty {
 		return
 	}
-	g.sceneCols, g.sceneRows = max(1, p.Cols), max(1, p.Rows)
-	g.con.Raw(ansi.CursorHomePosition)
-	var frame image.Image
+	g.sceneCols, g.sceneRows = cols, rows
+	var frame *image.Paletted
 	if g.illustration != nil {
 		frame = g.illustration.Display(g.actionMenu, g.con.editing, g.illustratedStatus())
 	} else {
 		frame = g.kitty.Display(g.actionMenu, g.con.editing)
 	}
-	if err := kitty.EncodeGraphics(g.sess, frame, &kitty.Options{
-		ID: sceneImageID, Action: kitty.TransmitAndPut, Format: kitty.PNG, Transmission: kitty.Direct,
-		Columns: g.sceneCols, Rows: g.sceneRows, Quiet: 2, Chunk: true, DoNotMoveCursor: true,
-	}); err != nil {
+	output, err := g.images.present(frame, cols, rows)
+	if err != nil {
 		g.exit(0)
+	}
+	if output != "" {
+		if _, err := g.sess.Write([]byte(output + ansi.CursorHomePosition)); err != nil {
+			g.exit(0)
+		}
 	}
 	g.con.sceneDirty = false
 }
@@ -60,7 +61,7 @@ func (g *Game) closeKitty() {
 	g.con.scene.ClearActions()
 	g.illustration = nil
 	g.con.scene, g.con.refreshScene, g.con.sceneMouse = nil, nil, nil
-	g.con.Raw(deleteScene + "\x1b[?1003l\x1b[?1000l\x1b[?1006l\x1b[?25h\x1b[0m" + ansi.EraseEntireScreen + ansi.CursorHomePosition)
+	g.con.Raw(g.images.reset() + "\x1b[?1003l\x1b[?1000l\x1b[?1006l\x1b[?25h\x1b[0m" + ansi.EraseEntireScreen + ansi.CursorHomePosition)
 	p := g.sess.ScreenProfile()
 	g.con.Rows, g.con.Cols = p.Rows, p.Cols
 	g.con.sent = -1
