@@ -51,6 +51,44 @@ func TestIllustratedPromptConsumesOnlyItsOwnClicks(t *testing.T) {
 }
 
 func TestIllustratedForestEvents(t *testing.T) {
+	t.Run("fairies", func(t *testing.T) {
+		g, frames := illustratedFlow(t, "\rt\r\r\r")
+		g.buildTxtIndex()
+		g.showLocation(forestPath)
+		g.rng = forestRoll(9, true)
+		g.forestLookToKill()
+		place := forestScene("fairies")
+		intro := findIllustratedFrame(t, *frames, place, "\r")
+		expectIllustratedRow(t, intro.image, 0, 184, "  EXTRA SPECIAL EVENT!")
+		expectIllustratedRow(t, intro.image, 0, 204, "  Your journey is interrupted")
+		findIllustratedFrame(t, *frames, place, "A,T")
+		if g.illustratedAt != forestPath || (!g.player.HasFairy && g.player.HP != 1) {
+			t.Fatal("trying to catch a fairy did not resolve and return to the forest")
+		}
+	})
+
+	t.Run("already carrying a fairy", func(t *testing.T) {
+		g, frames := illustratedFlow(t, "t")
+		g.player.HasFairy = true
+		g.showLocation(forestScene("fairies"))
+		if ch := g.forestFairyChoice(); ch != "A" {
+			t.Fatalf("choice = %q", ch)
+		}
+		findIllustratedFrame(t, *frames, forestScene("fairies"), "A")
+	})
+
+	t.Run("dragon lair", func(t *testing.T) {
+		g, frames := illustratedFlow(t, "s?\x1b[<0;30;24M\rr")
+		g.buildTxtIndex()
+		g.player.Level = 12
+		g.forest()
+		lair := findIllustratedFrame(t, *frames, dragonLair, "A,R")
+		expectIllustratedRow(t, lair.image, 0, 184, "  The dragon's lair opens")
+		if g.player.SeenDragon || g.illustratedAt != townSquare {
+			t.Fatal("running from the lair should return without fighting")
+		}
+	})
+
 	t.Run("horse trader", func(t *testing.T) {
 		g, frames := illustratedFlow(t, "l\t\rY\rS\x1b[<0;10;24M\rG\rR")
 		g.rng = forestRoll(8, true)
