@@ -280,3 +280,9 @@ func LedgerArtwork(group string) []byte {
 	p, _ := illustrations.ReadFile("illustrations/" + scene + ".png")
 	return p
 }
+
+// DragonPlate returns the bestiary frontispiece for the Royal Ledger.
+func DragonPlate() []byte {
+	data, _ := illustrations.ReadFile("illustrations/dragon.png")
+	return data
+}
