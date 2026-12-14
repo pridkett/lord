@@ -25,13 +25,15 @@ func (g *Game) administration() (bool, error) {
 			g.getState(false)
 			return fmt.Sprintf("Realm day %d   |   %d warrior records", g.state.Days, g.playerLength()), nil
 		},
-		ResetLabel: "Revive offline warriors and refill fights",
+		ResetLabel: "Revive offline warriors, refill fights and renew inn flirting",
 		Reset: func() error {
 			g.sweepOffline()
 			for i, n := 0, g.playerLength(); i < n; i++ {
 				p := g.playerGetLocked(int64(i))
 				if !p.OnNow && p.Name != "X" {
 					p.revive()
+					// Violet and Seth share the daily flirt at the inn.
+					p.SeenViolet = false
 					p.ForestFights = min(g.Settings.ForestFights, 32000)
 					if p.ForestFights <= 0 {
 						p.ForestFights = 15

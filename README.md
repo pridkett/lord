@@ -209,8 +209,9 @@ Board operators see a menu before play. Press **P** or Enter to play, or
 and account identity are required. Alias and security level alone grant
 no access.
 
-**R** refills forest and player fights for all offline warriors and revives
-fallen warriors at full HP. Wounded survivors keep their current HP.
+**R** refills forest and player fights for all offline warriors and lets
+them flirt with Violet or Seth Able again at the inn. Fallen warriors
+revive at full HP. Wounded survivors keep their current HP.
 The realm stays on the same day. **A** rotates the log, advances
 the realm day and runs daily and module maintenance, including normal
 retirement and tournament rules. Warriors get their usual new-day effects
