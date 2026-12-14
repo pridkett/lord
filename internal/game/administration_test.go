@@ -83,6 +83,36 @@ func TestResetDayAllowsSameDayLogin(t *testing.T) {
 	}
 }
 
+func TestResetDayRestoresVioletVisit(t *testing.T) {
+	ctx := door.Local("Test")
+	ctx.Operator = true
+	// Confirm Reset current day, play, then wink at Violet.
+	sess, err := door.Open(ctx, strings.NewReader("rypw\r"), io.Discard, door.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sess.Close()
+	g := New(t.TempDir(), sess)
+	defer g.onExit()
+	g.createLog(false)
+	day := g.state.Days
+	p := g.playerNew(false)
+	p.Name, p.Time, p.SeenViolet = "Warrior", day, true
+	p.Put()
+	before := p.Exp
+	if play, err := g.administration(); !play || err != nil {
+		t.Fatal(play, err)
+	}
+	p.ReLoad()
+	g.player = p
+	if !g.flirtWithViolet() || p.Exp != before+5 || g.state.Days != day {
+		t.Fatal("reset did not allow a new wink on the same day")
+	}
+	if g.flirtWithViolet() {
+		t.Fatal("a second visit should still be blocked until the next reset or day")
+	}
+}
+
 func TestSysopEditDeath(t *testing.T) {
 	for _, tc := range []struct {
 		name, keys string
