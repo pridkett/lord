@@ -255,7 +255,7 @@ func (g *Game) hello() {
 		if p.Inn {
 			g.sln("  You wake up early, sheathe your weapon, and head down to the bar.")
 		}
-		if p.Dead || p.HP < 1 {
+		if p.isDead() {
 			p.Dead = true
 			g.lln("  `2You have been `4killed`2 today.  You will not be allowed")
 			g.sln("  to play until TOMORROW.")
@@ -782,9 +782,9 @@ func (g *Game) start() {
 	// DIFF: lord.js would throw here if load_player(true) left no player;
 	// it can't (declining exits), but guard anyway.
 	if g.player != nil && g.player.OnNow {
-		if !g.player.Dead && g.player.HP > 0 {
+		if !g.player.isDead() {
 			g.resumeIGM()
-			if !g.player.Dead && g.player.HP > 0 {
+			if !g.player.isDead() {
 				g.main()
 			}
 		}

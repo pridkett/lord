@@ -46,6 +46,7 @@ func (g *Game) warriorEditor(selected *Player) (admin.Record, error) {
 		options = append(options, "Seth")
 	}
 	next := spouse
+	dead := p.isDead()
 	fields := []admin.Field{
 		admin.Int("Daily", "Forest fights", &p.ForestFights, 0, 32000),
 		admin.Int("Daily", "Player fights", &p.PvPFights, 0, 32000),
@@ -60,7 +61,7 @@ func (g *Game) warriorEditor(selected *Player) (admin.Record, error) {
 		admin.Int("Warrior", "Max HP", &p.HPMax, max(1, p.HP), 32000),
 		admin.Int("Warrior", "Strength", &p.Str, 0, 32000),
 		admin.Int("Warrior", "Defense", &p.Def, 0, 32000),
-		admin.Bool("Warrior", "Dead", &p.Dead),
+		admin.Bool("Warrior", "Dead", &dead),
 		admin.Choice("Warrior", "Sex", p.Sex, []string{"M", "F"}, func(i int) { p.Sex = []string{"M", "F"}[i] }),
 		admin.Field{Group: "Warrior", Name: "Name", Value: p.Name, Hint: "3 to 18 letters", Set: func(v string) error {
 			v = strings.TrimSpace(v)
@@ -164,6 +165,22 @@ func (g *Game) warriorEditor(selected *Player) (admin.Record, error) {
 		defer live.UnLock()
 		if !reflect.DeepEqual(live, old) {
 			return errWarriorChanged
+		}
+		// The ledger saves one field at a time. Keep both ways of
+		// editing health consistent with the same-day login check.
+		if dead != old.isDead() {
+			if dead {
+				p.HP = 0
+			} else {
+				p.revive()
+			}
+		}
+		if p.HP != old.HP {
+			p.Dead = p.HP < 1
+			if p.Dead {
+				// Otherwise wakeUp would undo the edit on today's login.
+				p.Time = g.state.Days
+			}
 		}
 		if old.MarriedTo != p.MarriedTo {
 			if violet != g.state.MarriedToViolet || seth != g.state.MarriedToSeth {
