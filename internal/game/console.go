@@ -27,6 +27,7 @@ type Console struct {
 	refreshScene func()
 	sceneMouse   func(door.Key) bool
 	sceneDirty   bool
+	sceneReset   bool
 	editing      bool
 	pending      []door.Key
 	hangup       bool
@@ -218,6 +219,10 @@ func (c *Console) nextEvent() (door.Key, bool) {
 	if len(c.pending) > 0 {
 		k := c.pending[0]
 		c.pending = c.pending[1:]
+		if c.scene != nil && k == '\f' { // Ctrl-L after a client-side image reset.
+			c.sceneReset = true
+			return 0, false
+		}
 		if c.sceneMouse != nil && c.sceneMouse(k) {
 			return 0, false
 		}

@@ -25,12 +25,23 @@ composites layers in scene order. This preserves palette changes, image
 clipboard operations and scenes that update an earlier image. World and
 menu directory overrides use the existing game asset lookup.
 
-LORD requests the full terminal grid for each Kitty placement. The PNG contains
-the original scene, live game text and a keyboard hint. RIP text-window
-commands set the font cell size, cursor origin, wrapping and scrolling for the
-game text. LORD redraws the image when text or selection changes, and checks
-the terminal size while waiting for input. The fixed-coordinate shop lists
-and blackjack table use the terminal text interface.
+Classic RIP places the complete scene, live text and keyboard hint in one
+Kitty image. Illustrated Kitty can place the status panel, artwork and menu
+separately, so a clock tick or focus change can leave the artwork alone.
+The parts cover the same terminal grid as the original raster. If their
+edges cannot line up with whole cells, LORD uses one image.
+
+LORD stores PNGs by content for the current graphics session. It uploads
+new images with `a=t` and places them with `a=p`. Revisiting a scene can
+reuse its images while redrawing changed text. The cache keeps up to 8 MiB
+of decoded image data and releases the least recently used hidden images
+first. Clearing the screen, switching buffers or resizing invalidates it.
+**Ctrl-L** forces a fresh upload if the terminal lost images on its own.
+Opening a text-only viewport or leaving graphics releases LORD's images.
+
+RIP text-window commands set the font cell size, cursor origin, wrapping
+and scrolling for the game text. The fixed-coordinate shop lists and
+blackjack table use the terminal text interface.
 
 The renderer uses an embedded CP437 bitmap font for labels and game text,
 including a substitute for the original BGI stroke fonts. Characters the
