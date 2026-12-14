@@ -587,7 +587,16 @@ func (g *Game) forestLookToKill() {
 			if g.rip {
 				g.lrdrip("W1")
 			}
-			g.lrdfile("FAIRY")
+			if g.illustratedLayout() {
+				g.sln("")
+				g.lln("  `%EXTRA SPECIAL EVENT!")
+				g.sln("")
+				g.lln("  `2Your journey is interrupted by the sound of many tiny voices")
+				g.sln("  squealing in delight. You've come across a group of fairies")
+				g.sln("  bathing in a forest pool.")
+			} else {
+				g.lrdfile("FAIRY")
+			}
 			g.more()
 			g.sclrscr()
 			g.sln("")
@@ -602,20 +611,7 @@ func (g *Game) forestLookToKill() {
 			g.sln("  think to yourself.  Further contemplation is interrupted by")
 			g.sln("  another sharpfully painful prod.")
 			g.sln("")
-			g.lln("  `2(`0A`2)sk for a blessing")
-			if !g.player.HasFairy {
-				g.lln("  `2(`0T`2)ry to catch one to show your friends")
-			}
-			g.sln("")
-			g.lw("  `0Your choice? [`2A`0] : `%")
-			ich = strings.ToUpper(g.getkey())
-			if ich != "T" {
-				ich = "A"
-			}
-			if g.player.HasFairy && ich == "T" {
-				ich = "A"
-			}
-			g.sln(ich)
+			ich = g.forestFairyChoice()
 			if ich == "A" {
 				g.sln("")
 				g.lln("  `%\"Bless me!\" `2you implore the small figure.")
@@ -902,6 +898,31 @@ func (g *Game) forestLookToKill() {
 	}
 }
 
+func (g *Game) forestFairyChoice() string {
+	var choices []rip.Action
+	if g.illustratedLayout() {
+		choices = append(choices, command("A", "Ask for a blessing"))
+		if !g.player.HasFairy {
+			choices = append(choices, command("T", "Try to catch one"))
+		}
+	} else {
+		g.lln("  `2(`0A`2)sk for a blessing")
+		if !g.player.HasFairy {
+			g.lln("  `2(`0T`2)ry to catch one to show your friends")
+		}
+		g.sln("")
+		g.lw("  `0Your choice? [`2A`0] : `%")
+	}
+	ch := strings.ToUpper(g.illustratedKey(choices...))
+	if ch != "T" || g.player.HasFairy {
+		ch = "A"
+	}
+	if !g.illustratedLayout() {
+		g.sln(ch)
+	}
+	return ch
+}
+
 // forestSpecial is forest()'s forest_special(): the WIERD EVENT.
 func (g *Game) forestSpecial() {
 	defer g.location(forestScene("angel-song"))()
@@ -939,6 +960,13 @@ func (g *Game) forestAttackDragon() {
 	dragonScreen := func() {
 		if g.rip {
 			g.lrdrip("2DRAGON")
+		} else if g.illustratedLayout() {
+			g.sclrscr()
+			g.sln("")
+			g.lln("  `2The dragon's lair opens in the side of the mountain.")
+			g.sln("  The remains of its victims lie scattered at the entrance.")
+			g.sln("")
+			g.sln("  Will you face the dragon or run for your life?")
 		} else {
 			g.lrdfile("LAIRANS")
 		}
@@ -958,14 +986,18 @@ func (g *Game) forestAttackDragon() {
 	dragonScreen()
 	for {
 		for {
-			g.commandPrompt()
-			ch = strings.ToUpper(g.getkey())
-			g.sw(ch)
+			if g.illustratedLayout() {
+				ch = strings.ToUpper(g.illustratedKey(command("A", "Attack the dragon"), command("R", "Run away")))
+			} else {
+				g.commandPrompt()
+				ch = strings.ToUpper(g.getkey())
+				g.sw(ch)
+			}
 			if strings.Contains("?AR", ch) {
 				break
 			}
 		}
-		if !g.rip {
+		if !g.rip && !g.illustratedLayout() {
 			g.sln(ch)
 		}
 		switch ch {

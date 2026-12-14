@@ -25,12 +25,13 @@ func (g *Game) administration() (bool, error) {
 			g.getState(false)
 			return fmt.Sprintf("Realm day %d   |   %d warrior records", g.state.Days, g.playerLength()), nil
 		},
-		ResetLabel: "Refill offline forest and player fights",
+		ResetLabel: "Revive offline warriors and refill fights",
 		Reset: func() error {
 			g.sweepOffline()
 			for i, n := 0, g.playerLength(); i < n; i++ {
 				p := g.playerGetLocked(int64(i))
 				if !p.OnNow && p.Name != "X" {
+					p.revive()
 					p.ForestFights = min(g.Settings.ForestFights, 32000)
 					if p.ForestFights <= 0 {
 						p.ForestFights = 15

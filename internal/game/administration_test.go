@@ -1,6 +1,7 @@
 package game
 
 import (
+	"bytes"
 	"io"
 	"strings"
 	"testing"
@@ -33,6 +34,97 @@ func TestSysopBeforePlay(t *testing.T) {
 	p.ReLoad()
 	if p.ForestFights != 7 || p.PvPFights != g.Settings.PvPFightsPerDay || g.state.Days != before+1 || p.Exp != 100 {
 		t.Fatalf("fights %d/%d day %d xp %d", p.ForestFights, p.PvPFights, g.state.Days, p.Exp)
+	}
+}
+
+func TestResetDayAllowsSameDayLogin(t *testing.T) {
+	t.Setenv("RENEGADE_LORD_GRAPHICS", "ansi")
+	ctx := door.Local("Test")
+	ctx.Operator = true
+	var out bytes.Buffer
+	sess, err := door.Open(ctx, strings.NewReader("ryp\re"+strings.Repeat("\r", 8)+"qy"), &out, door.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sess.Close()
+	g := New(t.TempDir(), sess)
+	g.createLog(false)
+	day := g.state.Days
+	g.Settings.ForestFights, g.Settings.PvPFightsPerDay = 9, 3
+	add := func(name string, dead bool, hp int64) *Player {
+		p := g.playerNew(false)
+		p.Name, p.Clss, p.Time = name, 1, day
+		p.Dead, p.HP, p.HPMax = dead, hp, 46
+		p.ForestFights, p.PvPFights, p.Bank = 0, 0, 100
+		p.Put()
+		return p
+	}
+	fallen := add("Zildorf", true, 0)
+	fallen.RealName = playerAccount(g.Ctx.PlayerKey())
+	fallen.Put()
+	wounded := add("Wounded", false, 12)
+	zero := add("Zero", false, 0)
+	deleted := add("X", true, 0)
+	if code, err := g.Run(); code != 0 || err != nil {
+		t.Fatalf("exit %d: %v", code, err)
+	}
+	for _, p := range []*Player{fallen, wounded, zero} {
+		p.ReLoad()
+		if p.Dead || p.ForestFights != 9 || p.PvPFights != 3 || p.Time != day || p.Bank != 100 {
+			t.Errorf("%s: dead=%t fights=%d/%d day=%d bank=%d", p.Name, p.Dead, p.ForestFights, p.PvPFights, p.Time, p.Bank)
+		}
+	}
+	deleted.ReLoad()
+	if fallen.HP != 46 || zero.HP != 46 || wounded.HP != 12 || !deleted.Dead || deleted.ForestFights != 0 {
+		t.Errorf("HP after reset: fallen=%d zero=%d wounded=%d deleted=%d", fallen.HP, zero.HP, wounded.HP, deleted.HP)
+	}
+	if g.state.Days != day || !strings.Contains(out.String(), "Town Square") || strings.Contains(out.String(), "until TOMORROW") {
+		t.Fatalf("did not reach Town Square on day %d", day)
+	}
+}
+
+func TestSysopEditDeath(t *testing.T) {
+	for _, tc := range []struct {
+		name, keys string
+		dead       bool
+		hp         int64
+		wantDead   bool
+		wantHP     int64
+	}{
+		{"mark dead", "72y", false, 12, true, 0},
+		{"revive", "71y", true, 0, false, 46},
+		{"revive with zero HP", "71y", false, 0, false, 46},
+		{"cancel", "71n", true, 0, true, 0},
+		{"heal", "312\ry", true, 0, false, 12},
+		{"zero HP", "30\ry", false, 12, true, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx := door.Local("Test")
+			ctx.Operator = true
+			// Edit offline warriors > first record > Warrior > Dead or HP.
+			sess, err := door.Open(ctx, strings.NewReader("c12"+tc.keys+"qqqq"), io.Discard, door.Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer sess.Close()
+			g := New(t.TempDir(), sess)
+			defer g.onExit()
+			g.createLog(false)
+			p := g.playerNew(false)
+			p.Name, p.Dead, p.HP, p.HPMax = "Sierra", tc.dead, tc.hp, 46
+			p.ForestFights = 2
+			p.Put()
+			if play, err := g.administration(); play || err != nil {
+				t.Fatal(play, err)
+			}
+			p.ReLoad()
+			if p.Dead != tc.wantDead || p.HP != tc.wantHP || p.ForestFights != 2 {
+				t.Errorf("dead=%t HP=%d fights=%d", p.Dead, p.HP, p.ForestFights)
+			}
+			if tc.wantDead && !tc.dead && p.Time != g.state.Days {
+				t.Error("new death would be cleared at next login")
+			}
+		})
 	}
 }
 

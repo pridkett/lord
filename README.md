@@ -209,12 +209,17 @@ Board operators see a menu before play. Press **P** or Enter to play, or
 and account identity are required. Alias and security level alone grant
 no access.
 
-**R** refills forest and player fights for offline warriors. **A** rotates the log, advances
+**R** refills forest and player fights for all offline warriors and revives
+fallen warriors at full HP. Wounded survivors keep their current HP.
+The realm stays on the same day. **A** rotates the log, advances
 the realm day and runs daily and module maintenance, including normal
 retirement and tournament rules. Warriors get their usual new-day effects
 on entry. Shared GameServer realms remain under server control.
 
 Use **C** to edit offline warriors, equipment, class, skills, charm and relationships.
+Select a warrior, then **Warrior → Dead**. Choose **false** to revive a
+fallen warrior at full HP or **true** to set HP to zero and block play
+for the rest of the realm day. Editing HP also updates the death status.
 
 The ANSI console features a red dragon on color terminals
 at least 78 columns by 24 rows. Smaller or monochrome screens use a compact

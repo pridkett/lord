@@ -99,6 +99,16 @@ type Player struct {
 	remoteBase  map[string]any
 }
 
+// A warrior can have zero HP even when the stored flag is clear.
+func (p *Player) isDead() bool { return p.Dead || p.HP < 1 }
+
+func (p *Player) revive() {
+	if p.isDead() {
+		p.Dead = false
+		p.HP = p.HPMax
+	}
+}
+
 // State is State_Def (state.bin): the game-wide record.
 type State struct {
 	LatestHero      string `rec:"String:20,def=Master Turgon"`
