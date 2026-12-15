@@ -10,8 +10,10 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"log/slog"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/lord/internal/assets"
@@ -30,13 +32,20 @@ func run(args []string) int {
 		fmt.Fprintln(os.Stderr, "lord:", err)
 		return 1
 	}
+	if (o.cmd != "" && o.cmd != "play") || o.igm != "" {
+		// Commands with no caller session log to Renegade's pipe, or stderr.
+		door.StartLogging()
+		defer door.FlushLogs(time.Second)
+	}
 	if o.igm != "" {
 		g := game.New(dir, nil)
 		g.LoadSettings(o.prefix, o.menu)
 		if err := g.ManageIGM(o.igm, o.installIGM); err != nil {
+			slog.Error("IGM change failed", "igm", o.igm, "install", o.installIGM, "error", err)
 			fmt.Fprintln(os.Stderr, "lord:", err)
 			return 1
 		}
+		slog.Info("IGM changed", "igm", o.igm, "install", o.installIGM)
 		return 0
 	}
 	switch o.cmd {
@@ -55,7 +64,12 @@ func run(args []string) int {
 			fmt.Fprintln(os.Stderr, "lord: reset shared realms on the game server")
 			return 1
 		}
-		g.Reset()
+		if err := g.Reset(); err != nil {
+			slog.Error("world reset failed", "dir", dir, "error", err)
+			fmt.Fprintln(os.Stderr, "lord:", err)
+			return 1
+		}
+		slog.Warn("world reset from the command line", "dir", dir)
 		fmt.Println("The game has been reset.")
 		return 0
 	}
@@ -77,6 +91,9 @@ func run(args []string) int {
 	g := game.New(dir, sess)
 	g.LoadSettings(o.prefix, o.menu)
 	code, err = g.Run()
+	if err != nil {
+		slog.Error("game ended with an error", "exit_code", code, "error", err)
+	}
 	sess.Close()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "lord:", err)
