@@ -1,6 +1,10 @@
 package game
 
-import "os"
+import (
+	"errors"
+	"io/fs"
+	"os"
+)
 
 // LoadSettings is cmdline(): lord.ini, then the -P/-M overrides.
 func (g *Game) LoadSettings(prefix, menu string) {
@@ -20,7 +24,11 @@ func (g *Game) LoadSettings(prefix, menu string) {
 }
 
 // Reset is cmdline()'s RESET: delete state.bin and player.bin.
-func (g *Game) Reset() {
-	_ = os.Remove(g.gamedir("state.bin"))
-	_ = os.Remove(g.gamedir("player.bin"))
+func (g *Game) Reset() error {
+	for _, name := range []string{"state.bin", "player.bin"} {
+		if err := os.Remove(g.gamedir(name)); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			return err
+		}
+	}
+	return nil
 }

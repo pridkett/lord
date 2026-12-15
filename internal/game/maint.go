@@ -1,12 +1,14 @@
 package game
 
 import (
+	"log/slog"
 	"sort"
 )
 
 // tournamentOver is tournament_over(): a days-mode tournament has ended;
 // crown the winner and leave.
 func (g *Game) tournamentOver() {
+	slog.Info("tournament over", "days", g.Tournament.Days)
 	var a []*Player
 
 	for _, p := range g.allPlayers() {
@@ -351,7 +353,9 @@ func (g *Game) dailyMaintTalkNow(file string, pl *Player) {
 	for len(all) > 18 {
 		all = all[1:]
 	}
-	_ = writeLines(file, all...)
+	if err := writeLines(file, all...); err != nil {
+		slog.Error("daily maintenance could not write", "file", file, "error", err)
+	}
 }
 
 // dailyMaint is daily_maint(): the first caller of the day runs the
@@ -374,6 +378,7 @@ func (g *Game) dailyMaint() {
 	}
 	g.sw(".")
 	st.Days++
+	slog.Info("daily maintenance", "day", st.Days)
 	g.sw(".")
 	if g.Tournament.Enabled && g.Tournament.Days > 0 && g.Tournament.Days <= st.Days {
 		g.tournamentOver()
