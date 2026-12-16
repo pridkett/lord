@@ -5,9 +5,10 @@ go 1.26.5
 require (
 	github.com/charmbracelet/x/ansi v0.12.0
 	github.com/creack/pty v1.1.24
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/pridkett/agentterm v0.0.0-20261214021831-bd5051349b67
 	github.com/pridkett/bbs-common v0.7.1-0.20261215015105-8264b9fe47d9
-	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261215015353-2e4dd061f205
+	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261216021910-fec6ea96d25d
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/image v0.49.0
 	golang.org/x/text v0.45.0
@@ -19,7 +20,6 @@ require (
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-runewidth v0.0.27 // indirect
-	github.com/modelcontextprotocol/go-sdk v1.9.1 // indirect
 	github.com/segmentio/asm v1.1.3 // indirect
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/yosida95/uritemplate/v3 v3.0.2 // indirect

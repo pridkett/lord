@@ -32,6 +32,8 @@ func (g *Game) forest() {
 		if g.player.Horse {
 			choices = append(choices, command("T", "Ride to tavern"))
 		}
+		p := g.player
+		g.consoleView(forestView{HP: p.HP, MaxHP: p.HPMax, ForestFights: p.ForestFights, Gold: p.Gold, Gems: p.Gem})
 		g.sess.ConsolePrompt("forest")
 		ch = strings.ToUpper(g.illustratedKey(choices...))
 		// The vulture message stays on screen until the next command.
