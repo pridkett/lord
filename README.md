@@ -35,6 +35,18 @@ as UTF-8.  Worlds written before the move to UTF-8 (including Synchronet LORD
 game directories) still load: their CP437 names and messages are decoded when
 read and saved back as UTF-8.
 
+## Realm time
+
+Arrival times in **Warriors in the Realm Now** use the door process's
+local clock in the original 12-hour format without AM or PM. Both
+midnight and noon appear as 12:00. The game checks the same local
+calendar date when it opens the daily log and runs maintenance on the
+first check of a new day. The command prompt shows time remaining.
+
+Renegade passes its `TZ` environment variable to the MCP worker. The
+standard Compose setup uses `RENEGADE_TZ` and defaults to UTC. Changing
+the server timezone can change when players receive their daily turns.
+
 ## Command line
 
 ```

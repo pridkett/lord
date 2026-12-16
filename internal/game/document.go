@@ -190,6 +190,7 @@ func (g *Game) readDocumentPage(doc readingDocument, pager *screen.DocumentPager
 			width, height, drawnTop = cols, rows, page.FirstLine
 		}
 
+		g.sess.ConsolePrompt("document")
 		key := g.documentKey(!page.HasNext())
 		var target string
 		if key >= '1' && key <= '9' && int(key-'1') < len(doc.links) {
@@ -293,12 +294,12 @@ func (g *Game) drawDocument(doc readingDocument, page screen.DocumentPage, cols,
 		if page.FirstLine > 0 || page.HasNext() {
 			printAt(rows-2, fmt.Sprintf("Lines %d-%d of %d", page.FirstLine+1, page.FirstLine+len(page.Lines), page.TotalLines), 7)
 		}
-		hint := "Up/Down  PgUp/PgDn  Home/End  Enter/Esc: Back"
+		hint := "N/Space: Next  P: Prev  Up/Down  PgUp/PgDn  Home/End  Enter/Esc: Back"
 		if len(doc.links) > 0 {
-			hint = "Arrows/PgUp/PgDn: Scroll   1-9: Links   Esc: Back"
+			hint = "N/Space: Next  P: Prev  Arrows/PgUp/PgDn  1-9: Links  Enter/Esc: Back"
 		}
 		if cols < len(hint)+inset {
-			hint = "PgUp/PgDn  Esc: Back"
+			hint = "N/P: Page  Esc: Back"
 		}
 		printAt(rows-1, hint, 14)
 	}

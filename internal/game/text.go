@@ -551,6 +551,7 @@ func (g *Game) moreNomail() {
 	} else if !g.illustratedLayout() {
 		g.lw("  `2<`0MORE`2>")
 	}
+	g.sess.ConsolePrompt("more")
 	g.illustratedKey(command("\r", "Continue"))
 	g.dismissMore()
 	g.con.Attr = oa
@@ -586,6 +587,7 @@ func (g *Game) more() {
 	} else if !g.illustratedLayout() {
 		g.lw("  `2<`0MORE`2>")
 	}
+	g.sess.ConsolePrompt("more")
 	g.illustratedKey(command("\r", "Continue"))
 	g.dismissMore()
 	g.con.Attr = oa

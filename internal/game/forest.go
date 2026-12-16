@@ -32,6 +32,7 @@ func (g *Game) forest() {
 		if g.player.Horse {
 			choices = append(choices, command("T", "Ride to tavern"))
 		}
+		g.sess.ConsolePrompt("forest")
 		ch = strings.ToUpper(g.illustratedKey(choices...))
 		// The vulture message stays on screen until the next command.
 		g.showLocation(forestPath)

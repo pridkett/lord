@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/creack/pty"
 	"github.com/pridkett/doorgames-common/door"
 )
@@ -93,5 +94,18 @@ func TestTownTimeLeftUsesActiveSession(t *testing.T) {
 				t.Fatalf("missing session time %q or normal exit", tc.want)
 			}
 		})
+	}
+}
+
+func TestClassicTownMenuCommands(t *testing.T) {
+	var out bytes.Buffer
+	g := documentTestGame(t, "", &out)
+	g.lrdfile("MAIN")
+	g.con.Flush()
+	text := ansi.Strip(out.String())
+	for _, label := range []string{"(D)aily Happenings", "(M)ake an Announcement", "(4) Time Left", "(R)ead Mail"} {
+		if !strings.Contains(text, label) {
+			t.Errorf("missing %s in town menu", label)
+		}
 	}
 }

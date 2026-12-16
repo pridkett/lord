@@ -154,6 +154,7 @@ func (g *Game) tournamentCheck() {
 		} else {
 			g.lln("  `2<`0MORE`2>")
 		}
+		g.sess.ConsolePrompt("more")
 		g.getkey()
 		p.OnNow = false
 		p.Put()
@@ -172,6 +173,7 @@ func (g *Game) tournamentCheck() {
 		} else {
 			g.lln("  `2<`0MORE`2>")
 		}
+		g.sess.ConsolePrompt("more")
 		g.getkey()
 		p.OnNow = false
 		p.Put()

@@ -168,3 +168,17 @@ func TestMarkdownDocumentReferences(t *testing.T) {
 		t.Fatal("accepted an invalid terminal hyperlink")
 	}
 }
+
+func TestInstructionsPrintablePaging(t *testing.T) {
+	var out bytes.Buffer
+	g := documentTestGame(t, "nP N\r", &out)
+	g.instructions()
+	for _, want := range []string{"N/Space: Next", "P: Prev", "WELCOME TO THE ADVENTURE", "mature subject matter", "GOOD LUCK AND HAPPY GAMING"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+	if strings.Count(out.String(), "WELCOME TO THE ADVENTURE") != 2 {
+		t.Error("P did not return to first page")
+	}
+}

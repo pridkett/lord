@@ -85,6 +85,7 @@ func (g *Game) tournamentOver() {
 	} else {
 		g.lln("  `2<`0MORE`2>")
 	}
+	g.sess.ConsolePrompt("more")
 	g.getkey()
 	g.state.WonBy = rec
 	g.state.LatestHero = name

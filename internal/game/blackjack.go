@@ -191,6 +191,7 @@ func (g *Game) blackjackPlayHand(startgold int64) {
 		} else {
 			g.lw("`2<`0MORE`2>")
 		}
+		g.sess.ConsolePrompt("more")
 		g.getkey()
 		for wi := 0; wi < 6; wi++ {
 			g.sw("\b")

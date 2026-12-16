@@ -229,7 +229,7 @@ func (g *Game) mainPrompt() {
 		g.sln("  The Town Square")
 		g.foreground(8)
 		g.sln("  (? for menu)")
-		g.sln("  (F,S,K,A,H,V,I,T,Y,L,W,D,C,O,X,M,P,4,Q)")
+		g.sln("  (F,S,K,A,H,V,I,T,Y,L,W,R,D,C,O,X,M,P,4,Q)")
 		g.commandPrompt()
 	}
 }
