@@ -652,6 +652,7 @@ func (g *Game) talkToBard() {
 	}
 	for !done {
 		var ch string
+		g.sess.ConsolePrompt("seth_able")
 		if illustrated {
 			portrait := g.sethGreeting()
 			g.showLocation(portrait.location)

@@ -30,3 +30,21 @@ func TestConsoleShopPrompts(t *testing.T) {
 		t.Fatalf("prompts %q, weapon %d", prompts, g.player.WeaponNum)
 	}
 }
+
+func TestConsoleBardPrompt(t *testing.T) {
+	var prompts []string
+	sess, err := door.Open(door.Local("Reader"), strings.NewReader("AR"), io.Discard, door.Options{
+		SetConsolePrompt: func(prompt string) { prompts = append(prompts, prompt) },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sess.Close()
+	g := New(t.TempDir(), sess)
+	g.buildTxtIndex()
+	g.player = &Player{Level: 1, Sex: "M", SeenBard: true}
+	g.talkToBard()
+	if !slices.Equal(prompts, []string{"seth_able", "seth_able"}) {
+		t.Fatalf("bard prompts %q", prompts)
+	}
+}
