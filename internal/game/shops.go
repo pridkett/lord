@@ -54,6 +54,7 @@ func (g *Game) kingArthurs() {
 	for {
 		prompt()
 		g.commandPrompt()
+		g.sess.ConsolePrompt("weapon_shop")
 		ch = strings.ToUpper(g.illustratedKey(choices...))
 		if !g.rip {
 			g.sln(ch)
@@ -387,6 +388,7 @@ func (g *Game) abdulsArmour() {
 			g.lln("  `5Abduls Armour `8(B,S,Y,R)  (? for menu)")
 		}
 		g.commandPrompt()
+		g.sess.ConsolePrompt("armour_shop")
 		ch = strings.ToUpper(g.illustratedKey(command("B", "Buy armour"), command("S", "Sell armour"), command("R", "Return"), command("L", "Price list"), command("Y", "Your stats")))
 		if !g.rip {
 			g.sln(ch)

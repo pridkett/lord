@@ -743,6 +743,7 @@ func (g *Game) start() {
 			g.lrdfile("ACCESSD")
 		}
 	}
+	g.sess.ConsolePrompt("more")
 	g.illustratedKey(command("\r", "Continue"))
 	g.sclrscr()
 	if g.rip {

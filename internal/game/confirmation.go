@@ -24,6 +24,7 @@ func (g *Game) yesNoPrompt(question, suffix, defaultKey string) string {
 }
 
 func (g *Game) yesNoKey(defaultKey, yes, no string) string {
+	g.sess.ConsolePrompt("yes_no")
 	scene := g.illustration
 	if scene == nil {
 		key := strings.ToUpper(g.getkey())

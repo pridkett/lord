@@ -86,6 +86,7 @@ func (g *Game) violetMore() {
 	g.player.Put()
 	g.checkMail()
 	for {
+		g.sess.ConsolePrompt("more")
 		if k := g.illustratedKey(command("\r", "Continue")); k == "\r" || k == " " || k == "\x1b" {
 			break
 		}

@@ -105,6 +105,7 @@ func (g *Game) equipmentMenu(shop equipmentShop, buy, sell func()) {
 	}
 	for {
 		_, equipped := shop.equipped(g.player)
+		g.sess.ConsolePrompt(shop.item + "_shop")
 		var choice string
 		if g.illustrated {
 			g.sclrscr()
