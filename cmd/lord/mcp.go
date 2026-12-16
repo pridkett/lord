@@ -29,7 +29,7 @@ func serveMCP(dir string, o options) error {
 		})
 	console.AddChoiceTool(server, "get_character_status", "Display your warrior's stats from the Town Square.", "town_square", 'V')
 	console.AddChoiceTool(server, "read_mail", "Read your warrior's mail from the Town Square. Normal delivery may consume mail or prompt for a response.", "town_square", 'R')
-	console.AddChoiceTool(server, "visit_red_dragon_inn", "Enter the Red Dragon Inn from the Town Square.", "town_square", 'I')
+	console.AddChoiceTool(server, "visit_red_dragon_inn", "Enter the Red Dragon Inn from the Town Square. X in town toggles Xpert Mode for this session to skip inn and equipment shop banners. Use L for shop lists. The bank still shows its banner.", "town_square", 'I')
 	console.AddChoiceTool(server, "woo_violet", "Approach Violet from the Red Dragon Inn, subject to the usual game rules.", "red_dragon_inn", 'F')
 	console.AddChoiceTool(server, "wink_at_violet", "Wink while talking to Violet.", "violet", 'W')
 	console.AddChoiceTool(server, "visit_forest", "Enter the forest from the Town Square.", "town_square", 'F')
