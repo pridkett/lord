@@ -129,6 +129,14 @@ func (g *Game) showStats() {
 	g.lln("`2  Weapon       : `0" + spacePad(p.Weapon, 17) + " `2Attack Strength    : `0" + prettyInt(p.Str))
 	g.lln("`2  Armour       : `0" + spacePad(p.Arm, 17) + " `2Defensive Strength : `0" + prettyInt(p.Def))
 	g.lln("`2  Charm        : `0" + spacePad(prettyInt(p.Cha), 17) + " `2Gems               : `0" + prettyInt(p.Gem))
+	// Snapshot only after the numbered rows have been displayed. A page
+	// break or incoming mail must still use its own ordinary prompt.
+	g.consoleView(warriorView{
+		Name: dispStr(p.Name), Level: p.Level, Experience: p.Exp, HP: p.HP, MaxHP: p.HPMax,
+		ForestFights: p.ForestFights, PlayerFights: p.PvPFights, Gold: p.Gold, Bank: p.Bank,
+		Weapon: dispStr(p.Weapon), Armour: dispStr(p.Arm), Strength: p.Str, Defense: p.Def,
+		Charm: p.Cha, Gems: p.Gem,
+	})
 	g.sln("")
 	g.getState(false)
 	if g.state.MarriedToViolet == int64(p.Record) {

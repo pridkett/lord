@@ -658,8 +658,12 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 			break
 		}
 		// NOTE: This prompt is being left non-normalized...
+		actions := g.battleActions()
+		if g.PlainConsole {
+			g.consoleView(fightView(player, op, actions))
+		}
 		g.sess.ConsolePrompt("fight")
-		ch := strings.ToUpper(g.illustratedKey(g.battleActions()...))
+		ch := strings.ToUpper(g.illustratedKey(actions...))
 		if ch == "\r" {
 			ch = "A"
 		}

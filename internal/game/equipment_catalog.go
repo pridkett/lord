@@ -12,7 +12,8 @@ import (
 )
 
 const (
-	equipmentCount = 15
+	// EquipmentCount is the last item number in both shop lists.
+	EquipmentCount = 15
 	catalogLeft    = 2
 	catalogTop     = 4
 )
@@ -66,7 +67,7 @@ func (shop equipmentShop) wasted(g *Game, n int64) bool {
 }
 
 func (shop equipmentShop) anyWasted(g *Game) bool {
-	for n := int64(1); n <= equipmentCount; n++ {
+	for n := int64(1); n <= EquipmentCount; n++ {
 		if shop.wasted(g, n) {
 			return true
 		}
@@ -169,8 +170,8 @@ func (g *Game) equipmentCatalog(shop equipmentShop, buying bool) int64 {
 			height := max(1, g.sess.ScreenProfile().Rows) * s.Text.Window.Cell.Y
 			stride = (rip.IllustratedHeight + height - 1) / height
 		}
-		capacity := min(equipmentCount, max(1, (rows-catalogTop-4)/stride))
-		first = min(selected, equipmentCount-capacity+1, max(first, selected-capacity+1))
+		capacity := min(EquipmentCount, max(1, (rows-catalogTop-4)/stride))
+		first = min(selected, EquipmentCount-capacity+1, max(first, selected-capacity+1))
 		end := first + capacity
 		width := min(cols-2*catalogLeft, 70)
 		frame := catalogFrame{cols, rows, stride, selected, first, number}
@@ -191,7 +192,7 @@ func (g *Game) equipmentCatalog(shop equipmentShop, buying bool) int64 {
 			col, row := g.viewportCell(x, y)
 			switch {
 			case wheel != 0:
-				selected = min(equipmentCount, max(1, selected+wheel))
+				selected = min(EquipmentCount, max(1, selected+wheel))
 				number = ""
 			case row >= catalogTop && row < catalogTop+(end-first)*stride && col >= catalogLeft && col < catalogLeft+width:
 				selected = first + (row-catalogTop)/stride
@@ -235,9 +236,9 @@ func (g *Game) equipmentCatalog(shop equipmentShop, buying bool) int64 {
 			case door.KeyHome:
 				selected = 1
 			case door.KeyEnd:
-				selected = equipmentCount
+				selected = EquipmentCount
 			}
-			selected = min(equipmentCount, max(1, selected))
+			selected = min(EquipmentCount, max(1, selected))
 			number = ""
 		case door.KeyBackspace:
 			if len(number) > 0 {
@@ -248,7 +249,7 @@ func (g *Game) equipmentCatalog(shop equipmentShop, buying bool) int64 {
 				number += string(rune(key))
 			}
 		}
-		if n, err := strconv.Atoi(number); err == nil && n > 0 && n <= equipmentCount {
+		if n, err := strconv.Atoi(number); err == nil && n > 0 && n <= EquipmentCount {
 			selected = n
 			number = strconv.Itoa(n)
 		}

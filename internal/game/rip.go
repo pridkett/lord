@@ -127,7 +127,7 @@ func (g *Game) ripStock(shop equipmentShop, lines []string) []string {
 			continue
 		}
 		n, _ := strconv.ParseInt(m[1], 10, 64)
-		if n < 1 || n > equipmentCount || !shop.wasted(g, n) {
+		if n < 1 || n > EquipmentCount || !shop.wasted(g, n) {
 			out = append(out, line)
 			continue
 		}

@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"errors"
+	"strconv"
 
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/doorgames-common/doormcp"
@@ -9,8 +11,12 @@ import (
 )
 
 func serveMCP(dir string, o options) error {
+	return o.worker.Serve(gameServer(dir, o))
+}
+
+func gameServer(dir string, o options) *doormcp.Server {
 	server := doormcp.NewGameServer("lord", game.Version,
-		"Open your character's console and follow the current prompt. Read character mail from the Town Square; the game can also deliver it between moves.")
+		"Open your console and follow the current prompt. Use state for stats, forest, fight and shop decisions. Check text for events, mail and confirmations between moves.")
 	// LORD's byte-range liveness locks belong to the OS process. Terminal
 	// sessions run in separate processes, so the worker hosts one at a time.
 	console := doormcp.AddGameConsoleTools(server, 1,
@@ -27,7 +33,7 @@ func serveMCP(dir string, o options) error {
 			}
 			return err
 		})
-	console.AddChoiceTool(server, "get_character_status", "Display your warrior's stats from the Town Square.", "town_square", 'V')
+	console.AddChoiceTool(server, "get_character_status", "Display your warrior's stats from the Town Square. Read state for the displayed attributes and text for additional effects and mail.", "town_square", 'V')
 	console.AddChoiceTool(server, "read_mail", "Read your warrior's mail from the Town Square. Normal delivery may consume mail or prompt for a response.", "town_square", 'R')
 	console.AddChoiceTool(server, "visit_red_dragon_inn", "Enter the Red Dragon Inn from the Town Square. X in town toggles Xpert Mode for this session to skip inn and equipment shop banners. Use L for shop lists. The bank still shows its banner.", "town_square", 'I')
 	console.AddChoiceTool(server, "visit_seth_able", "Approach Seth Able at the Red Dragon Inn.", "red_dragon_inn", 'H')
@@ -35,5 +41,78 @@ func serveMCP(dir string, o options) error {
 	console.AddChoiceTool(server, "woo_violet", "Approach Violet from the Red Dragon Inn, subject to the usual game rules.", "red_dragon_inn", 'F')
 	console.AddChoiceTool(server, "wink_at_violet", "Wink while talking to Violet.", "violet", 'W')
 	console.AddChoiceTool(server, "visit_forest", "Enter the forest from the Town Square.", "town_square", 'F')
-	return o.worker.Serve(server)
+	console.AddChoiceTool(server, "look_for_trouble", "Search once from the forest. Check the resulting prompt for an event or a fight. A fight includes state.choices.", "forest", 'L')
+	doormcp.AddTool(server, "fight_round", "Choose one action offered at fight. Stop at the next decision, including skill and heal prompts. Read text for the outcome.", true,
+		func(ctx context.Context, c doormcp.Caller, in struct {
+			doormcp.ConsoleStep
+			Choice string `json:"choice" jsonschema:"A choice from the current state.choices, such as attack, run or stats"`
+		}) (doormcp.ConsoleFrame, error) {
+			return console.RunAction(ctx, c, in.ConsoleStep, "fight", "fight_round", in.Choice, fightRound(in.Choice))
+		})
+	doormcp.AddTool(server, "list_shop_items", "Display the current weapon or armour shop's price list. Red marks the warning shown in the shop.", true,
+		func(ctx context.Context, c doormcp.Caller, in struct {
+			doormcp.ConsoleStep
+			Page *int `json:"page,omitempty" jsonschema:"Omit or use 1 for the single list"`
+		}) (doormcp.ConsoleFrame, error) {
+			if in.Page != nil && *in.Page != 1 {
+				return doormcp.ConsoleFrame{}, doormcp.Refuse("The shop has one page.")
+			}
+			return console.RunAction(ctx, c, in.ConsoleStep, "", "list_shop_items", in.Page, shopAction(0))
+		})
+	doormcp.AddTool(server, "buy_item", "Request a numbered item at the weapon or armour shop. Review the offer in state. Confirm separately with Y or N at yes_no.", true,
+		func(ctx context.Context, c doormcp.Caller, in struct {
+			doormcp.ConsoleStep
+			Item int `json:"item" jsonschema:"Number from list_shop_items"`
+		}) (doormcp.ConsoleFrame, error) {
+			if in.Item < 1 || in.Item > game.EquipmentCount {
+				return doormcp.ConsoleFrame{}, doormcp.Refuse("Choose a number on the price list.")
+			}
+			return console.RunAction(ctx, c, in.ConsoleStep, "", "buy_item", in.Item, shopAction(in.Item))
+		})
+	return server
+}
+
+// A surviving opponent may immediately offer the same prompt again.
+func fightRound(choice string) doormcp.ConsoleAction {
+	sent := false
+	return func(f doormcp.ConsoleFrame) (string, any) {
+		if sent {
+			return "", nil
+		}
+		view, _ := f.State.(game.FightView)
+		key := view.Key(choice)
+		if key == "" {
+			return "", "Choose an action offered at this fight."
+		}
+		sent = true
+		return key, nil
+	}
+}
+
+// A shop lists all its stock on one screen. Only the corresponding number
+// editor may consume an item selection. Never answer the confirmation.
+func shopAction(item int) doormcp.ConsoleAction {
+	var numberPrompt string
+	return func(f doormcp.ConsoleFrame) (string, any) {
+		if numberPrompt == "" {
+			switch f.Prompt {
+			case "weapon_shop":
+				numberPrompt = "weapon_number"
+			case "armour_shop":
+				numberPrompt = "armour_number"
+			default:
+				return "", "Enter the weapon or armour shop first."
+			}
+			if item == 0 {
+				return "L", nil
+			}
+			return "B", nil
+		}
+		if item != 0 && f.Prompt == numberPrompt {
+			keys := strconv.Itoa(item) + "\n"
+			item = 0
+			return keys, nil
+		}
+		return "", nil
+	}
 }

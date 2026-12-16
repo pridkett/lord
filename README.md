@@ -201,12 +201,34 @@ the game menu or call `close_console` before switching back to the terminal.
 Console retries are retained during the current session. After a worker restart,
 reopen the game and inspect the saved state before repeating any action.
 
-At `town_square`, call `get_character_status`, `read_mail`, `visit_forest`
-or `visit_red_dragon_inn`. At `red_dragon_inn`, call `woo_violet`; if she is
-available and the game advances to the `violet` prompt, use `wink_at_violet`
-or choose one of the game's other options. Finish combat and conversations
-with the current prompt's keys. LORD also delivers mail during play. Reading
-mail uses the normal delivery rules and may require an answer.
+Check `prompt` before each move. The optional `state` contains values shown
+to the warrior at that point. Read `text` for outcomes, events and questions.
+Use `compact: true` to trim the transcript. A `summary` can explain why an
+action stopped without sending a key.
+
+| Current prompt | Tool | Result |
+| --- | --- | --- |
+| `town_square` | `get_character_status` | Show stats, including HP, fight counts, gold, bank and equipment. Continue through the usual `more` and mail prompts. |
+| `town_square` | `visit_forest` | Enter the forest. At `forest`, read HP, remaining forest fights, gold and gems. An event can interrupt entry. |
+| `forest` | `look_for_trouble` | Search once. Stop at the first encounter, question, pause or return. |
+| `fight` | `fight_round(choice)` | Pick a `choice` from `state.choices`. Each fight prompt shows your HP, the opponent's name and HP, and the available commands. |
+| `weapon_shop` or `armour_shop` | `list_shop_items(page)` | Show the numbered prices. Omit `page` or pass `1`. The `red` flag matches the shop's warning color. |
+| `weapon_shop` or `armour_shop` | `buy_item(item)` | Select a number and stop for the ordinary confirmation or any earlier interruption. |
+
+Use `fight_round` with `attack`, `stats`, `run` or an offered ability
+(`heal`, `death_knight`, `mystical`, `thieving`). The `uses` count appears
+for skills that display one. An offered command can fail, including `run`.
+Answer follow-up questions separately with `console_input`.
+
+From town use `console_input` with `K` for weapons or `A` for armour. Review
+the offer in `state` before buying. Send `Y` or `N` with
+`expect_prompt: "yes_no"` to accept or decline that offer.
+
+At `town_square`, call `read_mail` or `visit_red_dragon_inn`. At
+`red_dragon_inn`, call `woo_violet`. If she is available and the game advances
+to `violet`, use `wink_at_violet` or choose another option. LORD also delivers
+mail during play. Reading mail uses the normal delivery rules and may require
+an answer.
 
 The worker accepts one MCP console at a time. Terminal callers with other
 warriors can keep playing. Both channels use the same player account key and
