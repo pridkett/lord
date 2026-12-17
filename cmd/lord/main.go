@@ -89,6 +89,7 @@ func run(args []string) int {
 		return 1
 	}
 	g := game.New(dir, sess)
+	defer g.Close()
 	g.LoadSettings(o.prefix, o.menu)
 	code, err = g.Run()
 	if err != nil {

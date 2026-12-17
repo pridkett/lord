@@ -249,6 +249,7 @@ outer:
 			g.lln("  `2(`0R`2)un For Your Life")
 		}
 		g.sln("")
+		g.sess.ConsolePrompt("online_duel")
 		g.lw("  `2Your Command ?  :`0 ")
 		ch := strings.ToUpper(g.getkey())
 		if !g.rip {

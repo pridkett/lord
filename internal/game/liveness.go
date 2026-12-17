@@ -1,8 +1,6 @@
 package game
 
 import (
-	"io"
-	"os"
 	"syscall"
 )
 
@@ -19,19 +17,18 @@ func (g *Game) holdOnline(record int) bool {
 		g.remote.ok("SetPlayer " + itoa(record))
 		return true
 	}
-	f, err := os.OpenFile(g.gamedir("online.lck"), os.O_RDWR|os.O_CREATE, 0o644)
+	f, err := openRanges(g.gamedir("online.lck"))
 	if err != nil {
 		panic(err)
 	}
-	lk := syscall.Flock_t{Type: syscall.F_WRLCK, Whence: io.SeekStart, Start: int64(record), Len: 1}
-	if err := syscall.FcntlFlock(f.Fd(), syscall.F_SETLK, &lk); err != nil {
-		_ = f.Close()
+	if err := f.try(int64(record), 1); err != nil {
+		f.release()
 		if err == syscall.EACCES || err == syscall.EAGAIN {
 			return false
 		}
 		panic(err)
 	}
-	g.online = f
+	g.online, g.onlineSlot = f, int64(record)
 	return true
 }
 
@@ -40,35 +37,27 @@ func (g *Game) sweepOffline() {
 	if g.remote != nil {
 		return
 	}
-	f, err := os.OpenFile(g.gamedir("online.lck"), os.O_RDWR|os.O_CREATE, 0o644)
+	f, err := openRanges(g.gamedir("online.lck"))
 	if err != nil {
 		return
 	}
-	defer func() {
-		// Closing f would drop this process's own liveness lock (POSIX
-		// locks belong to the process), so keep it open while one is held.
-		if g.online == nil {
-			_ = f.Close()
-		}
-	}()
+	defer f.release()
 	for i, p := range g.allPlayers() {
 		if !p.OnNow || (g.player != nil && i == g.player.Record) {
 			continue
 		}
-		lk := syscall.Flock_t{Type: syscall.F_WRLCK, Whence: io.SeekStart, Start: int64(i), Len: 1}
-		if syscall.FcntlFlock(f.Fd(), syscall.F_GETLK, &lk) != nil || lk.Type != syscall.F_UNLCK {
+		// Reserve the byte while clearing stale presence. Login also checks it
+		// before updating the player, so a successful login cannot be erased.
+		if f.try(int64(i), 1) != nil {
 			continue
 		}
-		p.Lock()
-		// A session can claim the slot while we wait for the record lock.
-		lk.Type = syscall.F_WRLCK
-		if syscall.FcntlFlock(f.Fd(), syscall.F_GETLK, &lk) != nil || lk.Type != syscall.F_UNLCK {
-			p.UnLock()
-			continue
-		}
-		p.ReLoad()
-		p.OnNow = false
-		p.Put()
-		p.UnLock()
+		func() {
+			defer f.unlock(int64(i))
+			p.Lock()
+			defer p.UnLock()
+			p.ReLoad()
+			p.OnNow = false
+			p.Put()
+		}()
 	}
 }

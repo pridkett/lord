@@ -234,9 +234,14 @@ to `violet`, use `wink_at_violet` or choose another option. LORD also delivers
 mail during play. Reading mail uses the normal delivery rules and may require
 an answer.
 
-The worker accepts one MCP console at a time. Terminal callers with other
+The worker accepts up to eight MCP consoles. Each local warrior has one controller. Terminal callers with other
 warriors can keep playing. Both channels use the same player account key and
-LORD liveness lock.
+LORD liveness lock. Use `visit_dueling_field` from town and press **S** to
+find a warrior. Confirm the name and the attack separately. If the
+opponent is online they can use `read_mail` in town to accept or decline.
+While waiting, poll with the same step and arguments. At `online_duel`
+press **A** to attack or **R** to run. Remote GameServer realms still
+exclude duels.
 
 ## Afterbaud SysOp menu
 

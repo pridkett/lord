@@ -22,16 +22,20 @@ type arguments = map[string]any
 // format. Drive the introduction and daily messages up to the Town Square.
 func townConsole(t *testing.T) func(string, arguments) doormcp.ConsoleFrame {
 	t.Helper()
-	dir := t.TempDir()
-	caller := doormcp.Caller{Alias: "Willow", BoardID: "board", PlayerID: 7, World: "lord", Grant: "game", Play: true}
+	return enterTown(t, t.TempDir(), nil, 7, "Wren")
+}
+func enterTown(t *testing.T, dir string, worker http.Handler, idNum int64, name string) func(string, arguments) doormcp.ConsoleFrame {
+	t.Helper()
+	caller := doormcp.Caller{Alias: "Willow", BoardID: "board", PlayerID: idNum, World: "lord", Grant: name, Play: true}
 	pf, err := game.OpenRecordFile[game.Player](filepath.Join(dir, "player.bin"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var p game.Player
 	pf.Defaults(&p)
-	p.Name, p.RealName, p.Clss, p.Gold, p.WeaponNum, p.Weapon = "Wren", caller.PlayerKey(), 1, 50000, 0, "Fists"
-	if err := pf.Write(0, &p); err != nil {
+	p.PvPFights = 2
+	p.Name, p.RealName, p.Clss, p.Gold, p.WeaponNum, p.Weapon = name, caller.PlayerKey(), 1, 50000, 0, "Fists"
+	if err := pf.Write(pf.Length(), &p); err != nil {
 		t.Fatal(err)
 	}
 	pf.Close()
@@ -39,7 +43,9 @@ func townConsole(t *testing.T) func(string, arguments) doormcp.ConsoleFrame {
 	if err != nil {
 		t.Fatal(err)
 	}
-	worker := doormcp.BrokerHandler(gameServer(dir, options{}), caller.World)
+	if worker == nil {
+		worker = doormcp.BrokerHandler(gameServer(dir, options{}), caller.World)
+	}
 	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		r.Header.Set(doormcp.CallerHeader, header)
 		worker.ServeHTTP(w, r)
@@ -76,7 +82,7 @@ func townConsole(t *testing.T) func(string, arguments) doormcp.ConsoleFrame {
 			t.Fatal(err)
 		}
 		var f doormcp.ConsoleFrame
-		if err = json.Unmarshal(b, &f); err != nil || !f.Ready {
+		if err = json.Unmarshal(b, &f); err != nil || f.Done {
 			t.Fatalf("%s: %s %v", name, b, err)
 		}
 		id, step = f.Session, f.Step
@@ -218,5 +224,72 @@ func TestMCPShopWaitsForMatchingNumberPrompt(t *testing.T) {
 		if keys, _ := next(doormcp.ConsoleFrame{Prompt: stop}); keys != "" {
 			t.Fatalf("redirected %q at %q", keys, stop)
 		}
+	}
+}
+
+func TestTwoMCPWarriors(t *testing.T) {
+	dir := t.TempDir()
+	worker := doormcp.BrokerHandler(gameServer(dir, options{}), "lord")
+	a := enterTown(t, dir, worker, 7, "Wren")
+	b := enterTown(t, dir, worker, 8, "Falcon")
+	for name, call := range map[string]func(string, arguments) doormcp.ConsoleFrame{"Wren": a, "Falcon": b} {
+		f := call("get_character_status", nil)
+		if !strings.Contains(f.Text, name) {
+			t.Fatal(f)
+		}
+	}
+	pf, err := game.OpenRecordFile[game.Player](filepath.Join(dir, "player.bin"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pf.Close()
+	for i := range 2 {
+		var p game.Player
+		if err := pf.Read(i, &p); err != nil || !p.OnNow {
+			t.Fatalf("warrior %d offline: %v", i, err)
+		}
+	}
+
+	input := func(keys string) arguments { return arguments{"keys": keys} }
+	a("console_input", input("\n"))
+	b("console_input", input("\n"))
+	if f := a("visit_dueling_field", nil); f.Prompt != "slaughter" {
+		t.Fatal(f)
+	}
+	if f := a("console_input", input("SFalcon\nY")); f.Prompt != "yes_no" || !strings.Contains(f.Text, "Attack") {
+		t.Fatal(f)
+	}
+	challenge := input("Y")
+	if f := a("console_input", challenge); f.Ready {
+		t.Fatal(f)
+	}
+	if f := b("read_mail", nil); f.Prompt != "yes_no" || !strings.Contains(f.Text, "Online Duel") {
+		t.Fatal(f)
+	}
+	answer := input("Y")
+	first, second, pending := b, a, challenge
+	f := b("console_input", answer)
+	if !f.Ready {
+		first, second, pending = a, b, answer
+		f = a("console_input", challenge)
+	}
+	if !strings.Contains(f.Text, "ATTACK FIRST") {
+		t.Fatalf("no first strike: %+v", f)
+	}
+	if f = first("console_input", input("\n")); f.Prompt != "online_duel" {
+		t.Fatal(f)
+	}
+	strike := input("A")
+	if f = first("console_input", strike); f.Ready {
+		t.Fatal(f)
+	}
+	if f = second("console_input", pending); f.Prompt != "online_duel" {
+		t.Fatal(f)
+	}
+	if f = second("console_input", input("R")); !strings.Contains(f.Text, "elude") {
+		t.Fatal(f)
+	}
+	if f = first("console_input", strike); !f.Ready {
+		t.Fatal(f)
 	}
 }
