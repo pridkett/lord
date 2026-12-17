@@ -2,7 +2,7 @@
 
 A Go port of **LORD 5.02 JS**, Synchronet's GPL JavaScript rewrite of the
 classic BBS door *Legend of the Red Dragon* (`xtrn/lord/lord.js`, by Deuce),
-as a native door for the Go port of Renegade BBS.
+as a native door for Afterbaud BBS.
 
 The original Turbo Pascal source of LORD has never been released (the rights
 belong to Metropolis Gameport).  Synchronet's rewrite is the one public
@@ -43,8 +43,8 @@ midnight and noon appear as 12:00. The game checks the same local
 calendar date when it opens the daily log and runs maintenance on the
 first check of a new day. The command prompt shows time remaining.
 
-Renegade passes its `TZ` environment variable to the MCP worker. The
-standard Compose setup uses `RENEGADE_TZ` and defaults to UTC. Changing
+Afterbaud passes its `TZ` environment variable to the MCP worker. The
+standard Compose setup uses `AFTERBAUD_TZ` and defaults to UTC. Changing
 the server timezone can change when players receive their daily turns.
 
 ## Command line
@@ -55,7 +55,7 @@ lord [flags] [command]
   play (default)  init  reset
 
   -d, --dir DIR        world directory ($LORD_DIR, else .)
-      --context FILE   read a Renegade door launch context v1 file
+      --context FILE   read an Afterbaud door launch context v1 file
       --context-json JSON   supply the same caller snapshot inline
   -a, --alias NAME     local caller name ($DOOR_ALIAS, default Sysop)
   -m, --minutes N      local time limit ($DOOR_MINUTES, default 60)
@@ -66,7 +66,7 @@ lord.js's own arguments still work: `RESET`, `-P PREFIX`, `-M DIR`.
 Settings live in `lord.ini` (see `ref/synchronet/Sysop.doc`): inactivity
 days, fights per day, deeds to win, bank transfers, clean mode, tournaments.
 
-## Renegade door definition
+## Afterbaud door definition
 
 ```json
 {
@@ -82,8 +82,8 @@ days, fights per day, deeds to win, bank transfers, clean mode, tournaments.
 }
 ```
 
-* Renegade supplies the **door launch context v1** in `RENEGADE_CONTEXT_JSON`.
-  LORD also accepts the legacy `RENEGADE_CONTEXT` file and local sessions.
+* Afterbaud supplies the **door launch context v1** in `AFTERBAUD_CONTEXT_JSON`.
+  LORD also accepts the legacy `AFTERBAUD_CONTEXT` file and local sessions.
   The shared door library reads the caller, account, node, security, time
   remaining and terminal dimensions. Inline JSON takes precedence over the
   file. An explicit `--context FILE` selects that file.
@@ -93,7 +93,7 @@ days, fights per day, deeds to win, bank transfers, clean mode, tournaments.
   locks on `player.bin`, lock files for mail, state and duels), including
   online duels between two callers.
 
-See `docs/RENEGADE_INTEGRATION.md` for wiring it into the Renegade demo.
+See `docs/AFTERBAUD_INTEGRATION.md` for wiring it into the Afterbaud demo.
 
 ## Terminal menus and graphics
 
@@ -116,7 +116,7 @@ Confirmation prompts such as renting a room at the Inn put their choices in
 the command bar. Click an answer, press Y or N, or move the highlight with
 the arrows or Tab and press Enter. Esc declines.
 
-The Renegade browser offers **Illustrated Kitty**, **Classic RIP**, and **ANSI**
+The Afterbaud browser offers **Illustrated Kitty**, **Classic RIP**, and **ANSI**
 in its LORD selector. Classic RIP converts the original RIPscrip sections
 and icons to Kitty, with their original text windows and buttons. ANSI uses
 the text interface even on a Kitty-capable terminal. SyncTERM can negotiate
@@ -139,11 +139,11 @@ inventory rows. Review the price and equipment requirements before
 confirming a purchase.
 
 For direct terminal play, the host can confirm Kitty support with
-`RENEGADE_KITTY_GRAPHICS=1`. Set `LORD_GRAPHICS=ansi`, `rip`, or
+`AFTERBAUD_KITTY_GRAPHICS=1`. Set `LORD_GRAPHICS=ansi`, `rip`, or
 `illustrated` to select the mode. For example, in a Kitty-compatible terminal:
 
 ```sh
-RENEGADE_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
+AFTERBAUD_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
 ```
 
 ## Differences from lord.js
@@ -155,7 +155,7 @@ RENEGADE_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
   [the module contract](docs/PORTING.md#other-places).
 * **Shared worlds:** configure `GameServer` for a Synchronet LORD data
   server. See [configuration and compatibility](docs/REMOTE_REALMS.md).
-* **Disconnects:** Renegade kills a door when the caller drops, so lord.js's
+* **Disconnects:** Afterbaud kills a door when the caller drops, so lord.js's
   exit handler can't run.  Sessions hold OS locks that the kernel releases
   when the process dies; the next session clears the stale "online" flag and
   any lock files the dead session left behind.
@@ -181,11 +181,11 @@ RENEGADE_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
 
 The installed Legend of the Red Dragon world uses `https://your-bbs.example/mcp/games/lord-native`.
 The normal local demo uses its loopback HTTP origin. The game binary serves a
-private Unix socket for Renegade via `lord mcp --dir WORLD --mcp-world lord-native --mcp-socket SOCKET`.
+private Unix socket for Afterbaud via `lord mcp --dir WORLD --mcp-world lord-native --mcp-socket SOCKET`.
 
 ### Connect a player or SysOp agent
 
-Start Renegade normally and sign in as the BBS account that owns the character.
+Start Afterbaud normally and sign in as the BBS account that owns the character.
 In **Account Settings → MCP credentials**, select this game and **Read and
 play**. Confirm the account password. In your MCP client add a **Streamable
 HTTP** server with the displayed URL and an `Authorization: Bearer <token>`
@@ -238,7 +238,7 @@ The worker accepts one MCP console at a time. Terminal callers with other
 warriors can keep playing. Both channels use the same player account key and
 LORD liveness lock.
 
-## Renegade SysOp menu
+## Afterbaud SysOp menu
 
 ![LORD ANSI SysOp console with a red dragon](docs/ansi-sysop.png)
 
@@ -274,7 +274,7 @@ Use Tab or the arrow keys to move focus, or click a control.
 The game respects negotiated audio capabilities. Review each proposed change
 before saving. Account bindings and live session state remain protected.
 
-A Renegade **Administer world** credential exposes the same controls via
+An Afterbaud **Administer world** credential exposes the same controls via
 `open_admin`, `admin_records`, `admin_select`, `admin_value`, `admin_reset_day`
 and `admin_advance_day`. Use the session ID and next step number. Only
 `admin_confirm` commits. Use `admin_cancel` to discard and `close_admin` to

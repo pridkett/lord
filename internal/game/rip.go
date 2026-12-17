@@ -369,7 +369,7 @@ func (g *Game) detectRip() {
 		}
 		return
 	}
-	if mode == "illustrated" || os.Getenv("RENEGADE_LORD_GRAPHICS") != "" {
+	if mode == "illustrated" || boardSetting("LORD_GRAPHICS") != "" {
 		return
 	}
 	g.con.Print("\x1b[!\x1b[6n")

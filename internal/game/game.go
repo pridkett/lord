@@ -371,7 +371,7 @@ func writeLines(p string, lines ...string) error {
 // seconds.  str is the lock file's content.
 //
 // DIFF: the creating session also holds a flock on the lock file until
-// rfmutex.  Renegade SIGKILLs a door on disconnect, which leaves its lock
+// rfmutex.  Afterbaud SIGKILLs a door on disconnect, which leaves its lock
 // files behind; a lock file that nobody holds is stale and is removed.
 func (g *Game) fmutex(fname string, str ...string) bool {
 	end := time.Now().Add(15 * time.Second)

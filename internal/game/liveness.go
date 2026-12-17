@@ -6,7 +6,7 @@ import (
 	"syscall"
 )
 
-// DIFF: Renegade ends a door with SIGKILL when the caller disconnects, so
+// DIFF: Afterbaud ends a door with SIGKILL when the caller disconnects, so
 // lord.js's exit handler (player.on_now = false) never runs and the warrior
 // would stay "online" until someone else happened to play on the same node
 // (SafeNode).  Each session therefore holds an OS lock on its player's byte

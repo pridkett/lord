@@ -60,7 +60,7 @@ func forestEncounter(op *Player) illustratedLocation {
 }
 
 func graphicsPreference() string {
-	if mode := os.Getenv("RENEGADE_LORD_GRAPHICS"); mode != "" {
+	if mode := boardSetting("LORD_GRAPHICS"); mode != "" {
 		return mode
 	}
 	return os.Getenv("LORD_GRAPHICS")

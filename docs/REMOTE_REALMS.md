@@ -60,8 +60,8 @@ local player database or retry a write whose result is unknown.
 
 The server owns player records and shared data. Each board keeps its
 maintenance day counter in its dedicated world directory. Go-created
-warriors use the Renegade launch account key. An operator migrating an
+warriors use the Afterbaud launch account key. An operator migrating an
 older Synchronet record must verify ownership and set its `real_name`
 to the corresponding Go launch key. See the
-[account recovery format](RENEGADE_INTEGRATION.md#recover-a-warrior-created-before-long-account-keys-were-supported).
+[account recovery format](AFTERBAUD_INTEGRATION.md#recover-a-warrior-created-before-long-account-keys-were-supported).
 Worlds with no `GameServer` retain the local-file setup.

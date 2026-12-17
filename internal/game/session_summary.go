@@ -8,7 +8,7 @@ import (
 // writeSessionSummary sends the final snapshot to a BBS that provided a
 // result file for this launch. Standalone and older hosts need no report.
 func (g *Game) writeSessionSummary() {
-	path := os.Getenv("RENEGADE_LORD_RESULT")
+	path := boardSetting("LORD_RESULT")
 	p := g.player
 	if path == "" || !g.onExitArmed || p == nil || p.Level < 1 {
 		return
@@ -32,4 +32,11 @@ func (g *Game) writeSessionSummary() {
 		ForestLeft: max(0, p.ForestFights), PlayerLeft: max(0, p.PvPFights),
 		Level: p.Level, XP: max(0, p.Exp), Gold: max(0, p.Gold), Bank: max(0, p.Bank),
 	})
+}
+
+func boardSetting(key string) string {
+	if value, ok := os.LookupEnv("AFTERBAUD_" + key); ok {
+		return value
+	}
+	return os.Getenv("RENEGADE_" + key)
 }

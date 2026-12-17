@@ -35,7 +35,7 @@ func newApp(o *options) *cli.App {
 		Name:    "lord",
 		Title:   "Legend of the Red Dragon " + game.Version + " — Go port of Synchronet's LORD",
 		Version: game.Version,
-		Description: `Run with no command to play one session using Renegade's version 1 door
+		Description: `Run with no command to play one session using Afterbaud's version 1 door
 launch context or a local shell account. Several callers can play in
 the same world. Sysops can manage the world from a shell.`,
 		Flags:   fs,
@@ -43,12 +43,12 @@ the same world. Sysops can manage the world from a shell.`,
 		Default: "play",
 		Commands: []*cli.Command{
 			{Name: "play", Summary: "Play a door session",
-				Help: `Renegade supplies the caller in its version 1 door launch context.
+				Help: `Afterbaud supplies the caller in its version 1 door launch context.
 From a shell, play a local session for --alias (default Sysop) with
 --minutes of time (default 60).  A player is tied to the BBS account
 (board and user number), not the alias; the warrior's name is chosen in
 the game.`},
-			{Name: "mcp", Summary: "Serve player MCP on a private Renegade worker socket"},
+			{Name: "mcp", Summary: "Serve player MCP on a private Afterbaud worker socket"},
 			{Name: "init", Summary: "Create a world directory with the default lord.ini",
 				Help: `Creates the world directory if needed and writes the default lord.ini
 (only when there is none).  A world needs nothing else: the game creates

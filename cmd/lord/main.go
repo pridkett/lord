@@ -1,8 +1,8 @@
 // Command lord is the Go port of LORD 5.02 JS, Synchronet's rewrite of
-// Legend of the Red Dragon, as a Renegade door.
+// Legend of the Red Dragon, as a Afterbaud door.
 //
-// Renegade runs it on a PTY with the world as working directory and the
-// caller in RENEGADE_CONTEXT_JSON (see common/door).  Without it, a local session
+// Afterbaud runs it on a PTY with the world as working directory and the
+// caller in AFTERBAUD_CONTEXT_JSON (see common/door).  Without it, a local session
 // is described by --alias and --minutes.
 package main
 
@@ -33,7 +33,7 @@ func run(args []string) int {
 		return 1
 	}
 	if (o.cmd != "" && o.cmd != "play") || o.igm != "" {
-		// Commands with no caller session log to Renegade's pipe, or stderr.
+		// Commands with no caller session log to Afterbaud's pipe, or stderr.
 		door.StartLogging()
 		defer door.FlushLogs(time.Second)
 	}
