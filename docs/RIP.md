@@ -2,7 +2,7 @@
 
 LORD draws RIPscrip 1.54 scenes (vector graphics, icons and mouse buttons)
 when the caller's terminal speaks RIP.  This is what a terminal (SyncTERM,
-or Renegade's browser terminal) has to do to get them.  Everything below is
+or Afterbaud's browser terminal) has to do to get them.  Everything below is
 7-bit ASCII, so it is the same bytes in UTF-8.
 
 The game side is `internal/game/rip.go` (a translation of lord.js's
@@ -13,7 +13,7 @@ side and is a good reference.
 ## Kitty graphics
 
 The version 1 launch context carries `kitty_graphics`. The effective
-`RENEGADE_KITTY_GRAPHICS` environment setting takes precedence. A Kitty
+`AFTERBAUD_KITTY_GRAPHICS` environment setting takes precedence. A Kitty
 launch on an interactive screen of at least 20 columns and 12 rows uses
 the built-in renderer. A pipe, a smaller screen or `DOOR_UI=classic` uses
 the text path for that launch.

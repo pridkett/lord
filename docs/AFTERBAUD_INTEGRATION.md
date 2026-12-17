@@ -1,7 +1,7 @@
-# Wiring native LORD into Renegade
+# Wiring native LORD into Afterbaud
 
-What a Renegade agent needs to add `lord-native` next to `bre-native` and
-`sre`.  Nothing here has been applied to the Renegade repository yet.
+The default Afterbaud build includes native LORD. These notes cover
+the integration points and checks for a custom installation.
 
 ## How LORD differs from BRE/SRE
 
@@ -15,14 +15,14 @@ What a Renegade agent needs to add `lord-native` next to `bre-native` and
 | Identity | alias | `board_id:player_id` (alias changes keep the warrior) |
 | Encoding | cp437 | utf8 |
 
-## Changes to make in Renegade
+## Integration checklist
 
 1. **Installer** (`games/native-realms/install.py`): add a `lord` game.
    Build with `go install github.com/pridkett/lord/cmd/lord@<tag>` (same
    `GOPRIVATE` handling as bre/sre) or take a prebuilt binary from
    `--bin-dir`; setup is `lord --dir "$ROOT/lord-native" init`.  No archive
    option or hash check.  Never run `reset` on an existing world.
-2. **Demo discovery** (`cmd/renegade/native_realms.go`): add an entry for
+2. **Demo discovery** (`cmd/afterbaud/native_realms.go`): add an entry for
    binary `lord`, id `lord-native`, ready when the world directory exists,
    with `Capacity: 8`, no `NormalExitCodes`.  The current loop hard-codes
    `Capacity: 1`; make it a per-game field.
@@ -36,7 +36,7 @@ What a Renegade agent needs to add `lord-native` next to `bre-native` and
 5. **Private image**: the binary is built from a private repository, so it
    belongs only in the private `play-native` image, like bre/sre.
 6. **Graphics**: Pass the version 1 door launch context and the effective
-   `RENEGADE_KITTY_GRAPHICS` setting, as for SRE. LORD converts its RIP
+   `AFTERBAUD_KITTY_GRAPHICS` setting, as for SRE. LORD converts its RIP
    scenes to Kitty images inside the door. For native RIP clients, LORD draws RIP scenes when
    the terminal answers its RIP query and implements SyncTERM's icon cache.
    `docs/RIP.md` is the contract.  Nothing changes for terminals that
@@ -47,7 +47,7 @@ What a Renegade agent needs to add `lord-native` next to `bre-native` and
 1. `lord --dir WORLD init` twice: the second run changes nothing.
 2. Browser caller: title screen with correct block art, create a warrior,
    fight in the forest, quit → back at the BBS menu with no error.
-3. Same account from `renegade local` → the same warrior.
+3. Same account from `afterbaud local` → the same warrior.
 4. Two callers at once: both appear under (P)eople Online; one can attack
    or duel the other.
 5. Disconnect mid-session, call again: the warrior is not stuck "online" and
@@ -108,7 +108,7 @@ with no host time limit show **unlimited**.
 The [LORD 4.07 manual][lord407] describes ASCII, ANSI and RIP as distinct
 display modes. The bundled Synchronet port left key `3` as an unfinished
 ANSI command. The Go edition retires that key. Choose the graphics mode at
-launch with `RENEGADE_LORD_GRAPHICS` or the BBS door settings. The time display
+launch with `AFTERBAUD_LORD_GRAPHICS` or the BBS door settings. The time display
 works with the chosen graphics mode.
 
 ### Replace words in player-entered text

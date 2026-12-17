@@ -9,6 +9,8 @@ import (
 func TestPlayContext(t *testing.T) {
 	t.Setenv("RENEGADE_CONTEXT", "/missing/file")
 	t.Setenv("RENEGADE_CONTEXT_JSON", "")
+	t.Setenv("AFTERBAUD_CONTEXT_JSON", "")
+	t.Setenv("AFTERBAUD_CONTEXT", "")
 	t.Setenv("DOOR_MINUTES", "")
 	t.Setenv("RENEGADE_KITTY_GRAPHICS", "1")
 	o, _, ok := parseArgs([]string{"play", "--context-json", `{"version":1,"board_id":"realm","player_id":7,"alias":"Raven","node":2,"security":25,"seconds_left":300,"terminal":{"cols":96,"rows":32}}`, "-m", "20", "-M", "menus"})
