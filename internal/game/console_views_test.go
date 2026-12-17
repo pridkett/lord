@@ -1,6 +1,7 @@
 package game
 
 import (
+	"bytes"
 	"encoding/json"
 	"io"
 	"math/rand/v2"
@@ -30,7 +31,7 @@ func TestFightViewFollowsDisplayedChoices(t *testing.T) {
 		g.PlainConsole = true
 		g.rng = rand.New(rand.NewPCG(42, 123))
 		g.player = &Player{Name: "Wren", HP: 20, HPMax: 35, Str: 20, LevelW: 2, SkillM: 3, FairyLore: true}
-		op := &Player{Name: "`0Wolf", HP: 1, HPMax: 100, Str: 1, RealName: "other-board:1", Gold: 34567, IsArena: blocked}
+		op := &Player{Name: "`0Wolf", HP: 1, HPMax: 100, Str: 1, RealName: "other-board:1", Gold: 34567}
 		if blocked {
 			op.Gold, op.HPMax, op.RealName = 11, 44, "secret"
 		}
@@ -56,5 +57,44 @@ func TestFightViewFollowsDisplayedChoices(t *testing.T) {
 	}
 	if free, restricted := run(false), run(true); free != restricted {
 		t.Fatalf("hidden rules or rewards changed the visible decision: %s vs %s", free, restricted)
+	}
+}
+
+func TestMasterFightSkipsForbiddenSkillsAndPrintsOnce(t *testing.T) {
+	var out bytes.Buffer
+	g := documentTestGame(t, "TA", &out)
+	g.rng = rand.New(rand.NewPCG(42, 123))
+	g.player = &Player{Name: "Wren", HP: 20, HPMax: 35, Str: 20, LevelW: 2, LevelM: 3, LevelT: 4}
+	op := g.getTrainer(1)
+	op.HP = 1
+	v := fightView(g.player, op, g.battleActions(op))
+	if len(v.Choices) != 3 || v.Key("thieving") != "" {
+		t.Fatal(v.Choices)
+	}
+	g.battle(op, false, false)
+	g.con.Flush()
+	if strings.Count(out.String(), "Your command,") != 2 || strings.Contains(out.String(), "hieving Skills") || g.player.LevelT != 4 {
+		t.Fatal(out.String())
+	}
+}
+
+func TestQuietForestRolls(t *testing.T) {
+	for _, event := range []int64{10, 14} {
+		var out bytes.Buffer
+		g := documentTestGame(t, "", &out)
+		g.player = &Player{Level: 1, ForestFights: 2}
+		g.Settings.Olivia = false
+		for seed := uint64(1); ; seed++ {
+			r := rand.New(rand.NewPCG(seed, 1))
+			if r.Int64N(5) == 1 && r.Int64N(15) == event {
+				g.rng = rand.New(rand.NewPCG(seed, 1))
+				break
+			}
+		}
+		g.forestLookToKill()
+		g.con.Flush()
+		if g.player.ForestFights != 2 || !strings.Contains(out.String(), "find nothing") {
+			t.Fatalf("event %d: %q", event, out.String())
+		}
 	}
 }

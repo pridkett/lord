@@ -60,15 +60,9 @@ func (shop equipmentShop) usable(g *Game, n int64) bool {
 	return n == equipped || shop.abilityAfterSale(g) >= shop.required(g, n)
 }
 
-// wasted reports whether the player has the gold for item n but not the
-// ability to use it.
-func (shop equipmentShop) wasted(g *Game, n int64) bool {
-	return shop.stock(g, n).Price <= g.player.Gold && !shop.usable(g, n)
-}
-
-func (shop equipmentShop) anyWasted(g *Game) bool {
+func (shop equipmentShop) anyUnusable(g *Game) bool {
 	for n := int64(1); n <= EquipmentCount; n++ {
-		if shop.wasted(g, n) {
+		if !shop.usable(g, n) {
 			return true
 		}
 	}
@@ -297,12 +291,12 @@ func (g *Game) drawEquipmentCatalog(shop equipmentShop, buying bool, rows, width
 		if w.Price <= g.player.Gold {
 			priceAttr = 14
 		}
-		wasted := shop.wasted(g, int64(n))
-		if wasted {
+		unusable := !shop.usable(g, int64(n))
+		if unusable {
 			attr, priceAttr = 12, 12
 		}
 		if n == selected {
-			attr, cursor = pick(wasted, 0x4f, 0x6f), ">"
+			attr, cursor = pick(unusable, 0x4f, 0x6f), ">"
 			priceAttr = attr
 		}
 		row := catalogTop + (n-first)*stride

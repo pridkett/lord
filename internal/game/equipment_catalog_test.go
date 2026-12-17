@@ -10,7 +10,7 @@ import (
 	"github.com/pridkett/lord/internal/rip"
 )
 
-// shopper can afford a Long Sword (17 strength) and a Huge Axe (32), and is
+// shopper can afford a Long Sword (22 strength) and a Huge Axe (32), and is
 // strong enough for them only while holding the Short Sword (+20).
 func shopper(g *Game) {
 	g.Settings.ShopLimit = true
@@ -27,24 +27,24 @@ func TestShopUsesAbilityAfterSale(t *testing.T) {
 		set                 func(*Player)
 		item                int64
 		after               int64
-		usable, wasted      bool
+		usable              bool
 		standing, shortfall string
 	}{
-		{"weapon lost with the sale", weaponShop, func(*Player) {}, 5, 15, false, true,
+		{"weapon lost with the sale", weaponShop, func(*Player) {}, 5, 15, false,
 			"Strength: 35 (15 without Short Sword)", "Needs 32 strength; you'd have 15 after selling your Short Sword"},
-		{"enough after the sale", weaponShop, func(p *Player) { p.Str = 52 }, 5, 32, true, false,
+		{"enough after the sale", weaponShop, func(p *Player) { p.Str = 52 }, 5, 32, true,
 			"Strength: 52 (32 without Short Sword)", ""},
-		{"too dear to be wasted", weaponShop, func(p *Player) { p.Gold = 29999 }, 5, 15, false, false,
+		{"unusable even if unaffordable", weaponShop, func(p *Player) { p.Gold = 29999 }, 5, 15, false,
 			"Strength: 35 (15 without Short Sword)", "Needs 32 strength; you'd have 15 after selling your Short Sword"},
-		{"equipped weapon", weaponShop, func(p *Player) { p.Str, p.WeaponNum, p.Weapon = 60, 5, "Huge Axe" }, 5, 20, true, false,
+		{"equipped weapon", weaponShop, func(p *Player) { p.Str, p.WeaponNum, p.Weapon = 60, 5, "Huge Axe" }, 5, 20, true,
 			"Strength: 60 (20 without Huge Axe)", ""},
-		{"sale leaves at least 5 strength", weaponShop, func(p *Player) { p.Str = 21 }, 1, 5, true, false,
+		{"sale leaves at least 5 strength", weaponShop, func(p *Player) { p.Str = 21 }, 1, 5, true,
 			"Strength: 21 (5 without Short Sword)", ""},
-		{"empty hands", weaponShop, func(p *Player) { p.Str, p.WeaponNum, p.Weapon = 10, 0, "Fists" }, 5, 10, false, true,
+		{"empty hands", weaponShop, func(p *Player) { p.Str, p.WeaponNum, p.Weapon = 10, 0, "Fists" }, 5, 10, false,
 			"Strength: 10", "Needs 32 strength; you have 10"},
-		{"armour lost with the sale", armourShop, func(*Player) {}, 5, 5, false, true,
+		{"armour lost with the sale", armourShop, func(*Player) {}, 5, 5, false,
 			"Defense: 8 (5 without Heavy Coat)", "Needs 10 defense; you'd have 5 after selling your Heavy Coat"},
-		{"sale leaves no negative defense", armourShop, func(p *Player) { p.Def = 1 }, 1, 0, true, false,
+		{"sale leaves no negative defense", armourShop, func(p *Player) { p.Def = 1 }, 1, 0, true,
 			"Defense: 1 (0 without Heavy Coat)", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -58,9 +58,6 @@ func TestShopUsesAbilityAfterSale(t *testing.T) {
 			}
 			if got := tc.shop.usable(g, tc.item); got != tc.usable {
 				t.Errorf("usable = %t", got)
-			}
-			if got := tc.shop.wasted(g, tc.item); got != tc.wasted {
-				t.Errorf("wasted = %t", got)
 			}
 			if got := tc.shop.standing(g); got != tc.standing {
 				t.Errorf("standing = %q", got)
@@ -76,7 +73,7 @@ func TestShopUsesAbilityAfterSale(t *testing.T) {
 	t.Run("no shop limit", func(t *testing.T) {
 		shopper(g)
 		g.Settings.ShopLimit = false
-		if weaponShop.anyWasted(g) || armourShop.anyWasted(g) {
+		if weaponShop.anyUnusable(g) || armourShop.anyUnusable(g) {
 			t.Error("items marked unusable in a realm without requirements")
 		}
 	})
@@ -96,7 +93,7 @@ func TestShopForecastMatchesSaleAndPurchase(t *testing.T) {
 			t.Run(tc.name+" "+item, func(t *testing.T) {
 				g, _ := illustratedFlow(t, "Y\r"+item+"\rY\r")
 				shopper(g)
-				g.player.Str = 37 // 17 after the sale: just enough for item 4
+				g.player.Str = 42 // 22 after the sale: just enough for item 4
 				n := int64(item[0] - '0')
 				forecast, usable := tc.shop.abilityAfterSale(g), tc.shop.usable(g, n)
 				tc.sell(g)
@@ -137,8 +134,8 @@ func TestClassicListMarksUnusableItems(t *testing.T) {
 	g.streamStanding(weaponShop, true)
 	g.con.Flush()
 	if !strings.Contains(out.String(), "\x1b[0;1;31;40m 4. Long Sword") ||
-		!strings.Contains(out.String(), "\x1b[0;32;40m 6. Bone Cruncher") {
-		t.Errorf("affordable items out of reach should be red, dearer ones unchanged:\n%q", out)
+		strings.Contains(out.String(), "\x1b[0;32;40m 6. Bone Cruncher") {
+		t.Errorf("unusable items should be red regardless of price:\n%q", out)
 	}
 	if !strings.Contains(out.String(), "Red: you couldn't use it") {
 		t.Error("red items are not explained")
@@ -155,10 +152,8 @@ func TestRIPButtonsMarkUnusableItems(t *testing.T) {
 		gold  int64
 		want  []string
 	}{
-		{"BUYWEP", weaponShop, 30000, []string{"4^M", "5^M"}},
-		{"BUYARM", armourShop, 30000, []string{"5^M"}},
-		{"BUYWEP", weaponShop, 100000000, []string{"4^M", "5^M", "6^M", "7^M", "8^M", "9^M", "10^M", "11^M", "12^M", "13^M", "14^M"}},
-		{"BUYWEP", weaponShop, 100, nil},
+		{"BUYWEP", weaponShop, 30000, []string{"4^M", "5^M", "6^M", "7^M", "8^M", "9^M", "10^M", "11^M", "12^M", "13^M", "14^M", "15^M"}},
+		{"BUYARM", armourShop, 30000, []string{"5^M", "6^M", "7^M", "8^M", "9^M", "10^M", "11^M", "12^M", "13^M", "14^M", "15^M"}},
 	} {
 		shopper(g)
 		g.player.Gold = tc.gold
@@ -187,5 +182,17 @@ func TestRIPButtonsMarkUnusableItems(t *testing.T) {
 		if !slices.Equal(plain.Actions, painted.Actions) {
 			t.Errorf("%s: marking changed the buttons", tc.scene)
 		}
+	}
+}
+
+func TestSaleWarningPrecedesConfirmation(t *testing.T) {
+	var out bytes.Buffer
+	g := documentTestGame(t, "N\r", &out)
+	shopper(g)
+	g.kingArthursSellWeapon()
+	g.con.Flush()
+	before, _, ok := strings.Cut(out.String(), "Sell it?")
+	if !ok || !strings.Contains(before, "15 without Short Sword") || !strings.Contains(before, "Unusable after sale: #4, #5") || g.player.WeaponNum != 3 {
+		t.Fatalf("sale warning or cancellation failed: %q", out.String())
 	}
 }

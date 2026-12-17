@@ -159,44 +159,27 @@ func (g *Game) battlePrompt(op *Player) {
 			g.lln("  `2(`5H`2)eal")
 		}
 	}
-	if player.LevelW > 0 || player.LevelM > 0 || player.LevelT > 0 {
-		g.sln("")
-	}
-	if player.LevelW > 0 {
-		g.lln("  `2(`0D`2)`0eath Knight Attack (`%" + itoa(player.LevelW) + "`0)")
-	}
-	if player.LevelM > 0 {
-		g.lln("  `2(`0M`2)`0ystical Skills     (`%" + itoa(player.LevelM) + "`0)")
-	}
-	if player.LevelT > 0 {
-		g.lln("  `2(`0T`2)`0hieving Skills     (`%" + itoa(player.LevelT) + "`0)")
+	if !op.IsArena {
+		if player.LevelW > 0 || player.LevelM > 0 || player.LevelT > 0 {
+			g.sln("")
+		}
+		if player.LevelW > 0 {
+			g.lln("  `2(`0D`2)`0eath Knight Attack (`%" + itoa(player.LevelW) + "`0)")
+		}
+		if player.LevelM > 0 {
+			g.lln("  `2(`0M`2)`0ystical Skills     (`%" + itoa(player.LevelM) + "`0)")
+		}
+		if player.LevelT > 0 {
+			g.lln("  `2(`0T`2)`0hieving Skills     (`%" + itoa(player.LevelT) + "`0)")
+		}
 	}
 	g.sln("")
 	g.lw("  `2Your command, `0" + player.Name + "`2?  [`5A`2] : ")
 }
 
-// battlePromptLines is battle_prompt_lines(): how many lines
-// battle_prompt() takes.
-// DIFF: This is new for the training...
-func (g *Game) battlePromptLines() int {
-	player := g.player
-	ret := 8
-	if player.FairyLore {
-		ret++
-	}
-	if player.LevelW > 0 || player.LevelM > 0 || player.LevelT > 0 {
-		ret++
-	}
-	if player.LevelW > 0 {
-		ret++
-	}
-	if player.LevelM > 0 {
-		ret++
-	}
-	if player.LevelT > 0 {
-		ret++
-	}
-	return ret
+// A master fight omits all three class skills, even with uses left.
+func (g *Game) masterPromptLines() int {
+	return 8 + pick(g.player.FairyLore, 1, 0)
 }
 
 // battleKillBonus is the gem/gold roll shared by handle_hit and do_attack
@@ -294,7 +277,6 @@ func (g *Game) tryRunning(op *Player, pfight, cantRun bool) string {
 	if op.IsArena {
 		g.sln("  You cannot run from an Arena!!!  You came here to prove")
 		g.sln("  your worth, and that's what you are going to do.")
-		g.battlePrompt(op)
 		return ""
 	}
 
@@ -330,14 +312,12 @@ func (g *Game) skillHonor(op *Player, pfight bool) bool {
 		g.sln("  Your honor stops you from using the more unorthodox methods of ")
 		g.sln("  battle.")
 		g.sln("")
-		g.battlePrompt(op)
 		return false
 	}
 	if op.IsArena {
 		g.sln("  Your honor stops you from using the more unorthodox methods of ")
 		g.sln("  battle against your teacher.")
 		g.sln("")
-		g.battlePrompt(op)
 		return false
 	}
 	if pfight && g.player.Level < op.Level {
@@ -420,7 +400,7 @@ func (g *Game) useThiefSkill(op *Player, pfight bool) {
 		g.lln("  `2turns around stupidly, before the fool realizes its error, there are")
 		g.sln("  two daggers planted in its back.")
 	case 1:
-		g.lln("  You suddenly find `0" + op.Name + "'s`2 right eye very unnatractive.")
+		g.lln("  You suddenly find `0" + op.Name + "'s`2 right eye very unattractive.")
 		g.sln("  In a smooth motion you slide a dagger from your boot into the air. End")
 		g.sln("  over end it flies, finding its mark.  Your enemy's right eye \"pops\".")
 	case 2:
@@ -526,6 +506,7 @@ func (g *Game) useMysticalSkill(op *Player, pfight bool) {
 	if g.rip {
 		g.lrdrip("MSKILL")
 	}
+	g.sess.ConsolePrompt("mystical_skill")
 	ch := strings.ToUpper(g.getkey())
 	if !strings.Contains(valid, ch) {
 		ch = "Nothing"
@@ -548,10 +529,6 @@ func (g *Game) useMysticalSkill(op *Player, pfight bool) {
 		atk = (atk * 2) - (atk*2)/4
 		g.handleHit(atk, op, pfight)
 		player.LevelM--
-		// TODO: This seems to be the only one that redraw the menu?
-		if player.HP > 0 && op.HP > 0 {
-			g.battlePrompt(op)
-		}
 	}
 	if ch == "D" {
 		if player.LevelM < 4 {
@@ -658,7 +635,7 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 			break
 		}
 		// NOTE: This prompt is being left non-normalized...
-		actions := g.battleActions()
+		actions := g.battleActions(op)
 		if g.PlainConsole {
 			g.consoleView(fightView(player, op, actions))
 		}
@@ -741,11 +718,14 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 	return mail
 }
 
-func (g *Game) battleActions() []rip.Action {
+func (g *Game) battleActions(op *Player) []rip.Action {
 	p := g.player
 	actions := []rip.Action{command("A", "Attack"), command("S", "View stats"), command("R", "Run")}
 	if p.FairyLore {
 		actions = append(actions, command("H", "Heal"))
+	}
+	if op.IsArena {
+		return actions
 	}
 	if p.LevelW > 0 {
 		actions = append(actions, command("D", "Death Knight ("+itoa(p.LevelW)+")"))

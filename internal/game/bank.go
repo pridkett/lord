@@ -59,8 +59,8 @@ func (g *Game) yeOldBank() {
 
 	// getAmount reads parseInt(dk.console.getstr({len:11, integer:true})),
 	// NaN being 0.
-	getAmount := func() int64 {
-		n, ok := jsParseInt(g.consoleGetstr(GetStrOpts{Len: 11, Integer: true}))
+	getAmount := func(prompt string) int64 {
+		n, ok := jsParseInt(g.consoleGetstr(GetStrOpts{Prompt: prompt, Len: 11, Integer: true}))
 		if !ok {
 			return 0
 		}
@@ -73,6 +73,7 @@ func (g *Game) yeOldBank() {
 		if !illustrated {
 			g.commandPrompt()
 		}
+		g.sess.ConsolePrompt("bank")
 		ch = strings.ToUpper(g.illustratedKey(choices...))
 		if !g.rip && !illustrated {
 			g.sln(ch)
@@ -100,7 +101,7 @@ func (g *Game) yeOldBank() {
 			}
 			g.sln("")
 			g.lw("  `0AMOUNT : ")
-			amt = getAmount()
+			amt = getAmount("withdraw_amount")
 			if amt == 1 {
 				amt = p.Bank
 			}
@@ -144,7 +145,7 @@ func (g *Game) yeOldBank() {
 			}
 			g.sln("")
 			g.lw("  `0AMOUNT: ")
-			amt = getAmount()
+			amt = getAmount("deposit_amount")
 			if amt == 1 {
 				amt = p.Gold
 			}
@@ -209,7 +210,7 @@ func (g *Game) yeOldBank() {
 				g.sln("  \"How much gold would you like to transfer?\"")
 			}
 			g.lw("  `0AMOUNT : ")
-			amt = getAmount()
+			amt = getAmount("transfer_amount")
 			switch {
 			case amt == 0:
 				g.sln("")

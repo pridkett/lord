@@ -56,6 +56,7 @@ func (g *Game) healers() {
 			g.lln("  `5The Healers`2   (H,C,R)  (`0? for menu`2)")
 		}
 		g.commandPrompt()
+		g.sess.ConsolePrompt("healer")
 		ch = strings.ToUpper(g.illustratedKey(command("H", "Heal all"), command("C", "Heal some"), command("R", "Return")))
 		if !g.rip {
 			g.sln(ch)
@@ -159,7 +160,7 @@ func (g *Game) healersHealSome() {
 	g.sln("")
 	g.sln("  \"How many hit points would you like healed?\"")
 	g.lw("  `0AMOUNT : `%")
-	amt, ok := jsParseInt(g.consoleGetstr(GetStrOpts{Len: 5, Integer: true}))
+	amt, ok := jsParseInt(g.consoleGetstr(GetStrOpts{Prompt: "heal_amount", Len: 5, Integer: true}))
 	if !ok {
 		amt = 0
 	}

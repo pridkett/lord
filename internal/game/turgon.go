@@ -51,6 +51,7 @@ func (g *Game) turgons() {
 		}
 
 		var ch string
+		g.sess.ConsolePrompt("training")
 		if legacy {
 			g.lln("  `2Your master is `%" + trainer.Name + "`2.")
 			if !g.rip {
@@ -292,7 +293,7 @@ func (g *Game) turgonsAttackMaster(trainer *Player) {
 	g.lln("  You have encountered " + trainer.Name + "`2!!")
 	g.sln("")
 	// DIFF (lord.js): Added this pause when the battle prompt would pause.
-	if g.curlinenum+g.battlePromptLines() > (g.con.Rows - 1) {
+	if g.curlinenum+g.masterPromptLines() > (g.con.Rows - 1) {
 		g.moreNomail()
 	}
 	g.battle(trainer, false, false)

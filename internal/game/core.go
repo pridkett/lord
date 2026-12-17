@@ -333,7 +333,7 @@ func (g *Game) findPlayerByName(accept func(*Player) bool) int64 {
 	g.sln("")
 	g.lln("  `2(full or `0PARTIAL`2 name)")
 	g.lw("  NAME: `%")
-	name := cleanStr(g.consoleGetstr(GetStrOpts{}))
+	name := cleanStr(g.consoleGetstr(GetStrOpts{Prompt: "warrior_name"}))
 	ucname := strings.ToUpper(dispStr(name))
 	plen := g.playerLength()
 	for i := 0; i < plen; i++ {

@@ -126,8 +126,9 @@ func (g *Game) showStats() {
 	g.lln("`2  Level        : `0" + spacePad(prettyInt(p.Level), 17) + " `2HitPoints          : `0" + prettyInt(p.HP) + "`2 of `0" + prettyInt(p.HPMax))
 	g.lln("`2  Forest Fights: `0" + spacePad(prettyInt(p.ForestFights), 17) + " `2Player Fights Left : `0" + prettyInt(p.PvPFights))
 	g.lln("`2  Gold In Hand : `0" + spacePad(prettyInt(p.Gold), 17) + " `2Gold In Bank       : `0" + prettyInt(p.Bank))
-	g.lln("`2  Weapon       : `0" + spacePad(p.Weapon, 17) + " `2Attack Strength    : `0" + prettyInt(p.Str))
-	g.lln("`2  Armour       : `0" + spacePad(p.Arm, 17) + " `2Defensive Strength : `0" + prettyInt(p.Def))
+	baseStr, baseDef := weaponShop.abilityAfterSale(g), armourShop.abilityAfterSale(g)
+	g.lln("`2  Weapon       : `0" + spacePad(p.Weapon, 17) + " `2Attack Strength    : `0" + prettyInt(p.Str) + " (base " + prettyInt(baseStr) + ")")
+	g.lln("`2  Armour       : `0" + spacePad(p.Arm, 17) + " `2Defensive Strength : `0" + prettyInt(p.Def) + " (base " + prettyInt(baseDef) + ")")
 	g.lln("`2  Charm        : `0" + spacePad(prettyInt(p.Cha), 17) + " `2Gems               : `0" + prettyInt(p.Gem))
 	// Snapshot only after the numbered rows have been displayed. A page
 	// break or incoming mail must still use its own ordinary prompt.
@@ -135,6 +136,7 @@ func (g *Game) showStats() {
 		Name: dispStr(p.Name), Level: p.Level, Experience: p.Exp, HP: p.HP, MaxHP: p.HPMax,
 		ForestFights: p.ForestFights, PlayerFights: p.PvPFights, Gold: p.Gold, Bank: p.Bank,
 		Weapon: dispStr(p.Weapon), Armour: dispStr(p.Arm), Strength: p.Str, Defense: p.Def,
+		BaseStrength: baseStr, BaseDefense: baseDef,
 		Charm: p.Cha, Gems: p.Gem,
 	})
 	g.sln("")
