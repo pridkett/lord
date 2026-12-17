@@ -237,6 +237,7 @@ func (c *Console) nextEvent() (door.Key, bool) {
 
 // GetStrOpts are dorkit's getstr options that lord.js uses.
 type GetStrOpts struct {
+	Prompt   string // repeat the console guard as each character consumes it
 	Len      int    // max length (default 80)
 	Edit     string // initial value
 	Integer  bool   // digits only
@@ -297,6 +298,9 @@ func (c *Console) GetStr(o GetStrOpts) string {
 		}
 	}
 	for {
+		if o.Prompt != "" {
+			c.sess.ConsolePrompt(o.Prompt)
+		}
 		wait := 1000
 		if o.Timeout > 0 {
 			wait = int(o.Timeout / time.Millisecond)

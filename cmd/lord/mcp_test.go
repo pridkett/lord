@@ -103,7 +103,7 @@ func TestMCPWarriorAndShops(t *testing.T) {
 	call := townConsole(t)
 	f := call("get_character_status", nil)
 	status, ok := f.State.(map[string]any)
-	if f.Prompt != "more" || !ok || len(status) != 15 || status["name"] != "Wren" ||
+	if f.Prompt != "more" || !ok || len(status) != 17 || status["base_strength"] != status["strength"] || status["base_defense"] == nil || status["name"] != "Wren" ||
 		status["weapon"] != "Fists" || status["gold"] != float64(50000) || !strings.Contains(f.Text, "50,000") {
 		t.Fatal(f)
 	}
@@ -119,13 +119,26 @@ func TestMCPWarriorAndShops(t *testing.T) {
 		list := f.State.(map[string]any)
 		rows := list["items"].([]any)
 		row := rows[0].(map[string]any)
-		if list["shop"] != tc.shop || len(rows) != game.EquipmentCount || len(row) != 4 || !strings.Contains(f.Text, row["name"].(string)) {
+		if list["shop"] != tc.shop || len(rows) != game.EquipmentCount || len(row) != 5 || row["required"] != float64(0) || !strings.Contains(f.Text, row["name"].(string)) {
 			t.Fatal(f)
 		}
 		compact := call("list_shop_items", arguments{"compact": true})
-		if !reflect.DeepEqual(compact.State, list) || strings.Contains(compact.Text, rows[len(rows)-1].(map[string]any)["name"].(string)) {
+		last := rows[len(rows)-1].(map[string]any)
+		if !reflect.DeepEqual(compact.State, list) || last["red"] != true || last["required"].(float64) <= list["available"].(float64) {
 			t.Fatalf("compact list: %+v", compact)
 		}
+		buy := call("console_input", arguments{"keys": "B", "compact": true})
+		if buy.Prompt != tc.shop+"_number" {
+			t.Fatal(buy)
+		}
+		for _, text := range []string{compact.Text, buy.Text} {
+			for _, r := range rows {
+				if !strings.Contains(text, r.(map[string]any)["name"].(string)) || !strings.Contains(text, list["requirement"].(string)) {
+					t.Fatalf("missing row %v in %s", r, text)
+				}
+			}
+		}
+		call("console_input", arguments{"keys": "0\n"})
 		if tc.shop == "armour" {
 			row = rows[len(rows)-1].(map[string]any)
 		}
@@ -156,7 +169,7 @@ func TestMCPWarriorAndShops(t *testing.T) {
 	}
 	f = call("get_character_status", nil)
 	status = f.State.(map[string]any)
-	if status["weapon"] != "Stick" || status["armour"] != "Coat" || status["gold"].(float64) >= 50000 {
+	if status["base_strength"].(float64) >= status["strength"].(float64) || status["weapon"] != "Stick" || status["armour"] != "Coat" || status["gold"].(float64) >= 50000 {
 		t.Fatal(f)
 	}
 	call("console_input", arguments{"keys": "\n"})

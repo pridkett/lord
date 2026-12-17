@@ -103,8 +103,8 @@ func (g *Game) lrdrip(fname string, update ...bool) {
 
 var ripItemButton = regexp.MustCompile(`<>([0-9]{1,2})\^M$`)
 
-// ripStock gives a red face to the scene buttons of items the player could
-// pay for but not use. A button's host command is its item number, and the
+// ripStock gives a red face to the scene buttons of items the player
+// cannot use. A button's host command is its item number, and the
 // last |1B sets its style.
 func (g *Game) ripStock(shop equipmentShop, lines []string) []string {
 	const (
@@ -127,7 +127,7 @@ func (g *Game) ripStock(shop equipmentShop, lines []string) []string {
 			continue
 		}
 		n, _ := strconv.ParseInt(m[1], 10, 64)
-		if n < 1 || n > EquipmentCount || !shop.wasted(g, n) {
+		if n < 1 || n > EquipmentCount || shop.usable(g, n) {
 			out = append(out, line)
 			continue
 		}

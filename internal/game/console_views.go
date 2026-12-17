@@ -28,6 +28,8 @@ type warriorView struct {
 	Armour       string `json:"armour"`
 	Strength     int64  `json:"strength"`
 	Defense      int64  `json:"defense"`
+	BaseStrength int64  `json:"base_strength"`
+	BaseDefense  int64  `json:"base_defense"`
 	Charm        int64  `json:"charm"`
 	Gems         int64  `json:"gems"`
 }
@@ -78,15 +80,18 @@ func fightView(p, op *Player, actions []rip.Action) FightView {
 }
 
 type stockRow struct {
-	Item  int64  `json:"item"`
-	Name  string `json:"name"`
-	Price int64  `json:"price"`
-	Red   bool   `json:"red"`
+	Item     int64  `json:"item"`
+	Name     string `json:"name"`
+	Price    int64  `json:"price"`
+	Required int64  `json:"required"`
+	Red      bool   `json:"red"`
 }
 
 type stockView struct {
-	Shop  string     `json:"shop"`
-	Items []stockRow `json:"items"`
+	Requirement string     `json:"requirement"`
+	Available   int64      `json:"available"`
+	Shop        string     `json:"shop"`
+	Items       []stockRow `json:"items"`
 }
 
 type offerView struct {

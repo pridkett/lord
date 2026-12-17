@@ -109,8 +109,7 @@ func (g *Game) kingArthurs() {
 // kingArthursDisplayWeapons is king_arthurs' display_weapons().
 func (g *Game) kingArthursDisplayWeapons() { g.displayStock(weaponShop) }
 
-// displayStock streams a shop's price list, with items the player could pay
-// for but not use in red.
+// displayStock streams the price list with unusable items in red.
 func (g *Game) displayStock(shop equipmentShop) {
 	// This screen places text at fixed rows across the full terminal.
 	if g.kitty != nil && g.con.scene != nil {
@@ -118,33 +117,26 @@ func (g *Game) displayStock(shop equipmentShop) {
 	}
 	mc := g.morechk
 	g.morechk = false
-	stock := stockView{Shop: shop.item}
-	// In compact replies the numbered rows are already in state. Keep the
-	// shop's standing, warning and prompt in the transcript.
-	if g.PlainConsole {
-		g.sess.ConsoleDecoration(true)
-	}
+	stock := stockView{Shop: shop.item, Requirement: shop.requirement, Available: shop.abilityAfterSale(g)}
 	for i := int64(1); i <= EquipmentCount; i++ {
 		item := shop.stock(g, i)
-		l := item.Name
+		need := shop.required(g, i)
+		l := fmt.Sprintf("%s  %s %d", item.Name, shop.requirement, need)
 		pr := prettyInt(item.Price)
 		n := fmt.Sprintf("%2d", i)
 		for dispLen(l)+len(pr) < 42 {
 			l += "."
 		}
 		g.con.GotoXY(17, int(i)+3)
-		red := shop.wasted(g, i)
+		red := !shop.usable(g, i)
 		if g.PlainConsole {
-			stock.Items = append(stock.Items, stockRow{Item: i, Name: dispStr(item.Name), Price: item.Price, Red: red})
+			stock.Items = append(stock.Items, stockRow{Item: i, Name: dispStr(item.Name), Price: item.Price, Required: need, Red: red})
 		}
 		if red {
 			g.lln("`@" + n + ". " + dispStr(l) + pr)
 		} else {
 			g.lln("`2" + n + ". " + l + "`0" + pr)
 		}
-	}
-	if g.PlainConsole {
-		g.sess.ConsoleDecoration(false)
 	}
 	g.morechk = mc
 	g.consoleView(stock)
@@ -154,7 +146,7 @@ func (g *Game) displayStock(shop equipmentShop) {
 // red items mean while any are on screen.
 func (g *Game) streamStanding(shop equipmentShop, listed bool) {
 	text := "  `2" + shop.standing(g)
-	if listed && shop.anyWasted(g) {
+	if listed && shop.anyUnusable(g) {
 		text += "  `@Red: you couldn't use it"
 	}
 	g.lln(text)
@@ -168,6 +160,23 @@ func (g *Game) streamUnusable(shop equipmentShop, n int64) {
 			text += " after selling your " + dispStr(name)
 		}
 		g.lln(text + ".")
+	}
+}
+
+// A sale is final. Show the exact ability the shop will check before
+// asking for confirmation, even when the player skipped the price list.
+func (g *Game) saleWarning(shop equipmentShop) {
+	g.sln("  " + shop.standing(g))
+	var blocked []string
+	available := shop.abilityAfterSale(g)
+	for i := int64(1); i <= EquipmentCount; i++ {
+		if shop.required(g, i) > available {
+			blocked = append(blocked, itoa(i))
+		}
+	}
+	if len(blocked) > 0 {
+		g.sln("  Unusable after sale: #" + strings.Join(blocked, ", #"))
+		g.sln("  Decline and use L at the shop to check requirements.")
 	}
 }
 
@@ -208,6 +217,7 @@ func (g *Game) kingArthursSellWeapon() {
 	}
 	g.lln("  `2\"`0Hmmm I will buy your `%" + p.Weapon + "`0 for `%" + prettyInt(price) + "`0, Agreed?`2\"")
 	g.sln("")
+	g.saleWarning(weaponShop)
 	if !g.illustratedLayout() {
 		g.lw("   Sell it?  [`0N`2] : `%")
 	}
@@ -275,8 +285,7 @@ func (g *Game) kingArthursBuyWeapon() {
 		g.streamStanding(weaponShop, g.rip || !p.Expert)
 		g.lln("  `2(`0Gold: `%" + prettyInt(p.Gold) + "`2)  (`00 to exit`2)")
 		g.lw("  `0Number Of Weapon `2: `%")
-		g.sess.ConsolePrompt("weapon_number")
-		n, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 2, Integer: true}))
+		n, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Prompt: "weapon_number", Len: 2, Integer: true}))
 	}
 	if n > 0 && n <= EquipmentCount {
 		neww := g.getWeapon(n)
@@ -304,7 +313,7 @@ func (g *Game) kingArthursBuyWeapon() {
 			g.lln("  `2\"`0Hmmm I will sell you my FAVORITE `%" + neww.Name + "`0 for `%" + prettyInt(neww.Price) + " `0gold!`2\"")
 			g.sln("")
 			g.sln("")
-			g.lln("  `2Note: It takes `%" + prettyInt(need) + " `2strength points to weild this weapon.")
+			g.lln("  `2Note: It takes `%" + prettyInt(need) + " `2strength points to wield this weapon.")
 			available := weaponShop.abilityAfterSale(g)
 			g.lln("  `2You currently have `%" + prettyInt(available) + " `2strength points.")
 			g.streamUnusable(weaponShop, n)
@@ -502,8 +511,7 @@ func (g *Game) abdulsArmourBuyArmour() {
 		g.streamStanding(armourShop, g.rip || !p.Expert)
 		g.lln("`2  (`0Gold: `%" + prettyInt(p.Gold) + "`2)  (`00 to Exit`2) ")
 		g.lw("  `0Number Of Armour `2: `%")
-		g.sess.ConsolePrompt("armour_number")
-		n, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 2, Integer: true}))
+		n, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Prompt: "armour_number", Len: 2, Integer: true}))
 	}
 	if n > 0 && n <= EquipmentCount {
 		newa := g.getArmour(n)
@@ -614,6 +622,7 @@ func (g *Game) abdulsArmourSellArmour() {
 	g.lln("  `2\"`0Hmmm I will buy your `%" + p.Arm + " `0for `%" + prettyInt(price) + "`0 gold.")
 	g.lln("  Agreed, friend?`2\"")
 	g.sln("")
+	g.saleWarning(armourShop)
 	if !g.illustratedLayout() {
 		g.lw("  `2Sell it?  [`0N`2] : `%")
 	}

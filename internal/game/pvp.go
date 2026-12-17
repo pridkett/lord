@@ -354,6 +354,7 @@ func (g *Game) slaughterOthers() {
 			g.moreNomail()
 		}
 		var ch string
+		g.sess.ConsolePrompt("slaughter")
 		if legacy {
 			if !g.rip {
 				g.sln("")
@@ -528,7 +529,7 @@ func (g *Game) slaughterOthers() {
 				// DIFF: Previously, no max length on dirt...
 				for {
 					g.lw("`. `0>`%")
-					line := "  " + g.cleanPlayerText(g.consoleGetstr(GetStrOpts{}))
+					line := "  " + g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Prompt: "dirt_message"}))
 					lines = append(lines, line)
 					if line == "  " || len(lines) >= 20 {
 						break

@@ -392,6 +392,10 @@ func (g *Game) forestSaveForestGold(amt int64) {
 	g.putState()
 }
 
+func (g *Game) quietForest() {
+	g.sln("  You find nothing this time. No forest fight was used.")
+}
+
 // forestLookToKill is forest()'s look_to_kill(): a forest event or a
 // monster.
 func (g *Game) forestLookToKill() {
@@ -538,6 +542,8 @@ func (g *Game) forestLookToKill() {
 				g.forestMysticalLevel()
 			case 3:
 				g.forestThiefLevel()
+			default:
+				g.quietForest()
 			}
 		case 7:
 			defer g.location(forestScene("charm-stick"))()
@@ -753,6 +759,8 @@ func (g *Game) forestLookToKill() {
 		case 10:
 			if g.Settings.Olivia {
 				g.forestCreepyEvent()
+			} else {
+				g.quietForest()
 			}
 		case 11:
 			if g.rip {
@@ -785,7 +793,7 @@ func (g *Game) forestLookToKill() {
 			g.player.HP -= tmp
 			if g.player.HP > 0 {
 				if g.player.Clss == 3 {
-					g.sln("  But being the sly theif that you are, you")
+					g.sln("  But being the sly thief that you are, you")
 					g.sln("  fend him off easily!")
 				} else {
 					g.lln("  You fend him off, but you lose `%" + itoa(tmp) + "`2 hitpoints!")
@@ -816,7 +824,7 @@ func (g *Game) forestLookToKill() {
 			// with your weapon.. your armor? nah. its hard enough to take off as it is.
 			// but not hard to grab your spear of gold and take off running...
 		case 14:
-			// TODO: Nothing.. annoy the player. :D
+			g.quietForest()
 		case 15:
 			g.forestTavernApproach()
 		}

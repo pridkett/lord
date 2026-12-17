@@ -49,7 +49,7 @@ func gameServer(dir string, o options) *doormcp.Server {
 		}) (doormcp.ConsoleFrame, error) {
 			return console.RunAction(ctx, c, in.ConsoleStep, "fight", "fight_round", in.Choice, fightRound(in.Choice))
 		})
-	doormcp.AddTool(server, "list_shop_items", "Display the current weapon or armour shop's price list. Red marks the warning shown in the shop.", true,
+	doormcp.AddTool(server, "list_shop_items", "Display the current weapon or armour shop's price list. Compare each item's required points to available base strength or defense. Red means unusable regardless of price.", true,
 		func(ctx context.Context, c doormcp.Caller, in struct {
 			doormcp.ConsoleStep
 			Page *int `json:"page,omitempty" jsonschema:"Omit or use 1 for the single list"`

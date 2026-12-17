@@ -114,6 +114,7 @@ func (g *Game) talkWithBartender() {
 	}
 
 	for !done {
+		g.sess.ConsolePrompt("bartender")
 		var ch string
 		if illustrated {
 			ch = strings.ToUpper(g.illustratedKey(g.bartenderChoices()...))
@@ -200,7 +201,7 @@ func (g *Game) talkWithBartender() {
 				g.sln("  \"What would you like as an alias?\" ")
 				g.foreground(2)
 				g.sw("  NAME: ")
-				nname = g.consoleGetstr(GetStrOpts{Len: 50})
+				nname = g.consoleGetstr(GetStrOpts{Prompt: "new_name", Len: 50})
 				g.sln("")
 				nname = strings.TrimSpace(nname)
 				nname = g.cleanPlayerText(nname)
@@ -294,7 +295,7 @@ func (g *Game) talkWithBartenderGems(menu func()) {
 	g.foreground(2)
 	g.lw("  Buy how many elixirs?  [`0" + prettyInt(p.Gem/2) + "`2] : ")
 	g.foreground(15)
-	ch := g.consoleGetstr(GetStrOpts{Edit: itoa(p.Gem / 2), Len: 10, Integer: true})
+	ch := g.consoleGetstr(GetStrOpts{Prompt: "elixir_count", Edit: itoa(p.Gem / 2), Len: 10, Integer: true})
 	if ch == "" {
 		ch = "0"
 	}
@@ -350,6 +351,7 @@ func (g *Game) talkWithBartenderGems(menu func()) {
 	} else {
 		g.sln("  The bartender retrieves a steaming tankard. ")
 	}
+	g.sess.ConsolePrompt("elixir_attribute")
 	if g.illustratedLayout() {
 		ch = strings.ToUpper(g.illustratedKey(
 			command("H", "Hit points"), command("S", "Strength"), command("V", "Vitality")))
