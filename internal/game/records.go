@@ -4,12 +4,10 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
-	"io"
 	"os"
 	"reflect"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/pridkett/doorgames-common/dosbin"
@@ -20,7 +18,7 @@ import (
 // from the `rec` struct tags of T, in declaration order, using the type names
 // of recorddefs.js ("String:20", "SignedInteger16", "Boolean", ...).
 type RecordFile[T any] struct {
-	f      *os.File
+	f      *rangeFile
 	fields []recField
 	reclen int
 	locks  map[int]bool
@@ -63,7 +61,7 @@ func parseRecFields(t reflect.Type) ([]recField, int) {
 
 // OpenRecordFile opens (creating) a record file.
 func OpenRecordFile[T any](path string) (*RecordFile[T], error) {
-	f, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0o644)
+	f, err := openRanges(path)
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +74,10 @@ func (r *RecordFile[T]) Close() {
 	for rec := range r.locks {
 		r.UnLock(rec)
 	}
-	_ = r.f.Close()
+	if r.f != nil {
+		r.f.release()
+		r.f = nil
+	}
 }
 
 // Name is the file's path.
@@ -99,9 +100,7 @@ func (r *RecordFile[T]) Lock(rec int, timeout time.Duration) bool {
 	}
 	end := time.Now().Add(timeout)
 	for {
-		lk := syscall.Flock_t{Type: syscall.F_WRLCK, Whence: io.SeekStart,
-			Start: int64(rec * r.reclen), Len: int64(r.reclen)}
-		if err := syscall.FcntlFlock(r.f.Fd(), syscall.F_SETLK, &lk); err == nil {
+		if err := r.f.try(int64(rec*r.reclen), int64(r.reclen)); err == nil {
 			r.locks[rec] = true
 			return true
 		}
@@ -117,13 +116,11 @@ func (r *RecordFile[T]) UnLock(rec int) {
 	if !r.locks[rec] {
 		return
 	}
-	lk := syscall.Flock_t{Type: syscall.F_UNLCK, Whence: io.SeekStart,
-		Start: int64(rec * r.reclen), Len: int64(r.reclen)}
-	_ = syscall.FcntlFlock(r.f.Fd(), syscall.F_SETLK, &lk)
+	r.f.unlock(int64(rec * r.reclen))
 	delete(r.locks, rec)
 }
 
-// Locked reports whether this process holds rec's lock.
+// Locked reports whether this session holds rec's lock.
 func (r *RecordFile[T]) Locked(rec int) bool { return r.locks[rec] }
 
 // Read decodes record rec into v (taking the lock for the read unless it is

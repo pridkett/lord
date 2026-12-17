@@ -17,14 +17,13 @@ func serveMCP(dir string, o options) error {
 func gameServer(dir string, o options) *doormcp.Server {
 	server := doormcp.NewGameServer("lord", game.Version,
 		"Open your console and follow the current prompt. Use state for stats, forest, fight and shop decisions. Check text for events, mail and confirmations between moves.")
-	// LORD's byte-range liveness locks belong to the OS process. Terminal
-	// sessions run in separate processes, so the worker hosts one at a time.
-	console := doormcp.AddGameConsoleTools(server, 1,
+	console := doormcp.AddGameConsoleTools(server, 8,
 		func(c doormcp.Caller) (door.Context, error) {
 			return doormcp.ConsoleContext(c, c.Alias), nil
 		},
 		func(s *door.Session) error {
 			g := game.New(dir, s)
+			defer g.Close()
 			g.PlainConsole = true
 			g.LoadSettings(o.prefix, o.menu)
 			code, err := g.Run()
@@ -34,6 +33,7 @@ func gameServer(dir string, o options) *doormcp.Server {
 			return err
 		})
 	console.AddChoiceTool(server, "get_character_status", "Display your warrior's stats from the Town Square. Read state for the displayed attributes and text for additional effects and mail.", "town_square", 'V')
+	console.AddChoiceTool(server, "visit_dueling_field", "Find a warrior with S. A live opponent can answer an online challenge through read_mail. Poll a pending decision with the identical step and arguments.", "town_square", 'S')
 	console.AddChoiceTool(server, "read_mail", "Read your warrior's mail from the Town Square. Normal delivery may consume mail or prompt for a response.", "town_square", 'R')
 	console.AddChoiceTool(server, "visit_red_dragon_inn", "Enter the Red Dragon Inn from the Town Square. X in town toggles Xpert Mode for this session to skip inn and equipment shop banners. Use L for shop lists. The bank still shows its banner.", "town_square", 'I')
 	console.AddChoiceTool(server, "visit_seth_able", "Approach Seth Able at the Red Dragon Inn.", "red_dragon_inn", 'H')

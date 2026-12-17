@@ -69,7 +69,8 @@ type Game struct {
 	cleanupFiles []string
 	onExitArmed  bool
 	battles      int
-	online       *os.File // liveness lock (see liveness.go)
+	online       *rangeFile
+	onlineSlot   int64 // liveness lock (see liveness.go)
 	mutexes      map[string]*os.File
 
 	// Illustrated Kitty and RIPscrip sessions.
@@ -164,7 +165,8 @@ func (g *Game) onExit() {
 			_ = g.remote.conn.Close()
 		}
 		if g.online != nil {
-			_ = g.online.Close()
+			g.online.unlock(g.onlineSlot)
+			g.online.release()
 			g.online = nil
 		}
 		for len(g.cleanupFiles) > 0 {
@@ -568,4 +570,15 @@ var castles = []string{
 	"Penyon Manor",
 	"Dema's Lair",
 	"Why are you snooping? Go away!",
+}
+
+// Close releases the record handles when the caller has finished inspecting
+// the final game state. Long-lived workers must call it after each session.
+func (g *Game) Close() {
+	if g.pfile != nil {
+		g.pfile.Close()
+	}
+	if g.statefile != nil {
+		g.statefile.Close()
+	}
 }

@@ -88,3 +88,30 @@ func TestConcurrentRegistration(t *testing.T) {
 		})
 	}
 }
+
+func TestSiblingLocks(t *testing.T) {
+	dir := t.TempDir()
+	a, b, c := New(dir, nil), New(dir, nil), New(dir, nil)
+	defer a.Close()
+	defer c.Close()
+	defer a.onExit()
+	defer c.onExit()
+	if !a.holdOnline(0) || !b.holdOnline(1) || c.holdOnline(0) {
+		t.Fatal("invalid slot ownership")
+	}
+	a.pfileInit()
+	b.pfileInit()
+	c.pfileInit()
+	if !a.pfile.Lock(1, 0) || b.pfile.Lock(1, 0) || !b.pfile.Lock(2, 0) {
+		t.Fatal("record lock ownership")
+	}
+	b.onExit()
+	b.Close()
+	if c.holdOnline(0) || !c.holdOnline(1) || c.pfile.Lock(1, 0) || !c.pfile.Lock(2, 0) {
+		t.Fatal("sibling close lost locks")
+	}
+	a.pfile.UnLock(1)
+	if !c.pfile.Lock(1, 0) {
+		t.Fatal("cannot reclaim record")
+	}
+}
