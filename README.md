@@ -184,7 +184,7 @@ AFTERBAUD_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
 ## Private companion questions
 
 When Afterbaud supplies a companion link and a helper is available, the
-ANSI Town Square, forest and Red Dragon Inn show `[!] Ask companion`.
+Town Square, forest and Red Dragon Inn in ANSI and Kitty modes show `[!] Ask companion`.
 Press **!** to select a helper and compose a private question. Enter
 sends the question with the current location. Esc cancels. After the
 reply, return to the same menu with Enter. This uses the existing

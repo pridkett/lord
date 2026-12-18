@@ -602,9 +602,13 @@ func (g *Game) redDragonInn() {
 		g.sess.ConsolePrompt("red_dragon_inn")
 		switch {
 		case fixedANSI:
-			ch = g.menuKey(withHelper(g.innMenu(), hint), "R")
+			ch = g.menuKey(g.withHelper(g.innMenu(), hint), "R")
 		case g.rip || illustrated:
-			ch = strings.ToUpper(g.illustratedKey(choices...))
+			actions := choices
+			if illustrated && hint != "" {
+				actions = append(choices[:len(choices):len(choices)], command("!", "Ask companion"))
+			}
+			ch = strings.ToUpper(g.illustratedKey(actions...))
 		default:
 			g.sln("")
 			g.lln("  The Red Dragon Inn   `8(? for menu)")
