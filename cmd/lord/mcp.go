@@ -17,14 +17,15 @@ func serveMCP(dir string, o options) error {
 func gameServer(dir string, o options) *doormcp.Server {
 	server := doormcp.NewGameServer("lord", game.Version,
 		"Open your console and follow the current prompt. Use state for stats, forest, fight and shop decisions. Check text for events, mail and confirmations between moves.")
-	console := doormcp.AddGameConsoleTools(server, 8,
+	console := doormcp.AddGuardedGameConsoleTools(server, 8,
 		func(c doormcp.Caller) (door.Context, error) {
 			return doormcp.ConsoleContext(c, c.Alias), nil
 		},
-		func(s *door.Session) error {
+		func(s *door.Session, existingOnly bool) error {
 			g := game.New(dir, s)
 			defer g.Close()
 			g.PlainConsole = true
+			g.ExistingOnly = existingOnly
 			g.LoadSettings(o.prefix, o.menu)
 			code, err := g.Run()
 			if err == nil && code != 0 {

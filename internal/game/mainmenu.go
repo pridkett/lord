@@ -7,6 +7,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/pridkett/bbs-common/doorctx"
+	"github.com/pridkett/doorgames-common/companion"
 	"github.com/pridkett/doorgames-common/screen"
 )
 
@@ -306,6 +308,26 @@ func (g *Game) otherPlaces() {
 	}
 }
 
+// Keep the shared menu immutable across concurrent sessions.
+func withHelper(menu screen.Menu, hint string) screen.Menu {
+	if hint != "" {
+		menu.Subtitle += "  " + hint
+		menu.Items = append(menu.Items[:len(menu.Items):len(menu.Items)], screen.Item{Key: '!', Hidden: true})
+	}
+	return menu
+}
+
+// Relay only the visible location. Restore LORD's cached ANSI attributes
+// after the widget clears the screen, even on cancellation.
+func (g *Game) askHelper(panel string) {
+	err := g.helper.Run(&doorctx.CompanionScene{Panel: panel})
+	g.con.sent = -1
+	g.curlinenum, g.curcolnum = 1, 1
+	if err != nil {
+		g.exit(0)
+	}
+}
+
 // main is main(): the Town Square.
 func (g *Game) main() {
 	g.showLocation(townSquare)
@@ -318,6 +340,9 @@ func (g *Game) main() {
 	g.foreground(5)
 	g.sln("")
 
+	if !g.rip && !g.illustrated && !g.PlainConsole {
+		g.helper = companion.NewWidget(g.sess, dispStr(g.player.Name))
+	}
 	if g.player.Inn {
 		g.redDragonInn()
 		if g.player.Dead {
@@ -333,19 +358,28 @@ func (g *Game) main() {
 		if g.checkMail() && fixedMenu {
 			g.moreNomail()
 		}
+		hint := g.helper.HintKey('!')
 		if fixedMenu {
 			menu := townChoices
 			menu.Subtitle = dispStr(g.player.Name)
 			menu.Footer = "HP " + prettyInt(g.player.HP) + "/" + prettyInt(g.player.HPMax) + "   Gold " + prettyInt(g.player.Gold) + "   Forest fights " + prettyInt(g.player.ForestFights)
 			g.sess.ConsolePrompt("town_square")
-			ch = g.roomMenuKey(menu, "")
+			ch = g.roomMenuKey(withHelper(menu, hint), "")
 		} else {
 			if !g.rip && !g.customText && !g.player.Expert {
 				g.lrdfile("MAIN")
 			}
+			if hint != "" {
+				g.sln("  " + hint)
+			}
 			g.mainPrompt()
 			g.sess.ConsolePrompt("town_square")
 			ch = strings.ToUpper(g.getkey())
+		}
+		if ch == "!" && hint != "" {
+			g.askHelper("Town Square")
+			g.mainMenu()
+			continue
 		}
 		if !g.rip && !fixedMenu {
 			g.sln(ch)

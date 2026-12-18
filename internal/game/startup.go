@@ -77,6 +77,7 @@ func (g *Game) showLog() {
 			} else {
 				g.lw("`2  (`5C`2)ontinue   (`5T`2)odays happenings again  (`5Y`2)esterdays `0[`5C`0] : ")
 			}
+			g.sess.ConsolePrompt("daily_news")
 			ch = strings.ToUpper(g.illustratedKey(command("C", "Continue"), command("T", "Today"), command("Y", "Yesterday")))
 			if !strings.Contains("TY", ch) {
 				ch = "C"
@@ -448,6 +449,10 @@ func (g *Game) loadPlayer(create bool) {
 	// warrior offline.  The player stays unset here instead.
 	g.player = found
 	if found == nil {
+		if create && g.ExistingOnly {
+			g.sess.ConsoleEndReason("no_warrior")
+			return
+		}
 		if create {
 			g.sclrscr()
 			if g.rip {
@@ -576,6 +581,7 @@ func (g *Game) introMenu() string {
 			for {
 				g.sln("")
 				g.lw("                         `2Your choice, warrior? [`0E`2]: `%")
+				g.sess.ConsolePrompt("realm_gate")
 				ch = strings.ToUpper(g.getkey())
 				if !strings.Contains("ASE\rILQ1234567890", ch) {
 					g.sln("")
