@@ -7,8 +7,8 @@ require (
 	github.com/creack/pty v1.1.24
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/pridkett/agentterm v0.0.0-20261214021831-bd5051349b67
-	github.com/pridkett/bbs-common v0.7.1-0.20261215015105-8264b9fe47d9
-	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261216021910-fec6ea96d25d
+	github.com/pridkett/bbs-common v0.7.1-0.20261218030441-f916d801ec45
+	github.com/pridkett/doorgames-common v0.2.0-rc.1.0.20261218035140-ac58fe7a92ad
 	github.com/yuin/goldmark v1.8.7
 	golang.org/x/image v0.49.0
 	golang.org/x/text v0.45.0

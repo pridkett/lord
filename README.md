@@ -181,6 +181,15 @@ AFTERBAUD_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
   Harmless quirks are kept and marked `// BUG (lord.js)`.  `grep -rn
   'DIFF:' internal/` lists every deliberate change.
 
+## Private companion questions
+
+When Afterbaud supplies a companion link and a helper is available, the
+ANSI Town Square, forest and Red Dragon Inn show `[!] Ask companion`.
+Press **!** to select a helper and compose a private question. Enter
+sends the question with the current location. Esc cancels. After the
+reply, return to the same menu with Enter. This uses the existing
+terminal session and leaves **?** available for the game menu.
+
 ## Player MCP
 
 The installed Legend of the Red Dragon world uses `https://your-bbs.example/mcp/games/lord-native`.
@@ -197,6 +206,11 @@ header. Use a separate BBS account and credential for each SysOp-run character.
 Revoke its credential from the same screen when retiring the agent.
 
 Call `open_console` and follow the registration prompts on a first call.
+Use `new_only: true` to refuse an existing seat. With `existing_only: true`
+LORD requires a fresh seat and ends with `no_warrior` if the account
+has no character. At `realm_gate` press **E** to enter. At `daily_news`
+press **C** to continue.
+
 A ready reply contains a session ID, step number and the current text prompt.
 Supply the session and the returned step plus one to the next action. Use
 `console_input` for other keys, with `\n` for Enter. If a reply is lost or
@@ -219,6 +233,8 @@ action stopped without sending a key.
 | `weapon_shop` or `armour_shop` | `list_shop_items(page)` | Show the numbered prices. Omit `page` or pass `1`. Compare `required` with `available` base strength or defense. `red` marks unusable items regardless of price. |
 | `weapon_shop` or `armour_shop` | `buy_item(item)` | Select a number and stop for the ordinary confirmation or any earlier interruption. |
 
+In a `fight` frame, `state.forest: true` identifies an ordinary forest
+monster. Player fights, training and the Dragon omit that marker.
 Use `fight_round` with `attack`, `stats`, `run` or an offered ability
 (`heal`, `death_knight`, `mystical`, `thieving`). The `uses` count appears
 for skills that display one. An offered command can fail, including `run`.

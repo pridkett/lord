@@ -637,7 +637,9 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 		// NOTE: This prompt is being left non-normalized...
 		actions := g.battleActions(op)
 		if g.PlainConsole {
-			g.consoleView(fightView(player, op, actions))
+			v := fightView(player, op, actions)
+			v.Forest = !pfight && !op.IsDragon && !op.IsArena
+			g.consoleView(v)
 		}
 		g.sess.ConsolePrompt("fight")
 		ch := strings.ToUpper(g.illustratedKey(actions...))

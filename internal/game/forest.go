@@ -24,7 +24,11 @@ func (g *Game) forest() {
 		if g.rip && g.lastrip != "FOREST" {
 			g.lrdrip("FOREST")
 		}
+		hint := g.helper.HintKey('!')
 		if !g.illustratedLayout() {
+			if hint != "" {
+				g.sln("  " + hint)
+			}
 			g.forestPrompt()
 			g.commandPrompt()
 		}
@@ -36,6 +40,11 @@ func (g *Game) forest() {
 		g.consoleView(forestView{HP: p.HP, MaxHP: p.HPMax, ForestFights: p.ForestFights, Gold: p.Gold, Gems: p.Gem})
 		g.sess.ConsolePrompt("forest")
 		ch = strings.ToUpper(g.illustratedKey(choices...))
+		if ch == "!" && hint != "" {
+			g.askHelper("Forest")
+			g.forestMenu(false)
+			continue
+		}
 		// The vulture message stays on screen until the next command.
 		g.showLocation(forestPath)
 		if !g.rip && !g.illustratedLayout() && ch != "J" {

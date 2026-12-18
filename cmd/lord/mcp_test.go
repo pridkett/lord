@@ -88,7 +88,7 @@ func enterTown(t *testing.T, dir string, worker http.Handler, idNum int64, name 
 		id, step = f.Session, f.Step
 		return f
 	}
-	f := call("open_console", nil)
+	f := call("open_console", arguments{"new_only": true, "existing_only": true})
 	t.Cleanup(func() {
 		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 		defer cancel()

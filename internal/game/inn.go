@@ -598,19 +598,28 @@ func (g *Game) redDragonInn() {
 		}
 		g.foreground(5)
 		var ch string
+		hint := g.helper.HintKey('!')
 		g.sess.ConsolePrompt("red_dragon_inn")
 		switch {
 		case fixedANSI:
-			ch = g.menuKey(g.innMenu(), "R")
+			ch = g.menuKey(withHelper(g.innMenu(), hint), "R")
 		case g.rip || illustrated:
 			ch = strings.ToUpper(g.illustratedKey(choices...))
 		default:
 			g.sln("")
 			g.lln("  The Red Dragon Inn   `8(? for menu)")
 			g.sln("  (C,D,F,T,G,V,H,M,R)")
+			if hint != "" {
+				g.sln("  " + hint)
+			}
 			g.commandPrompt()
 			ch = strings.ToUpper(g.illustratedKey(choices...))
 			g.sln(ch)
+		}
+		if ch == "!" && hint != "" {
+			g.askHelper("Red Dragon Inn")
+			menu()
+			continue
 		}
 		if illustrated && len(ch) == 1 && strings.Contains("VYWGDTCHMF", ch) {
 			g.sclrscr()

@@ -25,6 +25,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/pridkett/doorgames-common/companion"
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/doorgames-common/dosbin"
 	"github.com/pridkett/lord/internal/assets"
@@ -38,6 +39,9 @@ const Version = "5.02 Go"
 type Game struct {
 	// PlainConsole skips terminal capability probes in message-oriented play.
 	PlainConsole bool
+	// ExistingOnly prevents a missing account from entering registration.
+	ExistingOnly bool
+	helper       *companion.Widget
 	Dir          string // the world (exec) directory
 	Ctx          door.Context
 	con          *Console
