@@ -37,6 +37,11 @@ func TestExistingOnlySkipsRegistration(t *testing.T) {
 // Use the real ANSI menu, terminal input decoder and private socket protocol.
 // A submitted question contains command letters that must never reach LORD.
 func TestAgentTermPrivateQuestion(t *testing.T) {
+	t.Run("ANSI", func(t *testing.T) { privateQuestion(t, false) })
+	t.Run("illustrated", func(t *testing.T) { privateQuestion(t, true) })
+}
+
+func privateQuestion(t *testing.T, illustrated bool) {
 	t.Setenv("TERM", "xterm")
 	t.Setenv("DOOR_UI", "")
 	dir, err := os.MkdirTemp("/tmp", "lord-question-")
@@ -107,6 +112,7 @@ func TestAgentTermPrivateQuestion(t *testing.T) {
 	}
 	defer s.Close()
 	g := New(t.TempDir(), s)
+	g.illustrated = illustrated
 	g.buildTxtIndex()
 	g.player = &Player{Name: "Wren", HP: 20, HPMax: 20, ForestFights: 5}
 	exited := make(chan any, 1)
@@ -130,18 +136,25 @@ func TestAgentTermPrivateQuestion(t *testing.T) {
 			default:
 			}
 			screen := term.Text()
+			if illustrated && strings.Contains(string(buf[:n]), "\x1b_G") {
+				screen += "Kitty frame"
+			}
 			screens <- screen
 			if strings.Contains(screen, "Quitting To The Fields") {
 				return
 			}
 		}
 	}()
+	hint, ask := "[!] Ask companion", "?!"
+	if illustrated {
+		hint, ask = "Kitty frame", "!"
+	}
 	for _, step := range []struct{ want, keys string }{
-		{"[!] Ask companion", "?!"},
+		{hint, ask},
 		{"Choose a helper", "1"},
 		{"Question >", "Fight?\r"},
 		{"Check your health first", "\r"},
-		{"[!] Ask companion", "QY"},
+		{hint, "QY"},
 	} {
 		deadline := time.After(5 * time.Second)
 		var screen string

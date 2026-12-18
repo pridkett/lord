@@ -33,6 +33,9 @@ func (g *Game) forest() {
 			g.commandPrompt()
 		}
 		choices := []rip.Action{command("L", "Seek a fight"), command("H", "Visit healer"), command("R", "Return to town"), command("V", "View stats")}
+		if hint != "" && g.illustratedLayout() {
+			choices = append(choices, command("!", "Ask companion"))
+		}
 		if g.player.Horse {
 			choices = append(choices, command("T", "Ride to tavern"))
 		}

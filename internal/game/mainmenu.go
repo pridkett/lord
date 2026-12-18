@@ -309,10 +309,10 @@ func (g *Game) otherPlaces() {
 }
 
 // Keep the shared menu immutable across concurrent sessions.
-func withHelper(menu screen.Menu, hint string) screen.Menu {
+func (g *Game) withHelper(menu screen.Menu, hint string) screen.Menu {
 	if hint != "" {
 		menu.Subtitle += "  " + hint
-		menu.Items = append(menu.Items[:len(menu.Items):len(menu.Items)], screen.Item{Key: '!', Hidden: true})
+		menu.Items = append(menu.Items[:len(menu.Items):len(menu.Items)], screen.Item{Key: '!', Label: "Ask companion", Hidden: !g.illustratedLayout()})
 	}
 	return menu
 }
@@ -320,6 +320,14 @@ func withHelper(menu screen.Menu, hint string) screen.Menu {
 // Relay only the visible location. Restore LORD's cached ANSI attributes
 // after the widget clears the screen, even on cancellation.
 func (g *Game) askHelper(panel string) {
+	// Temporarily remove the Kitty overlay while the text widget owns input.
+	if g.illustration != nil {
+		g.con.Raw(g.images.reset() + "\x1b[?1003l\x1b[?1006l\x1b[?25h")
+		defer func() {
+			g.con.Raw("\x1b[?25l\x1b[?1006h\x1b[?1003h")
+			g.con.sceneDirty = true
+		}()
+	}
 	err := g.helper.Run(&doorctx.CompanionScene{Panel: panel})
 	g.con.sent = -1
 	g.curlinenum, g.curcolnum = 1, 1
@@ -340,7 +348,7 @@ func (g *Game) main() {
 	g.foreground(5)
 	g.sln("")
 
-	if !g.rip && !g.illustrated && !g.PlainConsole {
+	if !g.rip && !g.PlainConsole {
 		g.helper = companion.NewWidget(g.sess, dispStr(g.player.Name))
 	}
 	if g.player.Inn {
@@ -364,7 +372,7 @@ func (g *Game) main() {
 			menu.Subtitle = dispStr(g.player.Name)
 			menu.Footer = "HP " + prettyInt(g.player.HP) + "/" + prettyInt(g.player.HPMax) + "   Gold " + prettyInt(g.player.Gold) + "   Forest fights " + prettyInt(g.player.ForestFights)
 			g.sess.ConsolePrompt("town_square")
-			ch = g.roomMenuKey(withHelper(menu, hint), "")
+			ch = g.roomMenuKey(g.withHelper(menu, hint), "")
 		} else {
 			if !g.rip && !g.customText && !g.player.Expert {
 				g.lrdfile("MAIN")
