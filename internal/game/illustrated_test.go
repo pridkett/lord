@@ -9,6 +9,27 @@ import (
 	"github.com/pridkett/lord/internal/rip"
 )
 
+func TestBoardArtworkPreference(t *testing.T) {
+	t.Setenv("AFTERBAUD_LORD_GRAPHICS", "")
+	t.Setenv("LORD_GRAPHICS", "")
+	t.Setenv("AFTERBAUD_LEGACY_GRAPHICS", "0")
+	if got := graphicsPreference(); got != "" {
+		t.Fatalf("default mode = %q", got)
+	}
+	t.Setenv("AFTERBAUD_LEGACY_GRAPHICS", "1")
+	if got := graphicsPreference(); got != "rip" {
+		t.Fatalf("classic mode = %q", got)
+	}
+	t.Setenv("LORD_GRAPHICS", "ansi")
+	if got := graphicsPreference(); got != "ansi" {
+		t.Fatalf("configured mode = %q", got)
+	}
+	t.Setenv("AFTERBAUD_LORD_GRAPHICS", "illustrated")
+	if got := graphicsPreference(); got != "illustrated" {
+		t.Fatalf("browser override = %q", got)
+	}
+}
+
 func TestIllustratedLocationArt(t *testing.T) {
 	scene := rip.NewIllustration()
 	for _, place := range []illustratedLocation{

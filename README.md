@@ -116,6 +116,10 @@ Confirmation prompts such as renting a room at the Inn put their choices in
 the command bar. Click an answer, press Y or N, or move the highlight with
 the arrows or Tab and press Enter. Esc declines.
 
+With **Follow board** in the browser or a local Afterbaud connection,
+**P → 8** in Personal Settings requests Classic RIP on Kitty displays
+(`AFTERBAUD_LEGACY_GRAPHICS=1`). An explicit LORD mode takes priority.
+
 The Afterbaud browser offers **Illustrated Kitty**, **Classic RIP**, and **ANSI**
 in its LORD selector. Classic RIP converts the original RIPscrip sections
 and icons to Kitty, with their original text windows and buttons. ANSI uses
