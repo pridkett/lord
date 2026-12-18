@@ -3,6 +3,8 @@ package game
 import (
 	"crypto/sha256"
 	"encoding/base64"
+	"os"
+	"reflect"
 	"strings"
 )
 
@@ -27,6 +29,37 @@ func (g *Game) findAccount() *Player {
 	return nil
 }
 
+// SavedWarrior reads the caller's last local save without running login or
+// daily maintenance. Share the record descriptor so we preserve seat locks.
+func (g *Game) SavedWarrior(key string) (*Player, error) {
+	if g.Settings.GameServer != "" || key == "" {
+		return nil, nil
+	}
+	f, err := openRangeFile(g.gamedir("player.bin"), os.O_RDWR)
+	if err != nil {
+		return nil, err
+	}
+	fields, n := parseRecFields(reflect.TypeFor[Player]())
+	records := &RecordFile[Player]{f: f, fields: fields, reclen: n, locks: map[int]bool{}}
+	defer records.Close()
+	account := playerAccount(key)
+	for i := range records.Length() {
+		if !records.Lock(i, 0) {
+			continue
+		}
+		var p Player
+		err := records.Read(i, &p)
+		records.UnLock(i)
+		if err != nil {
+			return nil, err
+		}
+		if p.Name != "" && p.Name != "X" && p.RealName == account {
+			return &p, nil
+		}
+	}
+	return nil, nil
+}
+
 // AdviceStats contains only the caller's own gameplay counters.
 type AdviceStats struct {
 	Gold   int64 `json:"gold"`
@@ -44,19 +77,9 @@ func (p *Player) adviceStats() AdviceStats {
 
 // SavedStats reads without opening a game session or triggering maintenance.
 func (g *Game) SavedStats(key string) (AdviceStats, bool) {
-	path := g.gamedir("player.bin")
-	account := playerAccount(key)
-	for i := 0; ; i++ {
-		p, n, err := readRecordAt[Player](path, i)
-		if err != nil {
-			break
-		}
-		if p.Name != "" && p.Name != "X" && p.RealName == account {
-			return p.adviceStats(), true
-		}
-		if i+1 >= n {
-			break
-		}
+	p, err := g.SavedWarrior(key)
+	if err != nil || p == nil {
+		return AdviceStats{}, false
 	}
-	return AdviceStats{}, false
+	return p.adviceStats(), true
 }
