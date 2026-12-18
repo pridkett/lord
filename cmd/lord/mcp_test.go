@@ -304,3 +304,41 @@ func TestMCPMailConfirmation(t *testing.T) {
 		t.Fatal(f)
 	}
 }
+
+func TestCompanionStatsReadOnly(t *testing.T) {
+	dir := t.TempDir()
+	caller := doormcp.Caller{BoardID: "board", PlayerID: 2, World: "lord", Grant: "read"}
+	pf, err := game.OpenRecordFile[game.Player](filepath.Join(dir, "player.bin"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = pf.Write(0, &game.Player{Name: "Wren", RealName: caller.PlayerKey(), Exp: 765}); err != nil {
+		t.Fatal(err)
+	}
+	pf.Close()
+	worker := doormcp.BrokerHandler(gameServer(dir, options{}), caller.World)
+	header, err := caller.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	web := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		r.Header.Set(doormcp.CallerHeader, header)
+		worker.ServeHTTP(w, r)
+	}))
+	defer web.Close()
+	client := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil)
+	session, err := client.Connect(t.Context(), &mcp.StreamableClientTransport{Endpoint: web.URL + "/mcp"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+	res, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: "companion_stats", Arguments: struct{}{}})
+	if err != nil || res.IsError {
+		t.Fatal(err, res)
+	}
+	raw, err := json.Marshal(res.StructuredContent)
+	var stats map[string]int64
+	if err != nil || json.Unmarshal(raw, &stats) != nil || stats["xp"] != 765 {
+		t.Fatal(string(raw))
+	}
+}

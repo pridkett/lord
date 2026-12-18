@@ -17,6 +17,16 @@ func serveMCP(dir string, o options) error {
 func gameServer(dir string, o options) *doormcp.Server {
 	server := doormcp.NewGameServer("lord", game.Version,
 		"Open your console and follow the current prompt. Use state for stats, forest, fight and shop decisions. Check text for events, mail and confirmations between moves.")
+	doormcp.AddTool(server, "companion_stats", "Read your saved warrior counters without starting a session.", false,
+		func(_ context.Context, c doormcp.Caller, _ struct{}) (game.AdviceStats, error) {
+			g := game.New(dir, nil)
+			g.LoadSettings(o.prefix, o.menu)
+			stats, ok := g.SavedStats(c.PlayerKey())
+			if !ok {
+				return stats, doormcp.Refuse("No saved warrior for this account.")
+			}
+			return stats, nil
+		})
 	console := doormcp.AddGuardedGameConsoleTools(server, 8,
 		func(c doormcp.Caller) (door.Context, error) {
 			return doormcp.ConsoleContext(c, c.Alias), nil

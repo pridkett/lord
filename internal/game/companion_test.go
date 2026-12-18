@@ -76,7 +76,7 @@ func privateQuestion(t *testing.T, illustrated bool) {
 			case "invite":
 				r.Invite = "private"
 			case "ask":
-				if q.Text != "Fight?" || q.Context == nil || q.Context.Panel != "Town Square" || len(q.Context.Objects) != 0 {
+				if q.Text != "Fight?" || q.Context == nil || q.Context.Panel != "Town Square" || len(q.Context.Objects) != 7 || q.Context.Objects[2].Name != "xp" || q.Context.Objects[2].Action != "321" {
 					t.Error("incorrect question or shared scene")
 				}
 				r.QuestionID, r.TTLSeconds = "id", 5
@@ -114,7 +114,7 @@ func privateQuestion(t *testing.T, illustrated bool) {
 	g := New(t.TempDir(), s)
 	g.illustrated = illustrated
 	g.buildTxtIndex()
-	g.player = &Player{Name: "Wren", HP: 20, HPMax: 20, ForestFights: 5}
+	g.player = &Player{Name: "Wren", Exp: 321, HP: 20, HPMax: 20, ForestFights: 5}
 	exited := make(chan any, 1)
 	go func() {
 		defer func() { exited <- recover() }()
@@ -180,5 +180,23 @@ func privateQuestion(t *testing.T, illustrated bool) {
 		m.Close()
 		<-exited
 		t.Fatal("could not quit from town")
+	}
+}
+
+func TestSavedStatsAccount(t *testing.T) {
+	g := New(t.TempDir(), nil)
+	f, err := OpenRecordFile[Player](g.gamedir("player.bin"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if err = f.Write(0, &Player{Name: "Wren", RealName: "board:1", Exp: 321}); err != nil {
+		t.Fatal(err)
+	}
+	if stats, ok := g.SavedStats("board:1"); !ok || stats.XP != 321 {
+		t.Fatal(stats)
+	}
+	if _, ok := g.SavedStats("other:1"); ok {
+		t.Fatal("cross-board disclosure")
 	}
 }
