@@ -10,7 +10,10 @@ fieldmap = {'name':'Name','str':'Str','gold':'Gold','weapon':'Weapon','exp':'Exp
  'is_arena':'IsArena','swear':'Swear','needstr1':'NeedStr1','needstr2':'NeedStr2','hp_gained':'HPGained',
  'str_gained':'StrGained','def':'Def','need':'Need','price':'Price','num':'Num'}
 # Spelling fixes laid over the reference tables.
-corrections = {'Flirtatios Behavior': 'Flirtatious Behavior'}
+corrections = {
+    'Flirtatios Behavior': 'Flirtatious Behavior',
+    'has one this battle': 'has won this battle',
+}
 def jsstr(v):
     v = v.strip()
     q=v[0]; body=v[1:-1]

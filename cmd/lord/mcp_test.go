@@ -293,3 +293,14 @@ func TestTwoMCPWarriors(t *testing.T) {
 		t.Fatal(f)
 	}
 }
+
+func TestMCPMailConfirmation(t *testing.T) {
+	dir := t.TempDir()
+	worker := doormcp.BrokerHandler(gameServer(dir, options{}), "lord")
+	enterTown(t, dir, worker, 7, "Wren")
+	send := enterTown(t, dir, worker, 8, "Falcon")
+	f := send("console_input", arguments{"expect_prompt": "town_square", "keys": "WWren\nYGreetings\n\n", "compact": true})
+	if f.Prompt != "town_square" || strings.Count(f.Text, "Mail sent.") != 1 {
+		t.Fatal(f)
+	}
+}

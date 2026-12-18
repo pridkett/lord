@@ -88,7 +88,7 @@ func (g *Game) forestRescueThePrincess() {
 		g.sln("")
 	} else {
 		g.sln("  This would normally not be noted, since this happens all the")
-		g.sln("  time - but what is interesting here is WHAT you stumbed over.")
+		g.sln("  time - but what is interesting here is WHAT you stumbled over.")
 		g.sln("")
 		g.more()
 		g.foreground(10)
@@ -383,7 +383,7 @@ func (g *Game) forestRescueThePrincess() {
 			if g.player.Sex == "M" {
 				g.sln("  You see two beautiful women playing chess.")
 				g.sln("")
-				g.lln("  `%\"Hello, ladys.  Which one of you needs rescuing?\" `2you ask politely.")
+				g.lln("  `%\"Hello, ladies.  Which one of you needs rescuing?\" `2you ask politely.")
 			} else {
 				g.sln("  You see two handsome men playing chess.")
 				g.sln("")
@@ -401,7 +401,7 @@ func (g *Game) forestRescueThePrincess() {
 			g.sln("  in distress?!\"")
 			g.sln("")
 			page()
-			g.lln("  `0At this moment, a messager burst through the broken doorway.")
+			g.lln("  `0At this moment, a messenger bursts through the broken doorway.")
 			g.sln("")
 			g.lln("  `5\"My friends, I bear terrible news - `%" + castles[castle] + "`5 has been")
 			g.lln("  attacked.  Your father the King is dead.\" `2the messenger is now audibly")
@@ -409,7 +409,7 @@ func (g *Game) forestRescueThePrincess() {
 			g.sln("")
 			page()
 			g.lln("  `%\"Ah.  Yes.  Well, this is all very tragic, but I uh, need to be going.\" `2you")
-			g.sln("  studder uncomfortably.")
+			g.sln("  stutter uncomfortably.")
 			g.sln("")
 			g.foreground(10)
 			if g.player.Sex == "M" {

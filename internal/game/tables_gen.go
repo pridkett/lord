@@ -33,7 +33,7 @@ var monsterStats = []Player{
 	{Name: "Gath The Barbarian", Str: 12, Gold: 134, Weapon: "Huge Spiked Club", Exp: 9, HP: 13, Death: "You knock Gath down, ignoring his constant groaning."},
 	{Name: "Evil Wood Nymph", Str: 15, Gold: 160, Weapon: "Flirtatious Behavior", Exp: 11, HP: 10, Death: "You shudder to think of what would have happened, had you given in."},
 	{Name: "Fedrick The Limping Baboon", Str: 8, Gold: 97, Weapon: "Scary Faces", Exp: 6, HP: 23, Death: "Fredrick will never grunt in anyones face again."},
-	{Name: "Wild Man", Str: 13, Gold: 134, Weapon: "Hands", Exp: 8, HP: 14, Death: "Pitting your wisdom against his brawn has one this battle."},
+	{Name: "Wild Man", Str: 13, Gold: 134, Weapon: "Hands", Exp: 8, HP: 14, Death: "Pitting your wisdom against his brawn has won this battle."},
 	{Name: "Brorandia The Viking", Str: 21, Gold: 330, Weapon: "Hugely Spiked Mace", Exp: 20, HP: 18, Death: "You consider this a message to her people, \"STAY AWAY!\"."},
 	{Name: "Huge Bald Man", Str: 19, Gold: 311, Weapon: "Glare From Forehead", Exp: 16, HP: 19, Death: "It wasn't even a close battle, you slaughtered him."},
 	{Name: "Senile Senior Citizen", Str: 13, Gold: 270, Weapon: "Crazy Ravings", Exp: 13, HP: 11, Death: "You may have just knocked some sense into this old man."},

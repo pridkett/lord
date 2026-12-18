@@ -339,6 +339,8 @@ func (g *Game) turgonsAttackMaster(trainer *Player) {
 		g.logLine(mline)
 		g.raiseClass()
 		p.SeenMaster = false
+		// DIFF: Rankings and duels read the saved warrior immediately.
+		p.Put()
 		g.tournamentCheck()
 		if g.illustratedLayout() {
 			g.moreNomail()

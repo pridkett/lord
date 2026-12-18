@@ -535,6 +535,15 @@ func (g *Game) showAlone() {
 	}
 }
 
+// DIFF: The gate precedes createLog. Preview the single rollover due
+// on entry without running maintenance for visitors who leave here.
+func (g *Game) dayOnEntry() int64 {
+	if g.state.LogDate != g.tday() || (g.remote == nil && !fileExists(g.gamedir("lognow.lrd"))) {
+		return g.state.Days + 1
+	}
+	return g.state.Days
+}
+
 // introMenu is intro_menu(): the title-screen menu.
 func (g *Game) introMenu() string {
 	var ch string
@@ -561,7 +570,7 @@ func (g *Game) introMenu() string {
 		} else if g.lightbars() {
 			menu := introChoices
 			menu.Subtitle = "LORD " + Version
-			menu.Info = []string{"Day " + itoa(g.state.Days) + " in the realm", "Inactive warriors leave after " + itoa(g.Settings.DeleteDays) + " days."}
+			menu.Info = []string{"Day " + itoa(g.dayOnEntry()) + " in the realm", "Inactive warriors leave after " + itoa(g.Settings.DeleteDays) + " days."}
 			ch = g.menuKey(menu, "Q")
 		} else {
 			for {
@@ -767,7 +776,8 @@ func (g *Game) start() {
 	g.getState(false)
 	g.sweepOffline()
 	if !g.rip && !g.illustrated {
-		g.lln(center("`2The current game has been running `0" + itoa(g.state.Days) + "`2 days."))
+		days := g.dayOnEntry()
+		g.lln(center("`2The current game has been running `0" + itoa(days) + "`2" + pick(days == 1, " day.", " days.")))
 		g.lln(center("`2Players are deleted after `0" + itoa(g.Settings.DeleteDays) + "`2 days of inactivity."))
 		g.showAlone()
 	}
