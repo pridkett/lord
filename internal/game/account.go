@@ -3,6 +3,8 @@ package game
 import (
 	"crypto/sha256"
 	"encoding/base64"
+	"os"
+	"reflect"
 	"strings"
 )
 
@@ -25,4 +27,35 @@ func (g *Game) findAccount() *Player {
 		}
 	}
 	return nil
+}
+
+// SavedWarrior reads the caller's last local save without running login or
+// daily maintenance. Share the record descriptor so we preserve seat locks.
+func (g *Game) SavedWarrior(key string) (*Player, error) {
+	if g.Settings.GameServer != "" || key == "" {
+		return nil, nil
+	}
+	f, err := openRangeFile(g.gamedir("player.bin"), os.O_RDWR)
+	if err != nil {
+		return nil, err
+	}
+	fields, n := parseRecFields(reflect.TypeFor[Player]())
+	records := &RecordFile[Player]{f: f, fields: fields, reclen: n, locks: map[int]bool{}}
+	defer records.Close()
+	account := playerAccount(key)
+	for i := range records.Length() {
+		if !records.Lock(i, 0) {
+			continue
+		}
+		var p Player
+		err := records.Read(i, &p)
+		records.UnLock(i)
+		if err != nil {
+			return nil, err
+		}
+		if p.Name != "" && p.Name != "X" && p.RealName == account {
+			return &p, nil
+		}
+	}
+	return nil, nil
 }

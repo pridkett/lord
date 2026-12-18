@@ -20,6 +20,10 @@ var filesMu sync.Mutex
 var liveFiles = make(map[*rangeFile]struct{})
 
 func openRanges(path string) (*rangeFile, error) {
+	return openRangeFile(path, os.O_RDWR|os.O_CREATE)
+}
+
+func openRangeFile(path string, flags int) (*rangeFile, error) {
 	filesMu.Lock()
 	defer filesMu.Unlock()
 	info, err := os.Stat(path)
@@ -33,7 +37,7 @@ func openRanges(path string) (*rangeFile, error) {
 	} else if !os.IsNotExist(err) {
 		return nil, err
 	}
-	file, err := os.OpenFile(path, os.O_RDWR|os.O_CREATE, 0644)
+	file, err := os.OpenFile(path, flags, 0644)
 	if err != nil {
 		return nil, err
 	}

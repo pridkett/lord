@@ -17,6 +17,7 @@ func serveMCP(dir string, o options) error {
 func gameServer(dir string, o options) *doormcp.Server {
 	server := doormcp.NewGameServer("lord", game.Version,
 		"Open your console and follow the current prompt. Use state for stats, forest, fight and shop decisions. Check text for events, mail and confirmations between moves.")
+	addCompanionSkill(server, dir, o)
 	console := doormcp.AddGuardedGameConsoleTools(server, 8,
 		func(c doormcp.Caller) (door.Context, error) {
 			return doormcp.ConsoleContext(c, c.Alias), nil
