@@ -63,7 +63,13 @@ func graphicsPreference() string {
 	if mode := boardSetting("LORD_GRAPHICS"); mode != "" {
 		return mode
 	}
-	return os.Getenv("LORD_GRAPHICS")
+	if mode := os.Getenv("LORD_GRAPHICS"); mode != "" {
+		return mode
+	}
+	if boardSetting("LEGACY_GRAPHICS") == "1" {
+		return "rip"
+	}
+	return ""
 }
 
 // location changes the plate for this screen and restores the caller's plate
