@@ -59,3 +59,27 @@ func (g *Game) SavedWarrior(key string) (*Player, error) {
 	}
 	return nil, nil
 }
+
+// AdviceStats contains only the caller's own gameplay counters.
+type AdviceStats struct {
+	Gold   int64 `json:"gold"`
+	Bank   int64 `json:"bank"`
+	XP     int64 `json:"xp"`
+	Level  int64 `json:"level"`
+	HP     int64 `json:"hp"`
+	MaxHP  int64 `json:"max_hp"`
+	Fights int64 `json:"forest_fights"`
+}
+
+func (p *Player) adviceStats() AdviceStats {
+	return AdviceStats{p.Gold, p.Bank, p.Exp, p.Level, p.HP, p.HPMax, p.ForestFights}
+}
+
+// SavedStats reads without opening a game session or triggering maintenance.
+func (g *Game) SavedStats(key string) (AdviceStats, bool) {
+	p, err := g.SavedWarrior(key)
+	if err != nil || p == nil {
+		return AdviceStats{}, false
+	}
+	return p.adviceStats(), true
+}

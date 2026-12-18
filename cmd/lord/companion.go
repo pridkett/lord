@@ -13,7 +13,8 @@ func addCompanionSkill(server *doormcp.Server, dir string, o options) {
 			return map[string]any{
 				"version": 1,
 				"title":   "Legend of the Red Dragon",
-				"instructions": "Advise a warrior using saved stats and equipment. From town F enters the forest and L there " +
+				"instructions": "Advise a warrior. Numeric object actions are current counters and take priority over saved values. " +
+					"From town F enters the forest and L there " +
 					"looks for a fight. V shows stats. Check HP, death and remaining forest fights before " +
 					"suggesting combat. Bank carried gold before taking risks. Compare weapon and armor upgrades " +
 					"against strength and defense. Forest fights and player fights have separate limits.",

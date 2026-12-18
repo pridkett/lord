@@ -186,7 +186,9 @@ AFTERBAUD_KITTY_GRAPHICS=1 LORD_GRAPHICS=rip lord --dir WORLD
 When Afterbaud supplies a companion link and a helper is available, the
 Town Square, forest and Red Dragon Inn in ANSI and Kitty modes show `[!] Ask companion`.
 Press **!** to select a helper and compose a private question. Enter
-sends the question with the current location. Esc cancels. After the
+sends your question, location, XP, level, HP, forest fights, gold and
+bank balance. The read-only `companion_stats` MCP tool returns those
+saved counters without starting a session. Esc cancels. After the
 reply, return to the same menu with Enter. This uses the existing
 terminal session and leaves **?** available for the game menu.
 

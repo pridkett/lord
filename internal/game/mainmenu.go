@@ -328,7 +328,15 @@ func (g *Game) askHelper(panel string) {
 			g.con.sceneDirty = true
 		}()
 	}
-	err := g.helper.Run(&doorctx.CompanionScene{Panel: panel})
+	stats := g.player.adviceStats()
+	scene := &doorctx.CompanionScene{Panel: panel}
+	for _, stat := range []struct {
+		name  string
+		value int64
+	}{{"gold", stats.Gold}, {"bank", stats.Bank}, {"xp", stats.XP}, {"level", stats.Level}, {"hp", stats.HP}, {"max_hp", stats.MaxHP}, {"forest_fights", stats.Fights}} {
+		scene.Objects = append(scene.Objects, doorctx.CompanionObject{Name: stat.name, Action: strconv.FormatInt(stat.value, 10)})
+	}
+	err := g.helper.Run(scene)
 	g.con.sent = -1
 	g.curlinenum, g.curcolnum = 1, 1
 	if err != nil {
