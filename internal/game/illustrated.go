@@ -110,7 +110,7 @@ func (g *Game) illustratedStatus() rip.IllustrationHUD {
 	p := g.player
 	if p == nil {
 		if g.state != nil {
-			hud.Rows[1][0] = "Day " + itoa(g.state.Days)
+			hud.Rows[1][0] = "Day " + itoa(g.dayOnEntry())
 		}
 		return hud
 	}

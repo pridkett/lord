@@ -91,6 +91,9 @@ func (g *Game) writeMail(to int64, quote bool) {
 	}
 	mf = append(mf, "`-"+fmt.Sprintf("%03d", p.Record))
 	g.mailTo(to, strings.Join(mf, "\r\n"))
+	// DIFF: Confirm only the editor's successful delivery.
+	g.sln("")
+	g.sln("  Mail sent.")
 	if to == int64(p.Record) {
 		g.sln("")
 		g.sln("  You are a very stupid individual.")
