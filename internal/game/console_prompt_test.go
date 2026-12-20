@@ -72,3 +72,58 @@ func TestTownServicePrompts(t *testing.T) {
 		t.Fatalf("prompts %q, balance %d", prompts, g.player.Bank)
 	}
 }
+
+func TestNestedActivityPrompts(t *testing.T) {
+	var prompts []string
+	sess, err := door.Open(door.Local("Reader"), strings.NewReader("RG\rAGreat!\rYHello!\rHYR"), io.Discard, door.Options{
+		SetConsolePrompt: func(p string) {
+			if len(prompts) == 0 || p != prompts[len(prompts)-1] {
+				prompts = append(prompts, p)
+			}
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sess.Close()
+	g := New(t.TempDir(), sess)
+	defer g.Close()
+	g.PlainConsole = true
+	g.buildTxtIndex()
+	g.player = &Player{Name: "Wren", Level: 2, Sex: "F", Cha: 10}
+	g.morechk = false
+	g.singleSeth()
+	g.forestTradeHorses()
+	g.converse(false)
+	g.customSaying()
+	g.morechk = true
+	g.curlinenum = g.con.Rows - 3
+	g.turgons()
+	want := []string{"flirt", "horse_dealer", "more", "conversation", "conversation_add", "yes_no", "press_quote", "press_mood", "yes_no", "training"}
+	if !slices.Equal(prompts, want) {
+		t.Fatalf("prompts %v", prompts)
+	}
+}
+
+func TestQuestPrompts(t *testing.T) {
+	var prompts []string
+	sess, err := door.Open(door.Local("Reader"), strings.NewReader("\r\r\rsC"+strings.Repeat("\r", 20)), io.Discard, door.Options{
+		SetConsolePrompt: func(p string) { prompts = append(prompts, p) },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sess.Close()
+	g := New(t.TempDir(), sess)
+	defer g.Close()
+	g.buildTxtIndex()
+	g.createLog(false)
+	g.player = newPlayer(t, g, "Robin", "M", 1)
+	g.whichCastle = 2
+	g.morechk = false
+	g.forestRescueThePrincess()
+	want := []string{"more", "more", "more", "quest_choice", "castle_choice", "more", "more"}
+	if len(prompts) < len(want) || !slices.Equal(prompts[:len(want)], want) {
+		t.Fatal(prompts)
+	}
+}

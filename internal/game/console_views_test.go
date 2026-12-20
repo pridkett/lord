@@ -67,7 +67,7 @@ func TestMasterFightSkipsForbiddenSkillsAndPrintsOnce(t *testing.T) {
 	g.player = &Player{Name: "Wren", HP: 20, HPMax: 35, Str: 20, LevelW: 2, LevelM: 3, LevelT: 4}
 	op := g.getTrainer(1)
 	op.HP = 1
-	v := fightView(g.player, op, g.battleActions(op))
+	v := fightView(g.player, op, g.battleActions(op, false))
 	if len(v.Choices) != 3 || v.Key("thieving") != "" {
 		t.Fatal(v.Choices)
 	}

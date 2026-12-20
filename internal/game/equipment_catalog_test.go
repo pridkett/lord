@@ -111,7 +111,7 @@ func TestShopForecastMatchesSaleAndPurchase(t *testing.T) {
 }
 
 func TestIllustratedCatalogMarksUnusableItems(t *testing.T) {
-	g, frames := illustratedFlow(t, "b5\r\x1b\rr")
+	g, frames := illustratedFlow(t, "b5\r\rr")
 	shopper(g)
 	g.kingArthurs()
 
@@ -122,7 +122,7 @@ func TestIllustratedCatalogMarksUnusableItems(t *testing.T) {
 			hasIllustratedRow(f.image, 0, 254, "  Needs 32 strength; you'd have 15 after selling your Short Sword")
 	}
 	if !listed || !warned {
-		t.Fatalf("header shown=%t, confirmation warned=%t", listed, warned)
+		t.Fatalf("header shown=%t, counter warned=%t", listed, warned)
 	}
 }
 
@@ -192,7 +192,7 @@ func TestSaleWarningPrecedesConfirmation(t *testing.T) {
 	g.kingArthursSellWeapon()
 	g.con.Flush()
 	before, _, ok := strings.Cut(out.String(), "Sell it?")
-	if !ok || !strings.Contains(before, "15 without Short Sword") || !strings.Contains(before, "Unusable after sale: #4, #5") || g.player.WeaponNum != 3 {
+	if !ok || !strings.Contains(before, "15 without Short Sword") || !strings.Contains(before, "Unusable at your base strength: #4, #5") || g.player.WeaponNum != 3 {
 		t.Fatalf("sale warning or cancellation failed: %q", out.String())
 	}
 }

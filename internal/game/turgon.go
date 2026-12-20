@@ -292,10 +292,6 @@ func (g *Game) turgonsAttackMaster(trainer *Player) {
 	g.sln("")
 	g.lln("  You have encountered " + trainer.Name + "`2!!")
 	g.sln("")
-	// DIFF (lord.js): Added this pause when the battle prompt would pause.
-	if g.curlinenum+g.masterPromptLines() > (g.con.Rows - 1) {
-		g.moreNomail()
-	}
 	g.battle(trainer, false, false)
 	if p.Dead {
 		p.Dead = false

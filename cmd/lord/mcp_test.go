@@ -151,19 +151,24 @@ func TestMCPWarriorAndShops(t *testing.T) {
 		order := arguments{"item": row["item"]}
 		f = call("buy_item", order)
 		offer := f.State.(map[string]any)
-		if f.Prompt != "yes_no" || offer["name"] != row["name"] || offer["price"] != row["price"] || offer["shop"] != tc.shop {
+		if offer["name"] != row["name"] || offer["price"] != row["price"] || offer["shop"] != tc.shop {
 			t.Fatal(f)
 		}
 		if replay := call("buy_item", order); !reflect.DeepEqual(f, replay) {
 			t.Fatal("retry changed the offer")
 		}
-		answer := "N"
-		if tc.shop == "weapon" {
-			answer = "Y"
-		}
-		f = call("console_input", arguments{"keys": answer, "expect_prompt": "yes_no"})
-		if f.State != nil {
-			t.Fatalf("stale offer: %+v", f)
+		if tc.shop == "armour" {
+			if f.Prompt != "more" || offer["must_sell_first"] != true || offer["affordable"] != false || strings.Contains(f.Text, "Agreed, friend?") {
+				t.Fatalf("invalid offer: %+v", f)
+			}
+		} else {
+			if f.Prompt != "yes_no" || offer["must_sell_first"] != false || offer["affordable"] != true {
+				t.Fatal(f)
+			}
+			f = call("console_input", arguments{"keys": "Y", "expect_prompt": "yes_no"})
+			if f.State != nil {
+				t.Fatalf("stale offer: %+v", f)
+			}
 		}
 		if f.Prompt == "more" {
 			f = call("console_input", arguments{"keys": "\n"})
@@ -299,7 +304,11 @@ func TestMCPMailConfirmation(t *testing.T) {
 	worker := doormcp.BrokerHandler(gameServer(dir, options{}), "lord")
 	enterTown(t, dir, worker, 7, "Wren")
 	send := enterTown(t, dir, worker, 8, "Falcon")
-	f := send("console_input", arguments{"expect_prompt": "town_square", "keys": "WWren\nYGreetings\n\n", "compact": true})
+	f := send("console_input", arguments{"expect_prompt": "town_square", "keys": "WWren\nYGre", "compact": true})
+	if f.Prompt != "mail_line" {
+		t.Fatal(f)
+	}
+	f = send("console_input", arguments{"expect_prompt": "mail_line", "keys": "etings\n\n", "compact": true})
 	if f.Prompt != "town_square" || strings.Count(f.Text, "Mail sent.") != 1 {
 		t.Fatal(f)
 	}
@@ -337,8 +346,8 @@ func TestCompanionStatsReadOnly(t *testing.T) {
 		t.Fatal(err, res)
 	}
 	raw, err := json.Marshal(res.StructuredContent)
-	var stats map[string]int64
-	if err != nil || json.Unmarshal(raw, &stats) != nil || stats["xp"] != 765 {
+	var stats map[string]any
+	if err != nil || json.Unmarshal(raw, &stats) != nil || stats["xp"] != float64(765) || stats["day_not_started"] != true || stats["as_of"] != "last_save" {
 		t.Fatal(string(raw))
 	}
 }

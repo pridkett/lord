@@ -621,7 +621,7 @@ func TestIllustratedVioletAnswerWaitsAndIsRecalled(t *testing.T) {
 func TestIllustratedWeaponQuoteShowsStrength(t *testing.T) {
 	// Inspect the Huge Axe, then keep the gold.
 	g, frames := illustratedFlow(t, "b\x1b[B\x1b[B\x1b[B\x1b[B\rn\rr")
-	g.player.Level, g.player.Gold = 2, 2802
+	g.player.Level, g.player.Gold = 2, 50000
 	g.Settings.ShopLimit = true
 	g.kingArthurs()
 

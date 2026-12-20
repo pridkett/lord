@@ -37,7 +37,7 @@ func TestGameplayAudioMatchesSilentSession(t *testing.T) {
 		{"weapon purchase", "1\rY\r", (*Game).kingArthursBuyWeapon, []string{purchaseCue}},
 		{"armour purchase", "1\rY\r", (*Game).abdulsArmourBuyArmour, []string{purchaseCue}},
 		{"declined purchase", "1\rN\r", (*Game).kingArthursBuyWeapon, nil},
-		{"insufficient funds", "1\rY\r", func(g *Game) {
+		{"insufficient funds", "1\r\r", func(g *Game) {
 			g.player.Gold = 0
 			g.abdulsArmourBuyArmour()
 		}, nil},

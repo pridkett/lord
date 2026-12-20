@@ -26,6 +26,7 @@ func (g *Game) singleSeth() {
 	}
 	for {
 		var ch string
+		g.sess.ConsolePrompt("flirt")
 		if illustrated {
 			ch = g.illustratedRoomMenu(g.sethFlirtMenu(portrait.cue), "R")
 		} else {
@@ -536,7 +537,7 @@ func (g *Game) bardSong() {
 				g.lln("  `#YOU RECEIVE ONE MORE FOREST FIGHT FOR TODAY!")
 			}
 		case 4:
-			g.lln("  `2...\"&hero `2has a story, that must be told\"...")
+			g.lln("  `2...\"" + p.Name + " `2has a story, that must be told\"...")
 			g.sln("  ...\"He is already a legend, and he ain't even old\"...")
 			g.sln("  ...\"He can drink a river of blood and not burst\"...")
 			g.sln("  ...\"He can swallow a desert and never thirst\"...")

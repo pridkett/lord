@@ -18,7 +18,14 @@ func TestTitleDayBeforeAndAfterRollover(t *testing.T) {
 	now := time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
 	g.now = func() time.Time { return now }
 	g.createLog(false)
+	p := &Player{Time: g.state.Days}
+	if due, err := g.DayNotStarted(p); err != nil || due {
+		t.Fatal(due, err)
+	}
 	now = now.AddDate(0, 0, 1)
+	if due, err := g.DayNotStarted(p); err != nil || !due {
+		t.Fatal(due, err)
+	}
 	if code, err := g.Run(); code != 0 || err != nil {
 		t.Fatalf("exit %d: %v", code, err)
 	}
@@ -30,6 +37,9 @@ func TestTitleDayBeforeAndAfterRollover(t *testing.T) {
 	}
 	g.createLog(false)
 	g.createLog(false)
+	if due, err := g.DayNotStarted(p); err != nil || !due {
+		t.Fatal("another warrior ran maintenance", due, err)
+	}
 	if g.state.Days != 2 || g.illustratedStatus().Rows[1][0] != "Day 2" {
 		t.Fatal("entry changed the advertised day or advanced it twice")
 	}
@@ -100,5 +110,109 @@ func TestTowerRescueSpelling(t *testing.T) {
 		if !strings.Contains(out.String(), word) {
 			t.Errorf("missing %q", word)
 		}
+	}
+}
+
+func TestElixirQuantityAndEffect(t *testing.T) {
+	for _, tc := range []struct {
+		keys, text string
+		gems, str  int64
+	}{
+		{"\rS", "You drink 2 brews and gain 2 strength.", 0, 12},
+		{"1\rS", "You drink 1 brew and gain 1 strength.", 2, 11},
+		{"0\r", "reconsider", 4, 10},
+	} {
+		var out bytes.Buffer
+		g := documentTestGame(t, tc.keys, &out)
+		g.player = &Player{Gem: 4, Str: 10}
+		g.talkWithBartenderGems(nil)
+		g.con.Flush()
+		text := ansi.Strip(out.String())
+		if strings.Contains(text, "[2] : 2") || !strings.Contains(text, tc.text) || g.player.Gem != tc.gems || g.player.Str != tc.str {
+			t.Fatal(text)
+		}
+	}
+}
+
+func TestPlayerFightHonorMenu(t *testing.T) {
+	for _, level := range []int64{1, 2, 3} {
+		var out bytes.Buffer
+		g := documentTestGame(t, "", &out)
+		g.player = &Player{Level: 2, LevelT: 1, LevelW: 1, LevelM: 1}
+		op := &Player{Level: level}
+		g.battlePrompt(op, true)
+		g.con.Flush()
+		allowed := level > g.player.Level
+		v := fightView(g.player, op, g.battleActions(op, true))
+		if strings.Contains(out.String(), "hieving Skills") != allowed || (v.Key("thieving") == "T") != allowed || g.skillHonor(op, true) != allowed {
+			t.Fatalf("level %d, choices %v: %q", level, v.Choices, out.String())
+		}
+	}
+}
+
+func TestKillCreditBeforeReturningToDirt(t *testing.T) {
+	for _, online := range []bool{false, true} {
+		keys := "AN"
+		if online {
+			keys = "\rA\r"
+		}
+		var out bytes.Buffer
+		g := documentTestGame(t, keys+"WVictory!\r\rER", &out)
+		defer g.Close()
+		g.createLog(false)
+		g.PlainConsole = true
+		g.morechk = false
+		g.rng = rand.New(rand.NewPCG(42, 123))
+		g.player = newPlayer(t, g, "Wren", "F", 2)
+		g.player.Str = 1000
+		g.player.PvPFights = 1
+		op := newPlayer(t, g, "Robin", "M", 2)
+		if online {
+			g.onBattle(op, true, "")
+		} else {
+			g.attackPlayer(op, false)
+		}
+		if p := g.playerGet(int64(g.player.Record)); p.PvP != 1 {
+			t.Fatalf("online=%t kills=%d", online, p.PvP)
+		}
+		g.slaughterOthers()
+		g.con.Flush()
+		text := ansi.Strip(out.String())
+		if !strings.Contains(text, "Dirt message saved.") || !strings.Contains(text, "named Wren") || !strings.Contains(text, "1 kill.") || !strings.Contains(text, "Victory!") {
+			t.Fatal(text)
+		}
+	}
+}
+
+func TestSethNamesWarrior(t *testing.T) {
+	var out bytes.Buffer
+	g := documentTestGame(t, "", &out)
+	g.player = &Player{Name: "Wren"}
+	for seed := uint64(1); ; seed++ {
+		r := rand.New(rand.NewPCG(seed, 1))
+		if r.Int64N(2) == 1 && r.Int64N(5) == 4 {
+			g.rng = rand.New(rand.NewPCG(seed, 1))
+			break
+		}
+	}
+	g.bardSong()
+	g.con.Flush()
+	if !strings.Contains(ansi.Strip(out.String()), "Wren has a story") {
+		t.Fatal(out.String())
+	}
+}
+
+func TestMasterMenuFollowsPageBreak(t *testing.T) {
+	var out bytes.Buffer
+	g := documentTestGame(t, "\rA", &out)
+	g.rng = rand.New(rand.NewPCG(42, 123))
+	g.player = &Player{Name: "Wren", Str: 500, HP: 100, HPMax: 100}
+	op := g.getTrainer(1)
+	g.curlinenum = g.con.Rows - 1 - g.masterPromptLines()
+	g.battle(op, false, false)
+	g.con.Flush()
+	before, after, ok := strings.Cut(ansi.Strip(out.String()), "<MORE>")
+	if !ok || strings.Contains(before, "(A)ttack") || !strings.Contains(after, "(A)ttack") {
+		t.Fatal(before, after)
 	}
 }

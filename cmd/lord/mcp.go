@@ -18,7 +18,7 @@ func gameServer(dir string, o options) *doormcp.Server {
 	server := doormcp.NewGameServer("lord", game.Version,
 		"Open your console and follow the current prompt. Use state for stats, forest, fight and shop decisions. Check text for events, mail and confirmations between moves.")
 	addCompanionSkill(server, dir, o)
-	doormcp.AddTool(server, "companion_stats", "Read your saved warrior counters without starting a session.", false,
+	doormcp.AddTool(server, "companion_stats", "Read your saved warrior counters without starting a session."+savedTiming, false,
 		func(_ context.Context, c doormcp.Caller, _ struct{}) (game.AdviceStats, error) {
 			g := game.New(dir, nil)
 			g.LoadSettings(o.prefix, o.menu)
@@ -45,14 +45,14 @@ func gameServer(dir string, o options) *doormcp.Server {
 			return err
 		})
 	console.AddChoiceTool(server, "get_character_status", "Display your warrior's stats from the Town Square. Read state for the displayed attributes and text for additional effects and mail.", "town_square", 'V')
-	console.AddChoiceTool(server, "visit_dueling_field", "Find a warrior with S. A live opponent can answer an online challenge through read_mail. Poll a pending decision with the identical step and arguments.", "town_square", 'S')
+	console.AddChoiceTool(server, "visit_dueling_field", "Open the Slaughter menu from the Town Square. Choose S to find a warrior. A live opponent can answer an online challenge through read_mail. Poll a pending decision with the identical step and arguments.", "town_square", 'S')
 	console.AddChoiceTool(server, "read_mail", "Read your warrior's mail from the Town Square. Normal delivery may consume mail or prompt for a response.", "town_square", 'R')
 	console.AddChoiceTool(server, "visit_red_dragon_inn", "Enter the Red Dragon Inn from the Town Square. X in town toggles Xpert Mode for this session to skip inn and equipment shop banners. Use L for shop lists. The bank still shows its banner.", "town_square", 'I')
 	console.AddChoiceTool(server, "visit_seth_able", "Approach Seth Able at the Red Dragon Inn.", "red_dragon_inn", 'H')
 	console.AddChoiceTool(server, "ask_seth_for_song", "Ask Seth Able for a song while talking to him. The usual daily limit applies.", "seth_able", 'A')
 	console.AddChoiceTool(server, "woo_violet", "Approach Violet from the Red Dragon Inn, subject to the usual game rules.", "red_dragon_inn", 'F')
 	console.AddChoiceTool(server, "wink_at_violet", "Wink while talking to Violet.", "violet", 'W')
-	console.AddChoiceTool(server, "visit_forest", "Enter the forest from the Town Square.", "town_square", 'F')
+	console.AddChoiceTool(server, "visit_forest", "Enter the forest from the Town Square. A random event may open first, including a more prompt.", "town_square", 'F')
 	console.AddChoiceTool(server, "look_for_trouble", "Search once from the forest. Check the resulting prompt for an event or a fight. A fight includes state.choices.", "forest", 'L')
 	doormcp.AddTool(server, "fight_round", "Choose one action offered at fight. Stop at the next decision, including skill and heal prompts. Read text for the outcome.", true,
 		func(ctx context.Context, c doormcp.Caller, in struct {
@@ -71,7 +71,7 @@ func gameServer(dir string, o options) *doormcp.Server {
 			}
 			return console.RunAction(ctx, c, in.ConsoleStep, "", "list_shop_items", in.Page, shopAction(0))
 		})
-	doormcp.AddTool(server, "buy_item", "Request a numbered item at the weapon or armour shop. Review the offer in state. Confirm separately with Y or N at yes_no.", true,
+	doormcp.AddTool(server, "buy_item", "Request a numbered item at the weapon or armour shop. Sell your current item first and carry enough gold. Check state.must_sell_first and state.affordable. Confirm an eligible offer with Y or N at yes_no.", true,
 		func(ctx context.Context, c doormcp.Caller, in struct {
 			doormcp.ConsoleStep
 			Item int `json:"item" jsonschema:"Number from list_shop_items"`

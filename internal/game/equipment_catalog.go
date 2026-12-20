@@ -361,26 +361,22 @@ func (shop equipmentShop) readiness(g *Game, n int64) string {
 
 func capitalize(s string) string { return strings.ToUpper(s[:1]) + s[1:] }
 
-func (g *Game) confirmEquipmentPurchase(shop equipmentShop, n int64) bool {
+func (g *Game) equipmentQuote(shop equipmentShop, n int64) (details, warning []string) {
 	p, item := g.player, shop.stock(g, n)
 	quote := fmt.Sprintf("%s  /  %s gold", dispStr(item.Name), prettyInt(item.Price))
-	details := []string{
+	details = []string{
 		quote,
 		fmt.Sprintf("Bonus: %+d %s   Required: %s %s", item.Num, shop.bonus, prettyInt(shop.required(g, n)), shop.requirement),
 		shop.readiness(g, n),
 		"Purse: " + prettyInt(p.Gold) + " gold",
 	}
-	var warning []string
 	if !shop.usable(g, n) {
 		warning = []string{"You couldn't use this " + shop.item + ".", shop.shortfall(g, n)}
 	}
-	if g.lightbars() {
-		return g.menuKey(screen.Menu{
-			Title: shop.title, Subtitle: "Confirm purchase", Info: append(details, warning...), Theme: screen.Amber,
-			Dialog: true, Default: 1, CancelKeys: "RrQq",
-			Items: []screen.Item{{Key: 'Y', Label: "Buy " + shop.item}, {Key: 'N', Label: "Keep my gold"}},
-		}, "N") == "Y"
-	}
+	return details, warning
+}
+
+func (g *Game) showEquipmentQuote(details, warning []string) {
 	g.sln("")
 	g.lln("  `%At the counter")
 	g.sln("")
@@ -390,5 +386,17 @@ func (g *Game) confirmEquipmentPurchase(shop equipmentShop, n int64) bool {
 	for _, line := range warning {
 		g.lln("  `@" + line)
 	}
+}
+
+func (g *Game) confirmEquipmentPurchase(shop equipmentShop, n int64) bool {
+	details, warning := g.equipmentQuote(shop, n)
+	if g.lightbars() {
+		return g.menuKey(screen.Menu{
+			Title: shop.title, Subtitle: "Confirm purchase", Info: append(details, warning...), Theme: screen.Amber,
+			Dialog: true, Default: 1, CancelKeys: "RrQq",
+			Items: []screen.Item{{Key: 'Y', Label: "Buy " + shop.item}, {Key: 'N', Label: "Keep my gold"}},
+		}, "N") == "Y"
+	}
+	g.showEquipmentQuote(details, warning)
 	return g.yesNoKey("N", "Buy "+shop.item, "Keep my gold") == "Y"
 }
