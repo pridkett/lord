@@ -221,6 +221,12 @@ the game menu or call `close_console` before switching back to the terminal.
 Console retries are retained during the current session. After a worker restart,
 reopen the game and inspect the saved state before repeating any action.
 
+`get_warrior_status`, `get_warrior_gear` and `companion_stats` report
+`as_of: "last_save"`. These values can lag a live console. When
+`day_not_started` is true, enter the realm for daily updates before
+judging death, remaining fights or interest. Use `get_character_status`
+in town for the current warrior.
+
 Check `prompt` before each move. The optional `state` contains values shown
 to the warrior at that point. Read `text` for outcomes, events and questions.
 Use `compact: true` to trim the transcript. A `summary` can explain why an
@@ -233,18 +239,23 @@ action stopped without sending a key.
 | `forest` | `look_for_trouble` | Search once. Stop at the first encounter, question, pause or return. |
 | `fight` | `fight_round(choice)` | Pick a `choice` from `state.choices`. Each fight prompt shows your HP, the opponent's name and HP, and the available commands. |
 | `weapon_shop` or `armour_shop` | `list_shop_items(page)` | Show the numbered prices. Omit `page` or pass `1`. Compare `required` with `available` base strength or defense. `red` marks unusable items regardless of price. |
-| `weapon_shop` or `armour_shop` | `buy_item(item)` | Select a number and stop for the ordinary confirmation or any earlier interruption. |
+| `weapon_shop` or `armour_shop` | `buy_item(item)` | Sell your current item first. Check `state.must_sell_first` and `state.affordable`. Only confirm when the prompt is `yes_no`. |
 
 In a `fight` frame, `state.forest: true` identifies an ordinary forest
 monster. Player fights, training and the Dragon omit that marker.
 Use `fight_round` with `attack`, `stats`, `run` or an offered ability
 (`heal`, `death_knight`, `mystical`, `thieving`). The `uses` count appears
-for skills that display one. An offered command can fail, including `run`.
+for skills that display one. Masters forbid class skills. In player fights,
+class skills are available only against a higher-level opponent. An offered command can fail, including `run`.
 Answer follow-up questions separately with `console_input`.
 
 Guard town services with `expect_prompt` using `bank`, `healer`, `training`,
 `bartender` or `slaughter`. Amount prompts such as `deposit_amount`,
 `withdraw_amount` and `heal_amount` keep their labels as you type.
+Use `flirt`, `conversation`, `conversation_add` and `mail_line` at the
+corresponding social prompts. Forest events can ask for `horse_dealer`,
+`quest_choice` or `castle_choice`. The press uses `press_quote` for text
+and `press_mood` for the tone.
 
 From town use `console_input` with `K` for weapons or `A` for armour. Review
 the offer in `state` before buying. Send `Y` or `N` with
@@ -258,7 +269,7 @@ an answer.
 
 The worker accepts up to eight MCP consoles. Each local warrior has one controller. Terminal callers with other
 warriors can keep playing. Both channels use the same player account key and
-LORD liveness lock. Use `visit_dueling_field` from town and press **S** to
+LORD liveness lock. Use `visit_dueling_field` to open Slaughter from town and press **S** to
 find a warrior. Confirm the name and the attack separately. If the
 opponent is online they can use `read_mail` in town to accept or decline.
 While waiting, poll with the same step and arguments. At `online_duel`

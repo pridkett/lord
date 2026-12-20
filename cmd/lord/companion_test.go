@@ -65,7 +65,9 @@ func TestCompanionReadsWithoutPlay(t *testing.T) {
 	}
 	for _, tool := range skill.Tools {
 		c.PlayerID = 1
-		call(tool, false)
+		if result := call(tool, false); !bytes.Contains(result, []byte(`"as_of":"last_save"`)) || !bytes.Contains(result, []byte(`"day_not_started":true`)) {
+			t.Fatalf("missing timing in %s", result)
+		}
 		c.PlayerID = 2
 		call(tool, true)
 	}

@@ -157,6 +157,7 @@ func (g *Game) forestRescueThePrincess() {
 	g.lln("  `2(`0I`2)gnore the " + lad)
 	g.sln("")
 	g.lw("  `2Well? [`%S`2] `8: `%")
+	g.sess.ConsolePrompt("quest_choice")
 	ich = strings.ToUpper(g.getkey(
 		rip.Action{Label: "Save " + him, Keys: "s"},
 		rip.Action{Label: "Ignore the " + lad, Keys: "i"},
@@ -196,6 +197,7 @@ func (g *Game) forestRescueThePrincess() {
 	g.sln("")
 	g.lw("  Where do we go now? `8: `%")
 	for {
+		g.sess.ConsolePrompt("castle_choice")
 		ich = strings.ToUpper(g.getkey(destinations...))
 		if ich == "\r" && len(destinations) > 0 {
 			g.chooseSceneAction(destinations)
@@ -239,6 +241,7 @@ func (g *Game) forestRescueThePrincess() {
 		g.more()
 		g.sclrscr()
 		g.lrdfile("TOWER")
+		g.sess.ConsolePrompt("more")
 		_ = g.getkey()
 		g.sclrscr()
 		g.sln("")
@@ -463,7 +466,7 @@ func (g *Game) forestFlowerGarden() {
 		g.sclrscr()
 		g.sln("")
 		g.sln("")
-		g.lln("  `%Understanding Pedals & Dew`2")
+		g.lln("  `%Understanding Petals & Dew`2")
 		g.sln("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 		g.fmutex(fname)
 		if !fileExists(fname) {
@@ -543,6 +546,7 @@ func (g *Game) forestTradeHorses() {
 			g.sln("")
 			g.lw("  `0Your command `2[`0GBS`2] : ")
 		}
+		g.sess.ConsolePrompt("horse_dealer")
 		ich := strings.ToUpper(g.illustratedKey(command("B", "Buy a horse"), command("S", "Sell your horse"), command("G", "Back to the forest")))
 		if !strings.Contains("GBS", ich) {
 			ich = "G"

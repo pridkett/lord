@@ -542,11 +542,13 @@ func (g *Game) showAlone() {
 
 // DIFF: The gate precedes createLog. Preview the single rollover due
 // on entry without running maintenance for visitors who leave here.
-func (g *Game) dayOnEntry() int64 {
-	if g.state.LogDate != g.tday() || (g.remote == nil && !fileExists(g.gamedir("lognow.lrd"))) {
-		return g.state.Days + 1
+func (g *Game) dayOnEntry() int64 { return g.entryDay(g.state) }
+
+func (g *Game) entryDay(st *State) int64 {
+	if st.LogDate != g.tday() || (g.remote == nil && !fileExists(g.gamedir("lognow.lrd"))) {
+		return st.Days + 1
 	}
-	return g.state.Days
+	return st.Days
 }
 
 // introMenu is intro_menu(): the title-screen menu.

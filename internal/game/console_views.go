@@ -96,10 +96,12 @@ type stockView struct {
 }
 
 type offerView struct {
-	Shop        string `json:"shop"`
-	Name        string `json:"name"`
-	Price       int64  `json:"price"`
-	Requirement string `json:"requirement"`
-	Required    int64  `json:"required"`
-	Available   int64  `json:"available"`
+	MustSellFirst bool   `json:"must_sell_first"`
+	Affordable    bool   `json:"affordable"`
+	Shop          string `json:"shop"`
+	Name          string `json:"name"`
+	Price         int64  `json:"price"`
+	Requirement   string `json:"requirement"`
+	Required      int64  `json:"required"`
+	Available     int64  `json:"available"`
 }

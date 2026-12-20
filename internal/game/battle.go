@@ -142,7 +142,7 @@ func (g *Game) enemyAttack(op *Player, pfight bool) {
 }
 
 // battlePrompt is battle_prompt().
-func (g *Game) battlePrompt(op *Player) {
+func (g *Game) battlePrompt(op *Player, pfight bool) {
 	if g.illustratedLayout() {
 		return
 	}
@@ -159,7 +159,7 @@ func (g *Game) battlePrompt(op *Player) {
 			g.lln("  `2(`5H`2)eal")
 		}
 	}
-	if !op.IsArena {
+	if g.skillsAllowed(op, pfight) {
 		if player.LevelW > 0 || player.LevelM > 0 || player.LevelT > 0 {
 			g.sln("")
 		}
@@ -308,7 +308,7 @@ func (g *Game) tryRunning(op *Player, pfight, cantRun bool) string {
 // use_thief_skill and use_mystical_skill.  It returns false when the skill
 // may not be used.
 func (g *Game) skillHonor(op *Player, pfight bool) bool {
-	if pfight && g.player.Level >= op.Level {
+	if !op.IsArena && !g.skillsAllowed(op, pfight) {
 		g.sln("  Your honor stops you from using the more unorthodox methods of ")
 		g.sln("  battle.")
 		g.sln("")
@@ -626,7 +626,11 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 	player.RanAway = false
 	for {
 		if !player.Dead && player.HP > 0 {
-			g.battlePrompt(op)
+			// Account for the opening strike before reserving space for the menu.
+			if op.IsArena && !g.illustratedLayout() && g.morechk && g.curlinenum+g.masterPromptLines() > g.con.Rows-1 {
+				g.moreNomail()
+			}
+			g.battlePrompt(op, pfight)
 		}
 		if player.Dead {
 			break
@@ -635,7 +639,7 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 			break
 		}
 		// NOTE: This prompt is being left non-normalized...
-		actions := g.battleActions(op)
+		actions := g.battleActions(op, pfight)
 		if g.PlainConsole {
 			v := fightView(player, op, actions)
 			v.Forest = !pfight && !op.IsDragon && !op.IsArena
@@ -720,13 +724,17 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 	return mail
 }
 
-func (g *Game) battleActions(op *Player) []rip.Action {
+func (g *Game) skillsAllowed(op *Player, pfight bool) bool {
+	return !op.IsArena && (!pfight || g.player.Level < op.Level)
+}
+
+func (g *Game) battleActions(op *Player, pfight bool) []rip.Action {
 	p := g.player
 	actions := []rip.Action{command("A", "Attack"), command("S", "View stats"), command("R", "Run")}
 	if p.FairyLore {
 		actions = append(actions, command("H", "Heal"))
 	}
-	if op.IsArena {
+	if !g.skillsAllowed(op, pfight) {
 		return actions
 	}
 	if p.LevelW > 0 {
@@ -778,7 +786,7 @@ func (g *Game) customSaying() string {
 		g.sln("                                             Max")
 		g.sln("                                              ^")
 		g.lw("  `0\"`2")
-		ret = g.consoleGetstr(GetStrOpts{})
+		ret = g.consoleGetstr(GetStrOpts{Prompt: "press_quote"})
 		ret = g.cleanPlayerText(ret)
 		if utf8.RuneCountInString(ret) > 50 {
 			g.sln("")
@@ -803,6 +811,7 @@ func (g *Game) customSaying() string {
 		g.lln("  `2(`0E`2)ffing Mad")
 		g.sln("")
 		g.lw("  Your emotional state? `2[`0H`2] : `%")
+		g.sess.ConsolePrompt("press_mood")
 		ch = strings.ToUpper(g.getkey())
 		if !strings.Contains("HSMCE", ch) {
 			ch = "H"

@@ -6,6 +6,11 @@ import (
 	"github.com/pridkett/doorgames-common/screen"
 )
 
+func (p *Player) recordPlayerKill() {
+	p.KilledAPlayer = true
+	p.PvP = min(32000, p.PvP+1)
+}
+
 // attackPlayer is attack_player(): fight another (offline) player, in the
 // fields or (inn) in their room at the Inn.
 func (g *Game) attackPlayer(op *Player, inn bool) {
@@ -176,11 +181,9 @@ func (g *Game) attackPlayer(op *Player, inn bool) {
 		}
 		g.mailTo(int64(op.Record), mail)
 		g.sln("")
-		player.KilledAPlayer = true
-		if player.PvP < 32000 {
-			player.PvP++
-		}
+		player.recordPlayerKill()
 		op.Put()
+		player.Put()
 		g.rfmutex(g.gamedir("battle" + itoa(op.Record) + ".rec"))
 		g.goodSay(op, "`.  `0"+player.Name+" `2has killed `5"+op.Name+"`2!")
 		g.tournamentCheck()
@@ -488,7 +491,7 @@ func (g *Game) slaughterOthers() {
 			g.sln("")
 			tk := topKiller()
 			g.lln("  `2The town elders have named `0" + tk.Name + " `2the most dangerous")
-			g.lln("  `2warrior in the realm with a whopping `%" + prettyInt(tk.PvP) + "`2 kills.")
+			g.lln("  `2warrior in the realm with a whopping `%" + prettyInt(tk.PvP) + "`2 " + pick(tk.PvP == 1, "kill.", "kills."))
 			g.sln("")
 			if fileExists(dirt) {
 				g.fmutex(dirt)
@@ -536,8 +539,16 @@ func (g *Game) slaughterOthers() {
 					}
 				}
 				g.fmutex(dirt)
-				_ = writeLines(dirt, lines...)
+				err := writeLines(dirt, lines...)
 				g.rfmutex(dirt)
+				if err != nil {
+					g.sln("  Could not write in the dirt.")
+				} else {
+					g.sln("  Dirt message saved.")
+				}
+				if fixedMenu {
+					g.moreNomail()
+				}
 			}
 		}
 	}

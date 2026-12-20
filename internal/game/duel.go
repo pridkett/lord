@@ -278,7 +278,7 @@ outer:
 			if op.HP < 1 {
 				g.sln("")
 				g.lln("  You have killed " + op.Name + "`2.")
-				player.KilledAPlayer = true
+				player.recordPlayerKill()
 				g.sln("")
 				tmp = player.Gold
 				player.Gold += op.Gold

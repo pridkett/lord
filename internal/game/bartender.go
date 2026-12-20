@@ -295,9 +295,9 @@ func (g *Game) talkWithBartenderGems(menu func()) {
 	g.foreground(2)
 	g.lw("  Buy how many elixirs?  [`0" + prettyInt(p.Gem/2) + "`2] : ")
 	g.foreground(15)
-	ch := g.consoleGetstr(GetStrOpts{Prompt: "elixir_count", Edit: itoa(p.Gem / 2), Len: 10, Integer: true})
+	ch := g.consoleGetstr(GetStrOpts{Prompt: "elixir_count", Len: 10, Integer: true})
 	if ch == "" {
-		ch = "0"
+		ch = itoa(p.Gem / 2)
 	}
 	i, ok := jsParseInt(ch)
 	if !ok {
@@ -369,20 +369,24 @@ func (g *Game) talkWithBartenderGems(menu func()) {
 	g.sln(ch)
 	g.foreground(15)
 	g.sln("")
+	var gain int64
+	var attribute string
 	switch ch {
 	case "H":
-		g.sln("  YOU DRINK THE BREW AND FEEL REFRESHED!")
-		g.sln("")
+		before := p.HPMax
 		g.addHP(i)
+		attribute, gain = "max HP", p.HPMax-before
 	case "V":
-		g.sln("  YOU DRINK THE BREW AND YOUR SOUL REJOICES!")
-		g.sln("")
+		before := p.Def
 		g.addDef(i)
+		attribute, gain = "defense", p.Def-before
 	case "S":
-		g.sln("  YOU DRINK THE BREW AND FEEL STRONGER!")
-		g.sln("")
+		before := p.Str
 		g.addStr(i)
+		attribute, gain = "strength", p.Str-before
 	}
+	g.sln("  You drink " + prettyInt(i) + pick(i == 1, " brew", " brews") + " and gain " + prettyInt(gain) + " " + attribute + ".")
+	g.sln("")
 	if g.rip {
 		g.getkey()
 		menu()
@@ -454,6 +458,7 @@ func (g *Game) converse(darkhorse bool) bool {
 		g.sln("")
 		g.lw("  `2(`5C`2)ontinue  (`5A`2)dd to Conversation `0[`5C`0] : ")
 	}
+	g.sess.ConsolePrompt("conversation")
 	ch := strings.ToUpper(g.getkey())
 	if ch != "A" {
 		ch = "C"
@@ -470,7 +475,7 @@ func (g *Game) converse(darkhorse bool) bool {
 		g.sln("                                                                       Max")
 		g.sln("                                                                         ^")
 		g.lw(" `0>`2")
-		l := g.cleanPlayerText(g.consoleGetstr(GetStrOpts{}))
+		l := g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Prompt: "conversation_add"}))
 		if utf8.RuneCountInString(l) < 2 {
 			g.sln("  You decide not to speak..You really don't have anything to say.")
 			g.sln("  (ENTRY NOT ENTERED)")

@@ -175,9 +175,32 @@ func (g *Game) saleWarning(shop equipmentShop) {
 		}
 	}
 	if len(blocked) > 0 {
-		g.sln("  Unusable after sale: #" + strings.Join(blocked, ", #"))
+		g.sln("  Unusable at your base " + shop.requirement + ": #" + strings.Join(blocked, ", #"))
 		g.sln("  Decline and use L at the shop to check requirements.")
 	}
+}
+
+// Refuse an impossible purchase before asking the player to confirm.
+func (g *Game) canOffer(shop equipmentShop, n int64) bool {
+	item := shop.stock(g, n)
+	equipped, name := shop.equipped(g.player)
+	offer := offerView{Shop: shop.item, Name: dispStr(item.Name), Price: item.Price, Requirement: shop.requirement,
+		Required: shop.required(g, n), Available: shop.abilityAfterSale(g), MustSellFirst: equipped > 0, Affordable: g.player.Gold >= item.Price}
+	g.consoleView(offer)
+	if !offer.MustSellFirst && offer.Affordable {
+		return true
+	}
+	if g.illustratedLayout() {
+		g.showEquipmentQuote(g.equipmentQuote(shop, n))
+	}
+	if offer.MustSellFirst {
+		g.sln("  Sell your " + dispStr(name) + " before buying this " + shop.item + ".")
+	}
+	if !offer.Affordable {
+		g.sln("  You need " + prettyInt(item.Price) + " gold for " + offer.Name + ". You carry " + prettyInt(g.player.Gold) + ".")
+	}
+	g.moreNomail()
+	return false
 }
 
 // kingArthursSellWeapon is king_arthurs' sell_weapon().
@@ -291,6 +314,9 @@ func (g *Game) kingArthursBuyWeapon() {
 		neww := g.getWeapon(n)
 		need := g.kingArthursStrNeeded(n)
 		g.sclrscr()
+		if !g.canOffer(weaponShop, n) {
+			return
+		}
 		ich := "N"
 		if modern {
 			if g.confirmEquipmentPurchase(weaponShop, n) {
@@ -321,7 +347,6 @@ func (g *Game) kingArthursBuyWeapon() {
 			if !g.illustratedLayout() {
 				g.lw("  `2Buy it?  [`0N`2] : `%")
 			}
-			g.consoleView(offerView{Shop: weaponShop.item, Name: dispStr(neww.Name), Price: neww.Price, Requirement: weaponShop.requirement, Required: need, Available: available})
 			ich = g.yesNoKey("N", "Buy weapon", "Cancel")
 			if !g.rip && !g.illustratedLayout() {
 				g.sln(ich)
@@ -339,24 +364,6 @@ func (g *Game) kingArthursBuyWeapon() {
 			g.lln("  `2\"`0You silly fool! You aren't strong enough to carry")
 			g.lln("  that weapon!`2\"")
 			g.sln("")
-			g.moreNomail()
-			return
-		}
-		if p.WeaponNum > 0 {
-			g.sln("")
-			g.lln("  `2\"`0You fool!  You already have a weapon, and you can't carry")
-			g.lln("  two!`2\"  You realize he is right.")
-			g.sln("")
-			g.moreNomail()
-			return
-		}
-		if p.Gold < neww.Price {
-			g.sln("")
-			g.lln("  `2\"`0You stupid fool!  You don't have that much gold!")
-			g.lln("  I knew you were up to no good the moment I saw you!`2\"")
-			g.sln("")
-			g.sln("")
-			// DIFF (lord.js): This more wasn't here...
 			g.moreNomail()
 			return
 		}
@@ -517,6 +524,9 @@ func (g *Game) abdulsArmourBuyArmour() {
 		newa := g.getArmour(n)
 		need := g.abdulsArmourDefNeeded(n)
 		g.sclrscr()
+		if !g.canOffer(armourShop, n) {
+			return
+		}
 		ich := "N"
 		if modern {
 			if g.confirmEquipmentPurchase(armourShop, n) {
@@ -547,7 +557,6 @@ func (g *Game) abdulsArmourBuyArmour() {
 			if !g.illustratedLayout() {
 				g.lw("   `2Buy it?  [`0N`2] : `%")
 			}
-			g.consoleView(offerView{Shop: armourShop.item, Name: dispStr(newa.Name), Price: newa.Price, Requirement: armourShop.requirement, Required: need, Available: available})
 			ich = g.yesNoKey("N", "Buy armour", "Cancel")
 			if !g.rip && !g.illustratedLayout() {
 				g.sln(ich)
@@ -560,12 +569,6 @@ func (g *Game) abdulsArmourBuyArmour() {
 		case p.Def < need:
 			g.lln("  `2\"`0I'm sorry, but you are not strong enough to wear")
 			g.lln("  that armor.`2\"")
-		case p.ArmNum > 0:
-			g.lln("  `2\"`0You already have armour, and you can't wear")
-			g.lln("  two!`2\" You realize she is right.")
-		case p.Gold < newa.Price:
-			g.lln("  `2\"`0I'm sorry, but you seem to be lacking funds at the")
-			g.lln("  moment.`2\"  the girl tells you.")
 		default:
 			g.lln("  `2\"`0Wonderful!`2\" The girl takes your money, and helps you")
 			g.sln("  into your new armour.")
@@ -695,7 +698,7 @@ func (g *Game) raiseClass() {
 		if g.Settings.OldSkillPoints {
 			switch p.SkillW % 5 {
 			case 0:
-				g.lln("  `2You now have `0" + prettyInt(p.SkillW/4) + "`2 uses of Death Knight Skills a day.")
+				g.lln("  `2You now have `0" + prettyInt(p.SkillW/4) + "`2 " + pick(p.SkillW/4 == 1, "use", "uses") + " of Death Knight Skills a day.")
 				p.LevelW++
 				g.sln("")
 				if p.SkillW == 40 {
@@ -718,7 +721,7 @@ func (g *Game) raiseClass() {
 		} else {
 			switch p.SkillW % 4 {
 			case 0:
-				g.lln("  `2You now have `0" + prettyInt(p.SkillW/4) + "`2 uses of Death Knight Skills a day.")
+				g.lln("  `2You now have `0" + prettyInt(p.SkillW/4) + "`2 " + pick(p.SkillW/4 == 1, "use", "uses") + " of Death Knight Skills a day.")
 				p.LevelW++
 				g.sln("")
 				if p.SkillW == 40 {
@@ -801,7 +804,7 @@ func (g *Game) raiseClass() {
 		if g.Settings.OldSkillPoints {
 			switch p.SkillT % 5 {
 			case 0:
-				g.lln("  `2You now have `0" + prettyInt(p.SkillT/4) + "`2 uses of The Thieving Skills a day.")
+				g.lln("  `2You now have `0" + prettyInt(p.SkillT/4) + "`2 " + pick(p.SkillT/4 == 1, "use", "uses") + " of The Thieving Skills a day.")
 				p.LevelT++
 				g.sln("")
 				if p.SkillT == 40 {
@@ -824,7 +827,7 @@ func (g *Game) raiseClass() {
 		} else {
 			switch p.SkillT % 4 {
 			case 0:
-				g.lln("  `2You now have `0" + prettyInt(p.SkillT/4) + "`2 uses of The Thieving Skills a day.")
+				g.lln("  `2You now have `0" + prettyInt(p.SkillT/4) + "`2 " + pick(p.SkillT/4 == 1, "use", "uses") + " of The Thieving Skills a day.")
 				p.LevelT++
 				g.sln("")
 				if p.SkillT == 40 {

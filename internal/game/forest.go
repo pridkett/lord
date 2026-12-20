@@ -946,7 +946,7 @@ func (g *Game) forestFairyChoice() string {
 	return ch
 }
 
-// forestSpecial is forest()'s forest_special(): the WIERD EVENT.
+// forestSpecial is forest()'s forest_special(): the WEIRD EVENT.
 func (g *Game) forestSpecial() {
 	defer g.location(forestScene("angel-song"))()
 	var gems int64
@@ -954,7 +954,7 @@ func (g *Game) forestSpecial() {
 	if g.rip {
 		g.lrdrip("W1")
 	}
-	g.lln("`c`%                        ** WIERD EVENT **")
+	g.lln("`c`%                        ** WEIRD EVENT **")
 	g.lln("`2-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 	g.lln("  `0You are heading into the forest, when you hear the voice of")
 	g.sln("  angels singing.")

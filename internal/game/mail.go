@@ -51,6 +51,7 @@ func (g *Game) writeMail(to int64, quote bool) {
 		g.foreground(15)
 		g.sw(l)
 		for {
+			g.sess.ConsolePrompt("mail_line")
 			ch := g.getkey()
 			g.sw(ch)
 			if ch == "\x08" {

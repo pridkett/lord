@@ -18,6 +18,11 @@ func (g *Game) roomMenuKey(menu screen.Menu, cancel string) string {
 	if g.lightbars() {
 		return g.menuKey(menu, cancel)
 	}
+	// A streaming console can show the whole menu in one frame. A paging
+	// prompt halfway through it would consume the menu's input label.
+	if g.PlainConsole {
+		g.curlinenum = 1
+	}
 	g.sln("")
 	g.lln("  `%" + menu.Title)
 	for _, line := range menu.Info {
