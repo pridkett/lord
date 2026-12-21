@@ -22,10 +22,11 @@ func (g *Game) announce() bool {
 
 	msg := " \n  `0" + p.Name + "`2 Announces:`%"
 	g.sln("")
-	g.sln("  Enter message now..Blank line quits!")
+	const limit = 75
+	g.sln("  Max " + itoa(limit) + " characters per line (75 columns). Blank line finishes.")
 	for {
 		g.lw(" `2>`% ")
-		l := "  `%" + g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 75}))
+		l := "  `%" + g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: limit, Prompt: "announcement_line"}))
 		if l == "  `%" {
 			break
 		}
@@ -197,11 +198,11 @@ func (g *Game) singleVioletMarriage() {
 	g.sln("  will you make me the happiest man alive?  Will you marry me?\"")
 	g.sln("")
 	g.lw("  `2With your heart on your sleeve, you await her answer.")
-	g.mswait(1500)
+	g.reactionPause(1500)
 	g.sw(".")
-	g.mswait(1500)
+	g.reactionPause(1500)
 	g.sw(".")
-	g.mswait(1500)
+	g.reactionPause(1500)
 	g.sln("")
 	g.sln("")
 
@@ -249,7 +250,7 @@ func (g *Game) singleVioletCarry() {
 		g.sln("  You pick Violet up and roughly carry her upstairs and throw her on")
 		g.sln("  the bed...")
 	}
-	g.mswait(1500)
+	g.reactionPause(1500)
 	g.sln("")
 	p.SeenViolet = true
 	if p.MarriedTo > -1 {
@@ -267,7 +268,7 @@ func (g *Game) singleVioletCarry() {
 				g.showLocation(violetUpstairsPortrait(p.Cha))
 			}
 			g.lln("  `0She smiles invitingly...  ")
-			g.mswait(1500)
+			g.reactionPause(1500)
 			g.sln("")
 			g.lln("  `2Half an hour later....You saunter downstairs. When a bearded drunk")
 			g.sln("  asks you all the racket was, you smile knowingly and look away...")
@@ -320,7 +321,7 @@ func (g *Game) singleVioletWink() {
 	p.SeenViolet = true
 	g.sln("")
 	g.lln("  `%You wink at Violet seductively..")
-	g.mswait(1500)
+	g.reactionPause(1500)
 	g.violetReaction("wink", p.Cha >= winkCharm)
 	if p.Cha >= winkCharm {
 		p.Exp += p.Level * 5
@@ -342,7 +343,7 @@ func (g *Game) singleVioletKiss() {
 	p.SeenViolet = true
 	if p.Cha >= 2 {
 		g.lln("  `%You take Violet's hand and kiss it!")
-		g.mswait(1500)
+		g.reactionPause(1500)
 		g.violetReaction("kiss", true)
 		g.lln("  `2She pulls her hand away and laughs merrily!!")
 		g.sln("  Your relationship with her is taking off!")
@@ -353,7 +354,7 @@ func (g *Game) singleVioletKiss() {
 		p.Exp += p.Level * 10
 	} else {
 		g.lln("  `%You take her hand and kiss it!")
-		g.mswait(1500)
+		g.reactionPause(1500)
 		g.violetReaction("kiss", false)
 		g.lln("  `2She pulls her hand away and slaps your face!")
 		g.sln("  The entire bar laughs at your misfortune!!")
@@ -371,7 +372,7 @@ func (g *Game) singleVioletKiss() {
 func (g *Game) singleVioletPeck() {
 	p := g.player
 	g.lln("  `%You attempt to meekly kiss her on the lips, but...")
-	g.mswait(1500)
+	g.reactionPause(1500)
 	p.SeenViolet = true
 	g.violetReaction("peck", p.Cha >= 4)
 	if p.Cha >= 4 {
@@ -398,7 +399,7 @@ func (g *Game) singleVioletPeck() {
 func (g *Game) singleVioletSit() {
 	p := g.player
 	g.lln("  `%You grab her and throw her on your lap...")
-	g.mswait(1500)
+	g.reactionPause(1500)
 	p.SeenViolet = true
 	g.violetReaction("sit", p.Cha >= familiarFlirtCharm)
 	if p.Cha >= familiarFlirtCharm {
@@ -426,7 +427,7 @@ func (g *Game) singleVioletSit() {
 func (g *Game) singleVioletGrab() {
 	p := g.player
 	g.lln("  `%You palm her shapely cheeks...`2")
-	g.mswait(1500)
+	g.reactionPause(1500)
 	p.SeenViolet = true
 	g.violetReaction("grab", p.Cha >= 16)
 	if p.Cha >= 16 {

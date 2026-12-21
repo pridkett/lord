@@ -127,3 +127,44 @@ func TestQuestPrompts(t *testing.T) {
 		t.Fatal(prompts)
 	}
 }
+
+func TestCaveReaderAndAnnouncementPrompts(t *testing.T) {
+	var prompts []string
+	var out strings.Builder
+	keys := "\rI\r\rA\r\rN" + "YHello\r\r"
+	sess, err := door.Open(door.Local("Reader"), strings.NewReader(keys), &out, door.Options{
+		SetConsolePrompt: func(p string) { prompts = append(prompts, p) },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sess.Close()
+	g := New(t.TempDir(), sess)
+	defer g.Close()
+	g.PlainConsole = true
+	g.buildTxtIndex()
+	g.createLog(false)
+	g.player = newPlayer(t, g, "Robin", "M", 1)
+	g.morechk = false
+	g.forestCreepyEvent()
+	g.showLordLines(make([]string, g.con.Rows), false, true)
+	if !g.announce() {
+		t.Fatal("announcement cancelled")
+	}
+	g.con.Flush()
+	want := []string{"cave_more", "cave_choice", "cave_more", "cave_more", "cave_choice", "cave_more", "cave_more", "mail_more", "yes_no"}
+	for range "Hello\r\r" {
+		want = append(want, "announcement_line")
+	}
+	if !slices.Equal(prompts, want) {
+		t.Fatal(prompts)
+	}
+	for _, word := range []string{"eerie howl", "inside the damp cave", "Max 75 characters"} {
+		if !strings.Contains(out.String(), word) {
+			t.Errorf("missing %q", word)
+		}
+	}
+	if !strings.Contains(strings.Join(g.textSection("RDI"), "\n"), "The Red Dragon Inn") {
+		t.Error("unexpected inn name")
+	}
+}

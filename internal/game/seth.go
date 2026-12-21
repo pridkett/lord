@@ -2,6 +2,14 @@ package game
 
 import "strings"
 
+// A console returns the whole exchange at once. Keep the dramatic
+// pause for terminal callers without stalling a console step.
+func (g *Game) reactionPause(ms int) {
+	if !g.PlainConsole {
+		g.mswait(ms)
+	}
+}
+
 // singleSeth is single_seth(): a woman flirting with an unmarried Seth
 // Able.
 func (g *Game) singleSeth() {
@@ -102,7 +110,7 @@ func (g *Game) singleSethSeduce() {
 	g.sln("  You turn on the charm, moving your body seductively")
 	g.sln("  against him, you ask him to come upstairs with you...")
 	g.sln("")
-	g.mswait(2000)
+	g.reactionPause(2000)
 	p.SeenViolet = true
 	if p.MarriedTo > -1 {
 		g.sethReaction(false)
@@ -124,7 +132,7 @@ func (g *Game) singleSethSeduce() {
 		switch outcome {
 		case 2:
 			g.sln("  He smiles invitingly...  ")
-			g.mswait(4000)
+			g.reactionPause(4000)
 			g.sln("")
 			g.foreground(2)
 			g.sln("  Hours later.. You saunter downstairs. When a bearded drunk")
@@ -171,7 +179,7 @@ func (g *Game) singleSethWink() {
 		g.sln("")
 		g.foreground(15)
 		g.sln("  You wink at Seth Able seductively..")
-		g.mswait(5000)
+		g.reactionPause(5000)
 		g.sethReaction(true)
 		g.foreground(2)
 		g.sln("  He blushes and smiles!!")
@@ -184,7 +192,7 @@ func (g *Game) singleSethWink() {
 	} else {
 		g.foreground(15)
 		g.sln("  You wink at Seth Able seductively..")
-		g.mswait(5000)
+		g.reactionPause(5000)
 		g.sethReaction(false)
 		g.foreground(4)
 		g.sln("  He looks the other way!")
@@ -199,7 +207,7 @@ func (g *Game) singleSethFlutter() {
 	p.SeenViolet = true
 	g.foreground(15)
 	g.sln("  You turn to Seth Able and flutter your eyelashes violently..")
-	g.mswait(5000)
+	g.reactionPause(5000)
 	g.foreground(2)
 	g.sethReaction(p.Cha >= 2)
 	if p.Cha >= 2 {
@@ -229,7 +237,7 @@ func (g *Game) singleSethHanky() {
 	p := g.player
 	g.foreground(15)
 	g.sln("  You innocently drop your lace hanky on the ground..")
-	g.mswait(5000)
+	g.reactionPause(5000)
 	p.SeenViolet = true
 	g.foreground(2)
 	g.sethReaction(p.Cha >= 4)
@@ -260,7 +268,7 @@ func (g *Game) singleSethDrink() {
 	p := g.player
 	g.foreground(15)
 	g.sln("  You wave Seth over and ask him to buy you a drink..")
-	g.mswait(5000)
+	g.reactionPause(5000)
 	p.SeenViolet = true
 	g.foreground(2)
 	g.sethReaction(p.Cha >= familiarFlirtCharm)
@@ -292,7 +300,7 @@ func (g *Game) singleSethKiss() {
 	g.foreground(15)
 	g.sln("  You reach over his mandolin, and kiss him soundly...")
 	g.foreground(2)
-	g.mswait(5000)
+	g.reactionPause(5000)
 	p.SeenViolet = true
 	g.sethReaction(p.Cha >= 16)
 	if p.Cha >= 16 {

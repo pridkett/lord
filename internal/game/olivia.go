@@ -8,6 +8,8 @@ import (
 
 func (g *Game) forestCreepyEvent() {
 	defer g.location(forestCave)()
+	g.inCave = true
+	defer func() { g.inCave = false }()
 	if g.rip {
 		g.lrdrip("W1")
 	}
@@ -17,10 +19,12 @@ func (g *Game) forestCreepyEvent() {
 		g.lln("  `2Your quest is interrupted by a strange wailing noise.")
 		g.sln("")
 		g.sln("  The eerie howl seems to be coming from a nearby cave.")
+		g.sess.ConsolePrompt("cave_more")
 		g.illustratedKey(command("\r", "Continue"))
 		g.sclrscr()
 	} else {
 		g.lrdfile("CREEPY")
+		g.sess.ConsolePrompt("cave_more")
 		g.getkey()
 	}
 	g.forestOlivia()
@@ -29,6 +33,7 @@ func (g *Game) forestCreepyEvent() {
 // forestOliviaGetch waits for an available action. Enter picks the first.
 func (g *Game) forestOliviaGetch(choices ...rip.Action) string {
 	for {
+		g.sess.ConsolePrompt("cave_choice")
 		key := strings.ToUpper(g.illustratedKey(choices...))
 		if key == "\r" {
 			key = choices[0].Keys
@@ -205,7 +210,7 @@ func (g *Game) forestOlivia() {
 			return
 		}
 		g.sln("")
-		g.sln("  You slowly make your way inside the the damp cave.  You feel a cold")
+		g.sln("  You slowly make your way inside the damp cave.  You feel a cold")
 		g.sln("  breeze - or perhaps you just shivered for another reason.")
 		g.sln("")
 		g.lln("  `4YOU TRIP OVER SOMETHING!")

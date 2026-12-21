@@ -432,6 +432,11 @@ func (g *Game) checkMarriage() {
 	}
 }
 
+func (g *Game) skillUses(skill string, points, perUse, total int64) {
+	g.sln("  " + skill + " gives one use per full group of " + itoa(perUse) + " skill points.")
+	g.sln("  " + itoa(points) + " points give " + itoa(points/perUse) + " base + 1 class bonus = " + itoa(total) + " today.")
+}
+
 // wakeUp is wake_up(): the start of a new day for the player.
 func (g *Game) wakeUp() {
 	p := g.player
@@ -469,43 +474,22 @@ func (g *Game) wakeUp() {
 	}
 	// do some other player maint ..  but not if theyve been gone for too long
 	if p.Gone < g.Settings.ResDays {
+		perUse := int64(4)
 		if g.Settings.OldSkillPoints {
-			p.LevelW = p.SkillW / 5
-		} else {
-			p.LevelW = p.SkillW / 4
+			perUse = 5
 		}
-		p.LevelM = p.SkillM
-		if g.Settings.OldSkillPoints {
-			p.LevelT = p.SkillT / 5
-		} else {
-			p.LevelT = p.SkillT / 4
-		}
-		if p.Clss == 1 {
-			p.LevelW++
-		}
-		if p.Clss == 2 {
-			p.LevelM++
-		}
-		if p.Clss == 3 {
-			p.LevelT++
-		}
-		if p.Clss == 1 || p.Clss == 3 {
-			g.foreground(15)
-			if g.Settings.OldSkillPoints {
-				g.sln("                 (Remember, 5 Skill Points = 1 Use Point)")
-			} else {
-				g.sln("                 (Remember, 4 Skill Points = 1 Use Point)")
-			}
-			g.sln("")
-		}
+		p.LevelW, p.LevelM, p.LevelT = p.SkillW/perUse, p.SkillM, p.SkillT/perUse
 		g.foreground(10)
 		switch p.Clss {
 		case 1:
-			g.lln("  For being a `%Death Knight`0, you get an extra `%Death Knight`0 use point!")
+			p.LevelW++
+			g.skillUses("Death Knight", p.SkillW, perUse, p.LevelW)
 		case 2:
+			p.LevelM++
 			g.lln("  For being a `5Mystical Skills`0 student, you get an extra use point for today!")
 		case 3:
-			g.lln("  For being a Pilferer, you get an extra `%Thieving Skills`0 use point!")
+			p.LevelT++
+			g.skillUses("Thieving", p.SkillT, perUse, p.LevelT)
 		}
 
 		g.sln("")

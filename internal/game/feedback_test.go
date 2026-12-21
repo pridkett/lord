@@ -216,3 +216,54 @@ func TestMasterMenuFollowsPageBreak(t *testing.T) {
 		t.Fatal(before, after)
 	}
 }
+
+func TestPilfererDailyUses(t *testing.T) {
+	for _, tc := range []struct {
+		old          bool
+		points, uses int64
+	}{
+		{false, 3, 1}, {false, 4, 2}, {true, 4, 1}, {true, 5, 2},
+	} {
+		var out bytes.Buffer
+		g := documentTestGame(t, strings.Repeat("\r", 12), &out)
+		defer g.Close()
+		g.createLog(false)
+		g.player = newPlayer(t, g, "Wren", "M", 1)
+		g.player.Clss, g.player.SkillT = 3, tc.points
+		g.Settings.OldSkillPoints, g.Settings.ResDays = tc.old, 5
+		g.wakeUp()
+		g.con.Flush()
+		if g.player.LevelT != tc.uses || !strings.Contains(out.String(), itoa(tc.uses-1)+" base + 1 class bonus = "+itoa(tc.uses)+" today") {
+			t.Fatalf("%+v: %s", tc, ansi.Strip(out.String()))
+		}
+	}
+}
+
+func TestMonsterDamageBounds(t *testing.T) {
+	p, op := &Player{Def: 10}, &Player{Str: 21}
+	if got := monsterDamage(p, op); got != (MonsterDamage{0, 9, 18}) {
+		t.Fatal(got)
+	}
+	p.LightShield = true
+	if got := monsterDamage(p, op); got != (MonsterDamage{0, 4, 9}) {
+		t.Fatal(got)
+	}
+	op.Str = 1
+	if got := monsterDamage(p, op); got != (MonsterDamage{}) {
+		t.Fatal(got)
+	}
+}
+
+func TestWinkOmitsTheatricalDelayForConsole(t *testing.T) {
+	g := documentTestGame(t, "W\r", io.Discard)
+	defer g.Close()
+	g.createLog(false)
+	g.player = newPlayer(t, g, "Wren", "F", 1)
+	g.PlainConsole = true
+	g.morechk = false
+	start := time.Now()
+	g.singleSeth()
+	if !g.player.SeenViolet || time.Since(start) >= 2*time.Second {
+		t.Fatal("wink should respond within the console wait")
+	}
+}

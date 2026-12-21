@@ -70,6 +70,7 @@ type Game struct {
 	curlinenum   int
 	curcolnum    int
 	morechk      bool
+	inCave       bool
 	cleanupFiles []string
 	onExitArmed  bool
 	battles      int
