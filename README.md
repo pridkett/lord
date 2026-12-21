@@ -242,10 +242,12 @@ action stopped without sending a key.
 | `weapon_shop` or `armour_shop` | `buy_item(item)` | Sell your current item first. Check `state.must_sell_first` and `state.affordable`. Only confirm when the prompt is `yes_no`. |
 
 In a `fight` frame, `state.forest: true` identifies an ordinary forest
-monster. Player fights, training and the Dragon omit that marker.
+monster. Its `state.monster_damage` gives ordinary `min` and `max` HP losses
+and `power_max` after defense and any light shield. A zero can mean a miss.
+Player fights, training and the Dragon omit both fields.
 Use `fight_round` with `attack`, `stats`, `run` or an offered ability
 (`heal`, `death_knight`, `mystical`, `thieving`). The `uses` count appears
-for skills that display one. Masters forbid class skills. In player fights,
+for skills that display one. Masters forbid running and class skills. In player fights,
 class skills are available only against a higher-level opponent. An offered command can fail, including `run`.
 Answer follow-up questions separately with `console_input`.
 
@@ -253,7 +255,11 @@ Guard town services with `expect_prompt` using `bank`, `healer`, `training`,
 `bartender` or `slaughter`. Amount prompts such as `deposit_amount`,
 `withdraw_amount` and `heal_amount` keep their labels as you type.
 Use `flirt`, `conversation`, `conversation_add` and `mail_line` at the
-corresponding social prompts. Forest events can ask for `horse_dealer`,
+corresponding social prompts. `mail_more` pages through mail and
+`reader_more` pages through other documents. `announcement_line` accepts
+up to 75 characters within 75 columns. A blank line ends the announcement.
+In the cave, continue at `cave_more` and read the options at `cave_choice`.
+Other forest events can ask for `horse_dealer`,
 `quest_choice` or `castle_choice`. The press uses `press_quote` for text
 and `press_mood` for the tone.
 

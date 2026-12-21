@@ -7,6 +7,27 @@ import (
 	"github.com/pridkett/lord/internal/rip"
 )
 
+// MonsterDamage gives HP losses against the warrior's current defenses.
+// A zero includes misses. A power move adds half the roll before defense.
+type MonsterDamage struct {
+	Min      int64 `json:"min"`
+	Max      int64 `json:"max"`
+	PowerMax int64 `json:"power_max"`
+}
+
+func monsterDamage(player, op *Player) MonsterDamage {
+	low := op.Str / 2
+	high := low + max(0, low-1)
+	loss := func(roll int64) int64 {
+		damage := max(0, roll-player.Def)
+		if player.LightShield {
+			damage /= 2
+		}
+		return damage
+	}
+	return MonsterDamage{Min: loss(low), Max: loss(high), PowerMax: loss(high + high/2)}
+}
+
 // enemyAttack is enemy_attack(): the opponent strikes the player.
 func (g *Game) enemyAttack(op *Player, pfight bool) {
 	var son, his string
@@ -150,11 +171,17 @@ func (g *Game) battlePrompt(op *Player, pfight bool) {
 	g.sln("")
 	g.lln("  `2Your Hitpoints : `0" + prettyInt(player.HP))
 	g.lln("  `2" + op.Name + "`2's Hitpoints : `0" + prettyInt(op.HP))
+	if !pfight && !op.IsDragon && !op.IsArena {
+		d := monsterDamage(player, op)
+		g.sln("  Monster damage " + itoa(d.Min) + "-" + itoa(d.Max) + " HP (power move up to " + itoa(d.PowerMax) + ").")
+	}
 	g.sln("")
 	if !g.rip {
 		g.lln("  `2(`5A`2)ttack")
 		g.lln("  (`5S`2)tats")
-		g.lln("  (`5R`2)un")
+		if !op.IsArena {
+			g.lln("  (`5R`2)un")
+		}
 		if player.FairyLore {
 			g.lln("  `2(`5H`2)eal")
 		}
@@ -179,7 +206,7 @@ func (g *Game) battlePrompt(op *Player, pfight bool) {
 
 // A master fight omits all three class skills, even with uses left.
 func (g *Game) masterPromptLines() int {
-	return 8 + pick(g.player.FairyLore, 1, 0)
+	return 7 + pick(g.player.FairyLore, 1, 0)
 }
 
 // battleKillBonus is the gem/gold roll shared by handle_hit and do_attack
@@ -643,6 +670,10 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 		if g.PlainConsole {
 			v := fightView(player, op, actions)
 			v.Forest = !pfight && !op.IsDragon && !op.IsArena
+			if v.Forest {
+				damage := monsterDamage(player, op)
+				v.Damage = &damage
+			}
 			g.consoleView(v)
 		}
 		g.sess.ConsolePrompt("fight")
@@ -657,7 +688,7 @@ func (g *Game) battle(op *Player, pfight, cantRun bool) string {
 		case "Q":
 			g.sln("")
 			g.sln("")
-			g.sln("  You are in combat!  Try running.")
+			g.sln(pick(op.IsArena, "  You must finish the arena fight.", "  You are in combat!  Try running."))
 			g.sln("")
 		case "A":
 			mail += g.doAttack(op, pfight)
@@ -730,7 +761,10 @@ func (g *Game) skillsAllowed(op *Player, pfight bool) bool {
 
 func (g *Game) battleActions(op *Player, pfight bool) []rip.Action {
 	p := g.player
-	actions := []rip.Action{command("A", "Attack"), command("S", "View stats"), command("R", "Run")}
+	actions := []rip.Action{command("A", "Attack"), command("S", "View stats")}
+	if !op.IsArena {
+		actions = append(actions, command("R", "Run"))
+	}
 	if p.FairyLore {
 		actions = append(actions, command("H", "Heal"))
 	}

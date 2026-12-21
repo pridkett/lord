@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/charmbracelet/x/ansi"
 	"github.com/pridkett/doorgames-common/door"
 )
 
@@ -40,7 +41,7 @@ func TestFightViewFollowsDisplayedChoices(t *testing.T) {
 			t.Fatalf("prompts %q, views %+v", prompts, views)
 		}
 		v := views[0]
-		if v.Opponent != "Wolf" || v.OpponentHP != 1 || v.HP != 20 ||
+		if v.Damage == nil || !v.Forest || v.Opponent != "Wolf" || v.OpponentHP != 1 || v.HP != 20 ||
 			v.Key("run") != "R" || v.Key("attack") != "A" || v.Key("stats") != "S" ||
 			v.Key("heal") != "H" || v.Key("death_knight") != "D" || v.Key("mystical") != "" ||
 			len(v.Choices) != 5 || v.Choices[4].Uses != 2 {
@@ -68,12 +69,12 @@ func TestMasterFightSkipsForbiddenSkillsAndPrintsOnce(t *testing.T) {
 	op := g.getTrainer(1)
 	op.HP = 1
 	v := fightView(g.player, op, g.battleActions(op, false))
-	if len(v.Choices) != 3 || v.Key("thieving") != "" {
+	if len(v.Choices) != 2 || v.Key("run") != "" || v.Key("thieving") != "" {
 		t.Fatal(v.Choices)
 	}
 	g.battle(op, false, false)
 	g.con.Flush()
-	if strings.Count(out.String(), "Your command,") != 2 || strings.Contains(out.String(), "hieving Skills") || g.player.LevelT != 4 {
+	if strings.Count(out.String(), "Your command,") != 2 || strings.Contains(ansi.Strip(out.String()), "(R)un") || strings.Contains(out.String(), "hieving Skills") || g.player.LevelT != 4 {
 		t.Fatal(out.String())
 	}
 }

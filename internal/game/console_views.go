@@ -52,11 +52,12 @@ type fightChoice struct {
 // FightView uses the same actions as the illustrated command rail. In
 // particular, Run is offered even when a hidden rule will thwart the attempt.
 type FightView struct {
-	Forest     bool          `json:"forest,omitempty"`
-	HP         int64         `json:"hp"`
-	Opponent   string        `json:"opponent"`
-	OpponentHP int64         `json:"opponent_hp"`
-	Choices    []fightChoice `json:"choices"`
+	Damage     *MonsterDamage `json:"monster_damage,omitempty"`
+	Forest     bool           `json:"forest,omitempty"`
+	HP         int64          `json:"hp"`
+	Opponent   string         `json:"opponent"`
+	OpponentHP int64          `json:"opponent_hp"`
+	Choices    []fightChoice  `json:"choices"`
 }
 
 func (v FightView) Key(choice string) string {

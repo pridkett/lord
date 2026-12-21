@@ -162,6 +162,7 @@ func (g *Game) lw(str string, extArg ...bool) {
 				g.sln("")
 			}
 		case '`':
+			g.pausePrompt()
 			g.getkey()
 		case 'l':
 			g.foreground(2)
@@ -540,6 +541,11 @@ func (g *Game) consoleGetstr(o GetStrOpts) string {
 
 // ---- more prompts ----------------------------------------------------------
 
+// Embedded text pauses and explicit page breaks share the same guard.
+func (g *Game) pausePrompt() {
+	g.sess.ConsolePrompt(pick(g.inCave, "cave_more", "more"))
+}
+
 // moreNomail is more_nomail(): a <MORE> prompt that doesn't check mail.
 func (g *Game) moreNomail() {
 	oa := g.con.Attr
@@ -551,7 +557,7 @@ func (g *Game) moreNomail() {
 	} else if !g.illustratedLayout() {
 		g.lw("  `2<`0MORE`2>")
 	}
-	g.sess.ConsolePrompt("more")
+	g.pausePrompt()
 	g.illustratedKey(command("\r", "Continue"))
 	g.dismissMore()
 	g.con.Attr = oa
@@ -587,7 +593,7 @@ func (g *Game) more() {
 	} else if !g.illustratedLayout() {
 		g.lw("  `2<`0MORE`2>")
 	}
-	g.sess.ConsolePrompt("more")
+	g.pausePrompt()
 	g.illustratedKey(command("\r", "Continue"))
 	g.dismissMore()
 	g.con.Attr = oa
@@ -661,6 +667,7 @@ func (g *Game) showLordLines(lines []string, quote, mail bool) {
 		lc++
 		if !ns && lc >= g.con.Rows-1 {
 			g.lw(" `2(`5C`2)ontinue, (`5S`2)top, (`5N`2)onstop `0: `%")
+			g.sess.ConsolePrompt(pick(mail, "mail_more", "reader_more"))
 			ch := strings.ToUpper(g.illustratedKey(command("C", "Next page"), command("S", "Stop reading"), command("N", "Read to end")))
 			lc = 0
 			if ch == "S" {
