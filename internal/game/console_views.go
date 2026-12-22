@@ -1,6 +1,8 @@
 package game
 
 import (
+	"strings"
+
 	"github.com/pridkett/doorgames-common/door"
 	"github.com/pridkett/lord/internal/rip"
 )
@@ -12,6 +14,38 @@ func (g *Game) consoleView(view any) {
 	if g.PlainConsole {
 		g.sess.ConsoleDetails(door.ConsoleDetails{State: view})
 	}
+}
+
+// The bundled art embeds both the scene and its hotkeys. Keep the
+// playable choices in text even when the console omits the drawing.
+func (g *Game) consoleArtSummary(section string) string {
+	switch section {
+	case "CLOAK":
+		return "Dark Cloak Tavern: C Converse, E Etchings, T Bartender, Y Stats, D News, G Gamble, W Old man, R Return"
+	case "CHANCE":
+		return "Chance: S Switch class, T Colors, P Practice, R Return"
+	case "FAIRY":
+		return "You discover a group of fairies bathing in a forest pool."
+	case "BANK":
+		return "Bank: D Deposit, W Withdraw, T Transfer, R Return"
+	case "RDI", "RDIF":
+		return "Inn: C Converse, D News, F Flirt, T Bartender, G Room, V Stats, H Bard, M Announce, R Return"
+	case "BT", "BTF", "BT1", "BT1F":
+		var options []string
+		for _, action := range g.bartenderChoices() {
+			options = append(options, action.Keys+" "+action.Label)
+		}
+		return "Bartender: " + strings.Join(options, ", ")
+	case "VIOLET":
+		var options []string
+		for _, item := range g.violetMenu("").Items {
+			if !item.Disabled {
+				options = append(options, string(item.Key)+" "+item.Label)
+			}
+		}
+		return "Violet: " + strings.Join(options, ", ")
+	}
+	return ""
 }
 
 type warriorView struct {

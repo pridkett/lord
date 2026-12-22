@@ -640,13 +640,13 @@ func (g *Game) forestLookToKill() {
 				g.lln("  `0\"Very well.\" `2she agrees, `0\"But we're still angry at you!")
 				g.sln("")
 				g.lw("  `0Your blessing is")
-				g.mswait(500)
+				g.reactionPause(500)
 				g.sw(".")
-				g.mswait(500)
+				g.reactionPause(500)
 				g.sw(".")
-				g.mswait(500)
+				g.reactionPause(500)
 				g.sw(".")
-				g.mswait(500)
+				g.reactionPause(500)
 				g.sw(".")
 				// DIFF: lord.js tests player.has_horse, which doesn't
 				// exist (the field is horse), so the horse blessing
@@ -736,13 +736,13 @@ func (g *Game) forestLookToKill() {
 				g.moreNomail()
 				g.foreground(2)
 				g.sw("  Your hand finally connects with")
-				g.mswait(500)
+				g.reactionPause(500)
 				g.sw(".")
-				g.mswait(500)
+				g.reactionPause(500)
 				g.sw(".")
-				g.mswait(500)
+				g.reactionPause(500)
 				g.sw(".")
-				g.mswait(500)
+				g.reactionPause(500)
 				g.sw(".")
 				if g.random(2) == 1 {
 					g.lln("`4a thornberry bush`2!")
@@ -936,6 +936,7 @@ func (g *Game) forestFairyChoice() string {
 		g.sln("")
 		g.lw("  `0Your choice? [`2A`0] : `%")
 	}
+	g.sess.ConsolePrompt("fairy_choice")
 	ch := strings.ToUpper(g.illustratedKey(choices...))
 	if ch != "T" || g.player.HasFairy {
 		ch = "A"

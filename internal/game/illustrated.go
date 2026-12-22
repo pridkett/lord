@@ -47,6 +47,10 @@ func forestScene(art string) illustratedLocation {
 // recolor or replace monsters, and several levels share a monster.
 func forestEncounter(op *Player) illustratedLocation {
 	name := strings.TrimSpace(dispStr(op.Name))
+	// Legacy lenemy.bin files may still use the original spelling.
+	if strings.EqualFold(name, "Clancy, Son Of Emporor Len") {
+		name = "Clancy, Son Of Emperor Len"
+	}
 	for i := range monsterStats {
 		builtIn := monsterStats[i].Name
 		if strings.EqualFold(name, builtIn) {

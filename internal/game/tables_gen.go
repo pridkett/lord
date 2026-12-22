@@ -71,7 +71,7 @@ var monsterStats = []Player{
 	{Name: "Silent Death", Str: 113, Gold: 4711, Weapon: "Pale Smoke", Exp: 230, HP: 98, Death: "Instead of spilling blood, the creature seems filled with only air."},
 	{Name: "Bald Medusa", Str: 78, Gold: 4000, Weapon: "Glare Of Stone", Exp: 256, HP: 120, Death: "You are lucky you didnt look at her... Man was she ugly!"},
 	{Name: "Black Alligator", Str: 65, Gold: 3245, Weapon: "Extra Sharp Teeth", Exp: 123, HP: 65, Death: "With a single stroke, you sever the creatures head right off."},
-	{Name: "Clancy, Son Of Emporor Len", Str: 52, Gold: 4764, Weapon: "Spiked Bull Whip", Exp: 324, HP: 324, Death: "Its a pity so many new warriors get so proud."},
+	{Name: "Clancy, Son Of Emperor Len", Str: 52, Gold: 4764, Weapon: "Spiked Bull Whip", Exp: 324, HP: 324, Death: "Its a pity so many new warriors get so proud."},
 	{Name: "Black Sorcerer", Str: 86, Gold: 2838, Weapon: "Spell Of Lightning", Exp: 154, HP: 25, Death: "Thats the last spell this Sorcerer will ever cast!"},
 	{Name: "Iron Warrior", Str: 100, Gold: 6542, Weapon: "3 Iron", Exp: 364, HP: 253, Death: "You have bent the Iron warrior's Iron!"},
 	{Name: "Black Soul", Str: 112, Gold: 5865, Weapon: "Black Candle", Exp: 432, HP: 432, Death: "You have released the black soul."},

@@ -11,6 +11,7 @@ fieldmap = {'name':'Name','str':'Str','gold':'Gold','weapon':'Weapon','exp':'Exp
  'str_gained':'StrGained','def':'Def','need':'Need','price':'Price','num':'Num'}
 # Spelling fixes laid over the reference tables.
 corrections = {
+    'Emporor Len': 'Emperor Len',
     'Flirtatios Behavior': 'Flirtatious Behavior',
     'has one this battle': 'has won this battle',
 }

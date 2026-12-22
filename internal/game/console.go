@@ -237,14 +237,15 @@ func (c *Console) nextEvent() (door.Key, bool) {
 
 // GetStrOpts are dorkit's getstr options that lord.js uses.
 type GetStrOpts struct {
-	Prompt   string // repeat the console guard as each character consumes it
-	Len      int    // max length (default 80)
-	Edit     string // initial value
-	Integer  bool   // digits only
-	InputBox bool   // draw the input box
-	NoCRLF   bool   // crlf:false
-	Select   bool   // select the edit value (typing replaces it)
-	Attr     int    // input attribute; -1 = current
+	Carry    *string // optional word carried to the next editable line on overflow
+	Prompt   string  // repeat the console guard as each character consumes it
+	Len      int     // max length (default 80)
+	Edit     string  // initial value
+	Integer  bool    // digits only
+	InputBox bool    // draw the input box
+	NoCRLF   bool    // crlf:false
+	Select   bool    // select the edit value (typing replaces it)
+	Attr     int     // input attribute; -1 = current
 	Hotkeys  string
 	Timeout  time.Duration
 }
@@ -379,6 +380,24 @@ func (c *Console) GetStr(o GetStrOpts) string {
 			selectErase()
 			// Len bounds both the characters and the cells they take.
 			if len(str) >= o.Len || width(str)+cells.RuneWidth(r) > o.Len {
+				if o.Carry != nil && pos == len(str) {
+					// Only wrap as the caller types past the edge. Enter on an
+					// exactly full line must not also finish the announcement.
+					*o.Carry = key
+					line := string(str)
+					if r == ' ' {
+						*o.Carry = ""
+					} else if cut := strings.LastIndex(line, " "); cut > 0 {
+						if len([]rune(line[cut+1:]+key)) <= o.Len && cells.Width(line[cut+1:]+key) <= o.Len {
+							*o.Carry = line[cut+1:] + key
+							c.MoveX(-cells.Width(line[cut:]))
+							c.ClearEOL()
+							str = []rune(line[:cut])
+						}
+					}
+					c.Print("\r\n")
+					return string(str)
+				}
 				break
 			}
 			str = append(str[:pos:pos], append([]rune{r}, str[pos:]...)...)

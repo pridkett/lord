@@ -432,6 +432,13 @@ func (g *Game) checkMarriage() {
 	}
 }
 
+func (g *Game) pointsPerUse() int64 {
+	if g.Settings.OldSkillPoints {
+		return 5
+	}
+	return 4
+}
+
 func (g *Game) skillUses(skill string, points, perUse, total int64) {
 	g.sln("  " + skill + " gives one use per full group of " + itoa(perUse) + " skill points.")
 	g.sln("  " + itoa(points) + " points give " + itoa(points/perUse) + " base + 1 class bonus = " + itoa(total) + " today.")
@@ -474,10 +481,7 @@ func (g *Game) wakeUp() {
 	}
 	// do some other player maint ..  but not if theyve been gone for too long
 	if p.Gone < g.Settings.ResDays {
-		perUse := int64(4)
-		if g.Settings.OldSkillPoints {
-			perUse = 5
-		}
+		perUse := g.pointsPerUse()
 		p.LevelW, p.LevelM, p.LevelT = p.SkillW/perUse, p.SkillM, p.SkillT/perUse
 		g.foreground(10)
 		switch p.Clss {
