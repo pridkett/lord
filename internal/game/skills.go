@@ -67,6 +67,7 @@ func (g *Game) forestDeathKnightLevel() {
 		g.sln("")
 	}
 	g.commandPrompt()
+	g.sess.ConsolePrompt("death_knight_lesson")
 	ich = strings.ToUpper(g.getkey())
 	if ich != "2" {
 		ich = "1"
@@ -169,6 +170,7 @@ func (g *Game) forestMysticalLevel() {
 		g.sln("")
 	}
 	g.commandPrompt()
+	g.sess.ConsolePrompt("mystical_lesson")
 	ich = strings.ToUpper(g.getkey())
 	if !strings.Contains("LB", ich) {
 		ich = "K"
@@ -221,7 +223,7 @@ func (g *Game) forestMysticalLevel() {
 	for guesses < 6 {
 		guesses += 1
 		g.lw("  `2Guess `0" + itoa(guesses) + " `2: `%")
-		guess, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 3, Integer: true}))
+		guess, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 3, Integer: true, Prompt: "mystical_guess"}))
 		if guess > thenum {
 			g.lln("  `0\"The number is lower than that!\"")
 		} else if guess < thenum {
@@ -360,6 +362,7 @@ func (g *Game) forestThiefLevel() {
 			g.sln("")
 		}
 		g.commandPrompt()
+		g.sess.ConsolePrompt("master_thieves")
 		ich = strings.ToUpper(g.getkey())
 		// BUG (lord.js): "if (!rip);" is an empty statement, so the key
 		// is echoed under RIP too.  Kept.

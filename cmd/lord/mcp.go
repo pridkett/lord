@@ -47,7 +47,7 @@ func gameServer(dir string, o options) *doormcp.Server {
 	console.AddChoiceTool(server, "get_character_status", "Display your warrior's stats from the Town Square. Read state for the displayed attributes and text for additional effects and mail.", "town_square", 'V')
 	console.AddChoiceTool(server, "visit_dueling_field", "Open the Slaughter menu from the Town Square. Choose S to find a warrior. A live opponent can answer an online challenge through read_mail. Poll a pending decision with the identical step and arguments.", "town_square", 'S')
 	console.AddChoiceTool(server, "read_mail", "Read your warrior's mail from the Town Square. Normal delivery may consume mail or prompt for a response.", "town_square", 'R')
-	console.AddChoiceTool(server, "visit_red_dragon_inn", "Enter the Red Dragon Inn from the Town Square. X in town toggles Xpert Mode for this session to skip inn and equipment shop banners. Use L for shop lists. The bank still shows its banner.", "town_square", 'I')
+	console.AddChoiceTool(server, "visit_red_dragon_inn", "Enter the Red Dragon Inn from the Town Square. X in town toggles Xpert Mode for this session to skip inn and equipment shop banners. Use L for shop lists. Use compact to skip built-in scene art.", "town_square", 'I')
 	console.AddChoiceTool(server, "visit_seth_able", "Approach Seth Able at the Red Dragon Inn.", "red_dragon_inn", 'H')
 	console.AddChoiceTool(server, "ask_seth_for_song", "Ask Seth Able for a song while talking to him. The usual daily limit applies.", "seth_able", 'A')
 	console.AddChoiceTool(server, "woo_violet", "Approach Violet from the Red Dragon Inn, subject to the usual game rules.", "red_dragon_inn", 'F')

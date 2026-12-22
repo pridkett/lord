@@ -112,7 +112,7 @@ The game embeds the finished panels and decodes only the active one.
 | Illustration | Subject |
 | --- | --- |
 | [Black Alligator](../internal/rip/illustrations/bestiary/black-alligator.png) | Massive obsidian black alligator lunging from swamp jaws open |
-| [Clancy, Son Of Emporor Len](../internal/rip/illustrations/bestiary/clancy-son-of-emporor-len.png) | haughty young nobleman with dark curls and peacock blue doublet holding coiled spiked whip |
+| [Clancy, Son Of Emperor Len](../internal/rip/illustrations/bestiary/clancy-son-of-emperor-len.png) | haughty young nobleman with dark curls and peacock blue doublet holding coiled spiked whip |
 | [Black Sorcerer](../internal/rip/illustrations/bestiary/black-sorcerer.png) | black robed sorcerer with raven beard crackling blue lightning |
 | [Iron Warrior](../internal/rip/illustrations/bestiary/iron-warrior.png) | Comically serious iron plated warrior clutching a golf iron |
 | [Black Soul](../internal/rip/illustrations/bestiary/black-soul.png) | spectral black soul with hollow eyes holding a single burning black candle |

@@ -180,10 +180,11 @@ func TestForestPortraits(t *testing.T) {
 		}
 	}
 	for name, want := range map[string]string{
-		"  `4wILd Boar`2 ":  "bestiary/wild-boar",
-		"Toraks Son, Korak": "bestiary/toraks-son-korak",
-		"Unknown Beast":     forestFight.art,
-		"../forest/gem":     forestFight.art,
+		"  `4wILd Boar`2 ":           "bestiary/wild-boar",
+		"Toraks Son, Korak":          "bestiary/toraks-son-korak",
+		"Clancy, Son Of Emporor Len": "bestiary/clancy-son-of-emperor-len",
+		"Unknown Beast":              forestFight.art,
+		"../forest/gem":              forestFight.art,
 	} {
 		if got := forestEncounter(&Player{Name: name}).art; got != want {
 			t.Errorf("%q artwork = %q, want %q", name, got, want)

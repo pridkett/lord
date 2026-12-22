@@ -23,10 +23,13 @@ func (g *Game) announce() bool {
 	msg := " \n  `0" + p.Name + "`2 Announces:`%"
 	g.sln("")
 	const limit = 75
-	g.sln("  Max " + itoa(limit) + " characters per line (75 columns). Blank line finishes.")
+	g.sln("  Max " + itoa(limit) + " characters per line. Words wrap. Blank line finishes.")
+	var carry string
 	for {
+		edit := carry
+		carry = ""
 		g.lw(" `2>`% ")
-		l := "  `%" + g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: limit, Prompt: "announcement_line"}))
+		l := "  `%" + g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: limit, Prompt: "announcement_line", Edit: edit, Carry: &carry}))
 		if l == "  `%" {
 			break
 		}

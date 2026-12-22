@@ -659,6 +659,13 @@ func (g *Game) abdulsArmourSellArmour() {
 	g.moreNomail()
 }
 
+// A lesson adds one remaining use even if an earlier one was spent.
+func (g *Game) lessonUses(skill string, points, left int64) {
+	base := points / g.pointsPerUse()
+	g.sln("  " + skill + " Skills: " + itoa(base) + " base + 1 class bonus = " + itoa(base+1) + " uses per day.")
+	g.sln("  Remaining today: " + itoa(left) + ".")
+}
+
 // raiseClass is raise_class(): a lesson in the player's class skill.
 func (g *Game) raiseClass() {
 	p := g.player
@@ -698,8 +705,8 @@ func (g *Game) raiseClass() {
 		if g.Settings.OldSkillPoints {
 			switch p.SkillW % 5 {
 			case 0:
-				g.lln("  `2You now have `0" + prettyInt(p.SkillW/4) + "`2 " + pick(p.SkillW/4 == 1, "use", "uses") + " of Death Knight Skills a day.")
 				p.LevelW++
+				g.lessonUses("Death Knight", p.SkillW, p.LevelW)
 				g.sln("")
 				if p.SkillW == 40 {
 					g.sln("  You have mastered The Death Knight Skills Completely.  You may choose to")
@@ -721,8 +728,8 @@ func (g *Game) raiseClass() {
 		} else {
 			switch p.SkillW % 4 {
 			case 0:
-				g.lln("  `2You now have `0" + prettyInt(p.SkillW/4) + "`2 " + pick(p.SkillW/4 == 1, "use", "uses") + " of Death Knight Skills a day.")
 				p.LevelW++
+				g.lessonUses("Death Knight", p.SkillW, p.LevelW)
 				g.sln("")
 				if p.SkillW == 40 {
 					g.sln("  You have mastered The Death Knight Skills Completely.  You may choose to")
@@ -804,8 +811,8 @@ func (g *Game) raiseClass() {
 		if g.Settings.OldSkillPoints {
 			switch p.SkillT % 5 {
 			case 0:
-				g.lln("  `2You now have `0" + prettyInt(p.SkillT/4) + "`2 " + pick(p.SkillT/4 == 1, "use", "uses") + " of The Thieving Skills a day.")
 				p.LevelT++
+				g.lessonUses("The Thieving", p.SkillT, p.LevelT)
 				g.sln("")
 				if p.SkillT == 40 {
 					g.sln("")
@@ -827,8 +834,8 @@ func (g *Game) raiseClass() {
 		} else {
 			switch p.SkillT % 4 {
 			case 0:
-				g.lln("  `2You now have `0" + prettyInt(p.SkillT/4) + "`2 " + pick(p.SkillT/4 == 1, "use", "uses") + " of The Thieving Skills a day.")
 				p.LevelT++
+				g.lessonUses("The Thieving", p.SkillT, p.LevelT)
 				g.sln("")
 				if p.SkillT == 40 {
 					g.sln("")

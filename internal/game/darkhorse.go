@@ -35,11 +35,12 @@ func (g *Game) forestDarkhorseTavern() {
 	for {
 		if !g.rip {
 			g.sln("")
-			g.lln("  `0DarkCloak Tavern `2(C,E,T,V,D,G,W,R) (? for menu)")
+			g.lln("  `0DarkCloak Tavern `2(C,E,T,Y,D,G,W,R) (? for menu)")
 		}
 		g.sln("")
 		g.lw("  `2Your command? : ")
-		dch = strings.ToUpper(g.illustratedKey(command("G", "Gamble"), command("T", "Take a chance"), command("R", "Return"), command("C", "Conversation"), command("E", "Examine"), command("Y", "Your stats"), command("D", "Daily news"), command("W", "Talk to old man")))
+		g.sess.ConsolePrompt("dark_cloak_tavern")
+		dch = strings.ToUpper(g.illustratedKey(command("G", "Gamble"), command("T", "Talk to Chance"), command("R", "Return"), command("C", "Conversation"), command("E", "Examine"), command("Y", "Your stats"), command("D", "Daily news"), command("W", "Talk to old man")))
 		if strings.Contains("\rQ", dch) {
 			dch = "R"
 		}
@@ -118,7 +119,7 @@ func (g *Game) forestDarkhorseGamble(gamesPlayed *int) {
 		for {
 			g.lln("  `2How much gold of your `%" + prettyInt(g.player.Gold) + "`2 will you hazard? (`00`2 to chicken out)")
 			g.lw("  `2WAGER : `0")
-			ret, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 11, Integer: true}))
+			ret, _ = jsParseInt(g.consoleGetstr(GetStrOpts{Len: 11, Integer: true, Prompt: "tavern_wager"}))
 			g.sln("")
 			if ret > g.player.Gold {
 				g.lln("  `2Betting what you don't have is `4NOT`2 a good idea.")
@@ -364,12 +365,14 @@ func (g *Game) forestDarkhorseChance() {
 		} else {
 			g.lrdfile("CHANCE")
 		}
+		g.sln("  (L)earn about your enemy (2 Gems)")
 	}
 
 	cmenu()
 
 	for {
 		g.lw(" `2 Your command? (`0? `2for menu)  [`0R`2] : ")
+		g.sess.ConsolePrompt("dark_cloak_bartender")
 		ich = strings.ToUpper(g.getkey())
 		if ich == "\r" {
 			ich = "R"
@@ -531,7 +534,7 @@ func (g *Game) forestDarkhorseChance() {
 		} else if ich == "P" {
 			g.lln("  `0\"Ok, enter your practice line.\"")
 			g.lw("  `2Text `0: `%")
-			line := g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 69}))
+			line := g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 69, Prompt: "practice_colors"}))
 			g.sln("")
 			g.lln("  `0\"Here is what that would look like.\"")
 			g.lln("`2  `%" + line)
@@ -559,6 +562,7 @@ func (g *Game) forestDarkhorseOldMan() {
 	for {
 		g.sln("")
 		g.lw(" `2 Your command? (`0? `2for menu)  [`0R`2] : ")
+		g.sess.ConsolePrompt("tavern_old_man")
 		ich = strings.ToUpper(g.getkey())
 		if !strings.Contains("V?E", ich) {
 			ich = "R"
@@ -611,7 +615,7 @@ func (g *Game) forestDarkhorseOldMan() {
 			g.lln("  `0\"What do you want me to remember about you?\"")
 			g.lw(" `2-> `%")
 			// TODO: Is a different string input than everything else...
-			l = g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 70}))
+			l = g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 70, Prompt: "tavern_description"}))
 			if l != "" {
 				g.player.Des1 = l
 				// DIFF: lord.js sets player.des, which isn't a
@@ -619,7 +623,7 @@ func (g *Game) forestDarkhorseOldMan() {
 				// Man never repeated what you told him.
 				g.player.HasDes = true
 				g.lw(" `2-> `%")
-				l = g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 70}))
+				l = g.cleanPlayerText(g.consoleGetstr(GetStrOpts{Len: 70, Prompt: "tavern_description"}))
 				g.player.Des2 = l
 				g.sln("")
 				g.lln("  `2\"`0It has been noted..`2\"")

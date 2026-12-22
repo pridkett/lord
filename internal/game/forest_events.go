@@ -83,7 +83,10 @@ func (g *Game) forestRescueThePrincess() {
 	}
 	g.sln("")
 	g.foreground(2)
-	if g.player.DoneTower {
+	brief := g.player.Expert && !illustrated && !g.rip
+	if brief {
+		g.sln("  You find a dead bird carrying a scroll.")
+	} else if g.player.DoneTower {
 		g.sln("  Sure enough.  Another dead bird with a scroll.")
 		g.sln("")
 	} else {
@@ -224,7 +227,10 @@ func (g *Game) forestRescueThePrincess() {
 			g.sln("")
 		}
 	}
-	if illustrated {
+	if brief {
+		g.sln(ich)
+		g.sln("  You reach " + castles[castle] + " and throw open the tower door.")
+	} else if illustrated {
 		defer g.location(place)()
 		defer g.sclrscr()
 		g.sclrscr()
@@ -250,11 +256,13 @@ func (g *Game) forestRescueThePrincess() {
 		g.lln("`2-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
 	}
 	g.player.DoneTower = true
-	if !illustrated {
+	if !illustrated && !brief {
 		g.lln("  `%THE DOOR SWINGS WIDE OPEN!")
 		g.sln("")
 	}
-	page()
+	if !brief {
+		page()
+	}
 	if int64(castle) == g.whichCastle {
 		chamber(pick(g.player.Sex == "M", "tower-princess", "tower-prince"))
 		g.whichCastle = g.random(5) + 1
@@ -382,6 +390,10 @@ func (g *Game) forestRescueThePrincess() {
 			return
 		case 1:
 			chamber(pick(g.player.Sex == "M", "tower-chess-women", "tower-chess-men"))
+			if brief {
+				g.sln("  Just a game of chess. Wrong castle! You leave empty-handed.")
+				break
+			}
 			g.foreground(10)
 			if g.player.Sex == "M" {
 				g.sln("  You see two beautiful women playing chess.")
@@ -421,12 +433,12 @@ func (g *Game) forestRescueThePrincess() {
 				g.sln("  The now ashen white faced men look at you dumbfounded as you make")
 			}
 			g.sln("  your exit.")
-			g.sln("")
-			if g.player.Sex == "M" {
-				g.logLine("  `0" + g.player.Name + " `2showed courage today by trying to save a princess.")
-			} else {
-				g.logLine("  `0" + g.player.Name + " `2showed courage today by trying to save a prince.")
-			}
+		}
+		g.sln("")
+		if g.player.Sex == "M" {
+			g.logLine("  `0" + g.player.Name + " `2showed courage today by trying to save a princess.")
+		} else {
+			g.logLine("  `0" + g.player.Name + " `2showed courage today by trying to save a prince.")
 		}
 	}
 	g.more()
@@ -480,14 +492,14 @@ func (g *Game) forestFlowerGarden() {
 			_ = os.WriteFile(fname, []byte("  `0Fairy Tisha         `%-\"`0Oooh!  I love flowers!  And I love to kiss.`%\"\n"), 0o644)
 		}
 		// DIFF: No more prompt since we're holding a lock.
-		g.displayFile(fname, true, false)
+		g.displayFile(fname, !g.PlainConsole, false)
 		g.rfmutex(fname)
 		g.sln("")
 		ich = g.yesNoPrompt("  `0Arrange them yourself?", " [`%N`2] : `%", "N")
 		if ich == "Y" {
 			g.lln("  `2What would you like them to symbolize?")
 			g.sw("  ")
-			message = g.getstr(0, 0, 53, 1, 15, "", GetStrOpts{})
+			message = g.getstr(0, 0, 53, 1, 15, "", GetStrOpts{Prompt: "flower_message"})
 			if g.Settings.FunkyFlowers {
 				message = strings.ReplaceAll(message, "``", "")
 			} else {
@@ -508,7 +520,7 @@ func (g *Game) forestFlowerGarden() {
 				if !ok {
 					g.fatalf("Unable to open %s", fname)
 				}
-				lines = append(lines, "  `0"+pname+"`%- \"`0"+message+"`r0`%\"")
+				lines = append(lines, "  `0"+pname+"`%-\"`0"+message+"`r0`%\"")
 				for len(lines) > 20 {
 					lines = lines[1:]
 				}

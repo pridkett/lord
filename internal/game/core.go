@@ -283,6 +283,7 @@ func (g *Game) chooseProfession(dhTavern bool) int64 {
 	for {
 		g.sln("")
 		g.lw("  `2Pick one.  (`0K`2,`0D`2,`0L`2) : `%")
+		g.sess.ConsolePrompt("profession")
 		ch = strings.ToUpper(g.illustratedKey(command("K", "Death Knight"), command("D", "Mystic"), command("L", "Thief")))
 		g.sln(ch)
 		g.foreground(10)

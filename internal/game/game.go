@@ -536,6 +536,23 @@ func (g *Game) buildTxtIndex() {
 // lrdfile is lrdfile(): show section fname of lordtxt.lrd.  more enables
 // the <MORE> prompts (default false).
 func (g *Game) lrdfile(fname string, more ...bool) {
+	// Keep the full art for terminal clients and in ordinary transcripts.
+	// Custom sections may contain additional instructions.
+	if g.PlainConsole && g.player != nil && !g.customText {
+		if summary := g.consoleArtSummary(fname); summary != "" {
+			if !g.player.Expert {
+				g.sess.ConsoleDecoration(true)
+				g.showTextSection(fname, more...)
+				g.sess.ConsoleDecoration(false)
+			}
+			g.sln(summary)
+			return
+		}
+	}
+	g.showTextSection(fname, more...)
+}
+
+func (g *Game) showTextSection(fname string, more ...bool) {
 	lines := g.textSection(fname)
 	if lines == nil {
 		return
